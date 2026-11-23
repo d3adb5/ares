@@ -154,6 +154,9 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
   GHSA-26q2-58j6-qmvv and GHSA-6w33-pjh7-p77c). The check runs before the
   per-client permission check, which read the packet's type first. Malformed
   packets are dropped with a warning.
+  was read up to 64 KB past the packet (as Wolf fixed in November). Legacy
+  (unencrypted control stream) input trusted its length the same way, a
+  negative one included. All three are now dropped with a warning.
 - Stopping the desktop's Steam before a session, and starting it again after a
   nested Gamescope app, works with Flatpak Steam too (from PunkUnity). Its pid
   file is in the Flatpak's home and holds a pid from inside the sandbox, so
