@@ -192,14 +192,12 @@ sources = ["../../src/platform/linux/cuda.cpp"]
 defines = ["HAVE_PYROWAVE"]
 sources = ["../../src/platform/linux/pyrowave.cpp"]
 
+# Ares starts ares-tray (mcpp/tray-app); the host itself links no GUI toolkit.
 [features.tray]
 
 [features.kwin]
 defines = ["ARES_BUILD_KWIN_TRANSPORT"]
 sources = ["../../src/platform/linux/kwin_display.cpp", "../../src/platform/linux/input/kwin_input.cpp"]
-
-[feature-deps.tray]
-ares-qt-tray = { path = "../tray" }
 
 [feature-deps.kwin]
 ares-kwin-transport = { path = "../kwin-transport" }

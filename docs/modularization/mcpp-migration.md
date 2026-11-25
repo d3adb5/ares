@@ -57,8 +57,10 @@ PipeWire transport and needs the Plasma Wayland Protocols XML, including
 screencast protocol version 6 or newer, in
 `.toolchain/fedora/usr/share/plasma-wayland-protocols`. The `xtest` feature
 needs the extracted Xtst headers and linker files in the Fedora prefix.
-Use `tray` with the Qt 6 Widgets and SVG headers and linker files in the
-Fedora prefix. The native build runs Qt's `moc` from
+The `tray` feature makes the host start `ares-tray`, a separate program
+that draws the tray icon without Ares' capabilities; the host itself links
+no Qt. Build `ares-tray` with the Qt 6 Widgets and SVG headers and linker
+files and libcurl in the Fedora prefix. Its build runs Qt's `moc` from
 `.toolchain/fedora/usr/lib64/qt6/libexec/moc`. Set `ARES_MCPP_QT_MOC`
 when the matching Qt tool lives elsewhere.
 
@@ -224,7 +226,7 @@ host_result=$(jq -er '.data.result | strings | select(length > 0)' target/.last-
 
 MCPP_HOME="$PWD/.mcpp/local-home" MCPP_TOOLCHAIN="path:$PWD/.toolchain" \
   mcpp build --offline --release -p ares-kms-card-broker \
-  -p ares-session-broker -p ares-gamemode -p ares-detached-session
+  -p ares-session-broker -p ares-gamemode -p ares-tray -p ares-detached-session
 
 packaging/linux/stage-install.sh --mcpp "$PWD/target/ares-payload" \
   --result "$host_result" --result target/.last-result.json \

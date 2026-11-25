@@ -180,7 +180,7 @@ build() {
     jq -er '.data.result' target/.last-result.json > "${srcdir}/ares-host-result.path"
 
     mcpp build --offline --profile arch-package -p ares-kms-card-broker \
-      -p ares-session-broker -p ares-detached-session -p ares-gamemode
+      -p ares-session-broker -p ares-detached-session -p ares-gamemode -p ares-tray
     jq -er '.data.result' target/.last-result.json > "${srcdir}/ares-tools-result.path"
 }
 
