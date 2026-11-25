@@ -31,7 +31,7 @@ export default function Home() {
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={styles.heroContent}>
             <h1 id="hero-title">Game streaming<br />on Linux.</h1>
-            <p>Set up Ares on your Linux PC and stream your games to Hestia or another compatible client.</p>
+            <p>Set up Ares on your Linux PC and stream your games to Athena, Hestia or another compatible client.</p>
             <div className={styles.actions}>
               <Link className={styles.primaryAction} to="/getting_started">
                 Get started <span aria-hidden="true">→</span>

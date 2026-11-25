@@ -139,7 +139,7 @@ Use the configuration UI or edit the `conf` file in a text editor. Use the examp
   <tbody>
     <tr>
         <td>Description</td>
-        <td colSpan={2}>The name shown by Hestia and other compatible clients.</td>
+        <td colSpan={2}>The name shown by Athena, Hestia and other compatible clients.</td>
     </tr>
     <tr>
         <td>Default</td>
