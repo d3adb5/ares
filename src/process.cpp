@@ -5969,9 +5969,10 @@ namespace proc {
   }
 
   std::optional<proc::proc_t> parse(const std::string &file_name, bool fallback_on_failure) {
+    std::string kept_signature;
     {
       std::lock_guard<std::mutex> lock(steam_library_mutex);
-      steam_library_signature.clear();  // set again by an entry that still uses the library
+      kept_signature = std::exchange(steam_library_signature, {});  // set again by an entry that still uses the library
     }
 
     // Prepare environment variables.
@@ -6272,6 +6273,8 @@ namespace proc {
       // A reload that fails must not replace a working list with a fallback
       // (or with nothing but the built-in entries).
       BOOST_LOG(warning) << "Keeping the current application list: "sv << file_name << " could not be loaded"sv;
+      std::lock_guard<std::mutex> lock(steam_library_mutex);
+      steam_library_signature = std::move(kept_signature);  // the kept list's library entries still need refreshes
       return std::nullopt;
     }
 
