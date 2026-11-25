@@ -50,7 +50,7 @@ my @protect = (
   qr/"HERMES_"/,                                          # prefix of the aliases for scripts written for Hermes
   qr/\bSUNSHINE_(?:CLIENT|APP|SERVER)_\w*|\bSUNSHINE_MIGRATE_CONFIG\b/,     # Sunshine env and protocol
   qr{raw\.githubusercontent\.com/MrOz59/Hermes[\w/.-]*},                    # announcement feed
-  qr{github\.com/MrOz59/Hermes/(?:(?:issues|pull|commit)/[0-9a-f]|releases\b)[\w/#.-]*}, # upstream history (the tracker is Ares')
+  qr{github\.com/MrOz59/Hermes/(?:(?:issues|pull|commit)/[0-9a-f]|releases/)[\w/#.-]*}, # upstream history (tracker, releases page: Ares')
   qr/\bHermes#\d+/,                                       # upstream issue numbers
   qr/Hermes maintainers/,                                 # the announcement feed authors
   qr/hermes-prelogin: generated/,                         # marks units older builds generated
