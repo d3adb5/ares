@@ -2513,7 +2513,7 @@ so adaptive parity may briefly exceed it under heavy loss.
     </tr>
     <tr>
         <td>Default</td>
-        <td colSpan={2}>`enabled`</td>
+        <td colSpan={2}>`disabled`</td>
     </tr>
     <tr>
         <td>Example</td>

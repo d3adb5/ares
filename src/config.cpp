@@ -237,7 +237,7 @@ namespace config {
 
     20,  // fecPercentage
 
-    true,  // adaptive_fec
+    false,  // adaptive_fec: Ares keeps the fixed fec_percentage unless asked
     50,  // adaptive_fec_max_percentage
 
     ENCRYPTION_MODE_NEVER,  // lan_encryption_mode

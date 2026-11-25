@@ -26,7 +26,7 @@ const config = ref(props.config)
               id="adaptive_fec"
               locale-prefix="config"
               v-model="config.adaptive_fec"
-              default="true"
+              default="false"
     ></Checkbox>
 
     <!-- Adaptive FEC Maximum Percentage -->

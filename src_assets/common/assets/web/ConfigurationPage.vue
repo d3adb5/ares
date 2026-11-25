@@ -169,7 +169,7 @@ export default defineComponent({
           name: "Advanced",
           options: {
             "fec_percentage": 20,
-            "adaptive_fec": "enabled",
+            "adaptive_fec": "disabled",
             "adaptive_fec_max_percentage": 50,
             "stream_thread_priority": "off",
             "gamescope_stream_poll": "timer",
