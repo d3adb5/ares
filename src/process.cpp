@@ -5988,12 +5988,14 @@ namespace proc {
     // migration can add back entries the user removed (migration_v5 inserts
     // the detached apps when they're missing).
     bool loaded = false;
+    nlohmann::json tree;
     do {
-      // Read the JSON file into a tree.
-      nlohmann::json tree;
+      // Read the JSON file into a tree; a retry uses the tree it re-migrated, since the file is not written.
       try {
-        std::string content = file_handler::read_file(file_name.c_str());
-        tree = nlohmann::json::parse(content);
+        if (fail_count == 0) {
+          std::string content = file_handler::read_file(file_name.c_str());
+          tree = nlohmann::json::parse(content);
+        }
       } catch (const std::exception& e) {
         BOOST_LOG(warning) << "Couldn't read apps.json properly! Apps will not be loaded."sv;
         break;
