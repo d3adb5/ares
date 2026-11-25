@@ -66,7 +66,7 @@ def template_values(version):
         "PROJECT_VERSION": version,
         "PROJECT_YEAR": year,
         "ARES_DESKTOP_ICON": "ares",
-        "ARES_SERVICE_START_COMMAND": "ExecStart=ares",
+        "ARES_SERVICE_START_COMMAND": "ExecStart=/usr/bin/ares",
         "ARES_SERVICE_STOP_COMMAND": "",
     }
 
