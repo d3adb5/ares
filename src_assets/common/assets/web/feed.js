@@ -1,7 +1,7 @@
-import { parseVersionParts } from './hermes_version'
+import { parseVersionParts } from './ares_version'
 
 /**
- * Hermes announcement feed.
+ * Hermes announcement feed. (ares-rebrand: keep)
  *
  * Messages are published as a JSON document on the repository's `feed` branch,
  * deliberately outside `main`: editing an announcement must not run CI, must
@@ -15,7 +15,7 @@ import { parseVersionParts } from './hermes_version'
 
 export const DEFAULT_FEED_URL = "https://raw.githubusercontent.com/MrOz59/Hermes/feed/feed.json";
 
-export const DISMISSED_STORAGE_KEY = "hermes.feed.dismissed";
+export const DISMISSED_STORAGE_KEY = "hermes.feed.dismissed";  // ares-rebrand: keep
 
 /** Alert levels, in the order they are shown. Doubles as the allow-list. */
 const LEVEL_ORDER = ["danger", "warning", "info", "success"];
