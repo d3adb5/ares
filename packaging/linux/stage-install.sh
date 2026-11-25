@@ -297,10 +297,9 @@ for name in 60-ares.rules 74-ares-session-acl.rules 99-ares-session-input.rules;
 done
 install -Dm 644 -- "$misc/10-ares-session-deny.rules" "$share/polkit-1/rules.d/10-ares-session-deny.rules"
 install -Dm 644 -- "$misc/ares-sysusers.conf" "$sysusers/ares.conf"
-for name in 60-ares.conf 61-ares-evdi.conf; do
-  install -Dm 644 -- "$misc/$name" "$modules/$name"
-done
-install -Dm 644 -- "$misc/ares-evdi-modprobe.conf" "$(dirname -- "$modules")/modprobe.d/ares-evdi.conf"
+# No EVDI module config: isolated sessions need no virtual display, and a modprobe.d file makes
+# every install rebuild the initramfs (c7b8b177).
+install -Dm 644 -- "$misc/60-ares.conf" "$modules/60-ares.conf"
 install -Dm 644 -- "$brand_icon" "$icons/apps/ares.svg"
 for desktop in "$fqdn.desktop" "$fqdn.terminal.desktop"; do
   render "desktop/$desktop" "$share/applications/$desktop"
