@@ -232,9 +232,9 @@ def stage_payload(root, args, substitutions):
         install(misc / name, udev / name)
     install(misc / "10-ares-session-deny.rules", share / "polkit-1/rules.d/10-ares-session-deny.rules")
     install(misc / "ares-sysusers.conf", sysusers / "ares.conf")
-    for name in ("60-ares.conf", "61-ares-evdi.conf"):
-        install(misc / name, modules / name)
-    install(misc / "ares-evdi-modprobe.conf", modules.parent / "modprobe.d/ares-evdi.conf")
+    # No EVDI module config: isolated sessions need no virtual display, and a modprobe.d file makes
+    # every install rebuild the initramfs (c7b8b177).
+    install(misc / "60-ares.conf", modules / "60-ares.conf")
     install(brand_icon, icons / "apps/ares.svg")
     for desktop in (f"{FQDN}.desktop", f"{FQDN}.terminal.desktop"):
         render(f"desktop/{desktop}", share / "applications" / desktop)
