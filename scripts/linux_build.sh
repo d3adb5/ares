@@ -540,26 +540,26 @@ function run_step_cmake() {
     "-DBUILD_WERROR=ON"
     "-DCMAKE_BUILD_TYPE=Release"
     "-DCMAKE_INSTALL_PREFIX=/usr"
-    "-DSUNSHINE_ASSETS_DIR=share/sunshine"
-    "-DSUNSHINE_EXECUTABLE_PATH=/usr/bin/sunshine"
-    "-DSUNSHINE_ENABLE_WAYLAND=ON"
-    "-DSUNSHINE_ENABLE_X11=ON"
-    "-DSUNSHINE_ENABLE_DRM=ON"
+    "-DARES_ASSETS_DIR=share/sunshine"
+    "-DARES_EXECUTABLE_PATH=/usr/bin/sunshine"
+    "-DARES_ENABLE_WAYLAND=ON"
+    "-DARES_ENABLE_X11=ON"
+    "-DARES_ENABLE_DRM=ON"
   )
 
   if [ "$appimage_build" == 1 ]; then
-    cmake_args+=("-DSUNSHINE_BUILD_APPIMAGE=ON")
+    cmake_args+=("-DARES_BUILD_APPIMAGE=ON")
   fi
 
   # Publisher metadata
   if [ -n "$publisher_name" ]; then
-    cmake_args+=("-DSUNSHINE_PUBLISHER_NAME='${publisher_name}'")
+    cmake_args+=("-DARES_PUBLISHER_NAME='${publisher_name}'")
   fi
   if [ -n "$publisher_website" ]; then
-    cmake_args+=("-DSUNSHINE_PUBLISHER_WEBSITE='${publisher_website}'")
+    cmake_args+=("-DARES_PUBLISHER_WEBSITE='${publisher_website}'")
   fi
   if [ -n "$publisher_issue_url" ]; then
-    cmake_args+=("-DSUNSHINE_PUBLISHER_ISSUE_URL='${publisher_issue_url}'")
+    cmake_args+=("-DARES_PUBLISHER_ISSUE_URL='${publisher_issue_url}'")
   fi
 
   # Handle doxygen docs flag
@@ -571,12 +571,12 @@ function run_step_cmake() {
 
   # Handle CUDA
   if [ "$skip_cuda" == 0 ]; then
-    cmake_args+=("-DSUNSHINE_ENABLE_CUDA=ON")
+    cmake_args+=("-DARES_ENABLE_CUDA=ON")
     if [ -n "$nvcc_path" ]; then
       cmake_args+=("-DCMAKE_CUDA_COMPILER:PATH=$nvcc_path")
     fi
   else
-    cmake_args+=("-DSUNSHINE_ENABLE_CUDA=OFF")
+    cmake_args+=("-DARES_ENABLE_CUDA=OFF")
   fi
 
   # Cmake stuff here

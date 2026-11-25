@@ -134,7 +134,7 @@ build() {
     )
 
     if [[ "${_use_cuda::1}" != "t" ]]; then
-      _cmake_options+=(-DSUNSHINE_ENABLE_CUDA=OFF -DCUDA_FAIL_ON_MISSING=OFF)
+      _cmake_options+=(-DARES_ENABLE_CUDA=OFF -DCUDA_FAIL_ON_MISSING=OFF)
     else
       # If cuda has just been installed, its variables will not be available in the environment
       # therefore, set them manually to the expected values on Arch Linux

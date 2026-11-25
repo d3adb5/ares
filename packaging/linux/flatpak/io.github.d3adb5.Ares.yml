@@ -69,16 +69,16 @@ modules:
       - -DBUILD_WERROR=ON
       - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_CUDA_COMPILER=/app/cuda/bin/nvcc
-      - -DSUNSHINE_ASSETS_DIR=share/sunshine
-      - -DSUNSHINE_BUILD_FLATPAK=ON
-      - -DSUNSHINE_EXECUTABLE_PATH=/app/bin/sunshine
-      - -DSUNSHINE_ENABLE_WAYLAND=ON
-      - -DSUNSHINE_ENABLE_X11=ON
-      - -DSUNSHINE_ENABLE_DRM=ON
-      - -DSUNSHINE_ENABLE_CUDA=ON
-      - -DSUNSHINE_PUBLISHER_NAME='LizardByte'
-      - -DSUNSHINE_PUBLISHER_WEBSITE='https://app.lizardbyte.dev'
-      - -DSUNSHINE_PUBLISHER_ISSUE_URL='https://app.lizardbyte.dev/support'
+      - -DARES_ASSETS_DIR=share/sunshine
+      - -DARES_BUILD_FLATPAK=ON
+      - -DARES_EXECUTABLE_PATH=/app/bin/sunshine
+      - -DARES_ENABLE_WAYLAND=ON
+      - -DARES_ENABLE_X11=ON
+      - -DARES_ENABLE_DRM=ON
+      - -DARES_ENABLE_CUDA=ON
+      - -DARES_PUBLISHER_NAME='LizardByte'
+      - -DARES_PUBLISHER_WEBSITE='https://app.lizardbyte.dev'
+      - -DARES_PUBLISHER_ISSUE_URL='https://app.lizardbyte.dev/support'
     no-make-install: false
     post-install:
       - install -D $FLATPAK_BUILDER_BUILDDIR/packaging/linux/flatpak/scripts/* /app/bin

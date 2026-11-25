@@ -86,9 +86,9 @@ if [[ "${BRANCH}" != "master" ]]; then
 fi
 
 cmake \
-  -DSUNSHINE_CONFIGURE_ONLY=ON \
-  -DSUNSHINE_CONFIGURE_PKGBUILD=ON \
-  -DSUNSHINE_SUB_VERSION="${sub_version}" \
+  -DARES_CONFIGURE_ONLY=ON \
+  -DARES_CONFIGURE_PKGBUILD=ON \
+  -DARES_SUB_VERSION="${sub_version}" \
   /build/sunshine
 _MAKE
 

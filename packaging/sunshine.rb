@@ -80,11 +80,11 @@ class @PROJECT_NAME@ < Formula
       -DCMAKE_INSTALL_PREFIX=#{prefix}
       -DHOMEBREW_ALLOW_FETCHCONTENT=ON
       -DOPENSSL_ROOT_DIR=#{Formula["openssl"].opt_prefix}
-      -DSUNSHINE_ASSETS_DIR=sunshine/assets
-      -DSUNSHINE_BUILD_HOMEBREW=ON
-      -DSUNSHINE_PUBLISHER_NAME='LizardByte'
-      -DSUNSHINE_PUBLISHER_WEBSITE='https://app.lizardbyte.dev'
-      -DSUNSHINE_PUBLISHER_ISSUE_URL='https://app.lizardbyte.dev/support'
+      -DARES_ASSETS_DIR=sunshine/assets
+      -DARES_BUILD_HOMEBREW=ON
+      -DARES_PUBLISHER_NAME='LizardByte'
+      -DARES_PUBLISHER_WEBSITE='https://app.lizardbyte.dev'
+      -DARES_PUBLISHER_ISSUE_URL='https://app.lizardbyte.dev/support'
     ]
 
     if build.with? "docs"

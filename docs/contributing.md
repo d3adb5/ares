@@ -139,10 +139,10 @@ Configure and build the same way CI does:
 ```bash
 cmake -B build -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
-  -DSUNSHINE_ENABLE_WAYLAND=ON \
-  -DSUNSHINE_ENABLE_X11=ON \
-  -DSUNSHINE_ENABLE_DRM=ON \
-  -DSUNSHINE_ENABLE_CUDA=OFF \
+  -DARES_ENABLE_WAYLAND=ON \
+  -DARES_ENABLE_X11=ON \
+  -DARES_ENABLE_DRM=ON \
+  -DARES_ENABLE_CUDA=OFF \
   -DBUILD_TESTS=ON
 cmake --build build --target test_sunshine -j$(nproc)
 ```

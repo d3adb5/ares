@@ -21,7 +21,7 @@ const cases=[
  {name:'Python fixture',files:['scripts/session-broker-concurrency-test.py'],reuse:true},
  {name:'new policy regression script',files:['scripts/tests/test_input_artifact_reuse.mjs'],status:'added',reuse:true},
  {name:'migration note',files:['docs/libvirtualhid-experimental.md'],reuse:true},
- {name:'changed CMake flag',old:previous.replace('-DSUNSHINE_ENABLE_DRM=ON','-DSUNSHINE_ENABLE_DRM=OFF')},
+ {name:'changed CMake flag',old:previous.replace('-DARES_ENABLE_DRM=ON','-DARES_ENABLE_DRM=OFF')},
  {name:'changed compiler image',old:previous.replace('image: archlinux:latest','image: archlinux:other')},
  {name:'changed dependency recipe',old:previous.replace('base-devel git cmake ninja boost','base-devel git cmake ninja boost OLD')},
  {name:'changed global env',old:previous.replace('permissions:','env:\n  CXXFLAGS: -O0\n\npermissions:')},

@@ -133,14 +133,14 @@ cmake_args=(
   "-DCMAKE_BUILD_TYPE=Release"
   "-DCMAKE_INSTALL_PREFIX=%{_prefix}"
   "-DCMAKE_INSTALL_LIBDIR=%{_lib}"
-  "-DSUNSHINE_ASSETS_DIR=%{_datadir}/sunshine"
-  "-DSUNSHINE_EXECUTABLE_PATH=%{_bindir}/sunshine"
-  "-DSUNSHINE_ENABLE_WAYLAND=ON"
-  "-DSUNSHINE_ENABLE_X11=ON"
-  "-DSUNSHINE_ENABLE_DRM=ON"
-  "-DSUNSHINE_PUBLISHER_NAME=LizardByte"
-  "-DSUNSHINE_PUBLISHER_WEBSITE=https://app.lizardbyte.dev"
-  "-DSUNSHINE_PUBLISHER_ISSUE_URL=https://app.lizardbyte.dev/support"
+  "-DARES_ASSETS_DIR=%{_datadir}/sunshine"
+  "-DARES_EXECUTABLE_PATH=%{_bindir}/sunshine"
+  "-DARES_ENABLE_WAYLAND=ON"
+  "-DARES_ENABLE_X11=ON"
+  "-DARES_ENABLE_DRM=ON"
+  "-DARES_PUBLISHER_NAME=LizardByte"
+  "-DARES_PUBLISHER_WEBSITE=https://app.lizardbyte.dev"
+  "-DARES_PUBLISHER_ISSUE_URL=https://app.lizardbyte.dev/support"
 )
 
 export CC=gcc-%{gcc_version}
@@ -195,11 +195,11 @@ function install_cuda() {
 
 if [ -n "%{cuda_version}" ] && [[ " ${cuda_supported_architectures[@]} " =~ " ${architecture} " ]]; then
   install_cuda
-  cmake_args+=("-DSUNSHINE_ENABLE_CUDA=ON")
+  cmake_args+=("-DARES_ENABLE_CUDA=ON")
   cmake_args+=("-DCMAKE_CUDA_COMPILER:PATH=%{cuda_dir}/bin/nvcc")
   cmake_args+=("-DCMAKE_CUDA_HOST_COMPILER=gcc-%{gcc_version}")
 else
-  cmake_args+=("-DSUNSHINE_ENABLE_CUDA=OFF")
+  cmake_args+=("-DARES_ENABLE_CUDA=OFF")
 fi
 
 # setup the version

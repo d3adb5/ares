@@ -122,7 +122,7 @@ if(${ARES_ENABLE_CUDA})
                 Point the build at a toolkit with '-DCMAKE_CUDA_COMPILER=/path/to/nvcc', adding
                 '-DCMAKE_CUDA_HOST_COMPILER=/path/to/g++-<version>' if your GCC is newer than the toolkit
                 supports. CMakeFiles/CMakeConfigureLog.yaml records why the CUDA check failed.
-                If this is intentional, set '-DSUNSHINE_ENABLE_CUDA=OFF' or '-DCUDA_FAIL_ON_MISSING=OFF'"
+                If this is intentional, set '-DARES_ENABLE_CUDA=OFF' or '-DCUDA_FAIL_ON_MISSING=OFF'"
         )
     endif()
 endif()

@@ -103,7 +103,7 @@ done
 # Portable bundles must still work after their prefix moves (without caps).
 cmake -S "$work/source" -B "$work/portable-build" -DARES_SOURCE="$repo" \
   -DSDK="$work/sdk" -DCMAKE_INSTALL_PREFIX="$work/portable" \
-  -DCMAKE_INSTALL_LIBDIR=lib -DSUNSHINE_BUILD_APPIMAGE=ON
+  -DCMAKE_INSTALL_LIBDIR=lib -DARES_BUILD_APPIMAGE=ON
 cmake --build "$work/portable-build"
 cmake --install "$work/portable-build"
 mv "$work/portable" "$work/moved"

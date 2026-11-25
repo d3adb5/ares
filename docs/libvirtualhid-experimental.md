@@ -188,7 +188,7 @@ Keep the previous package and a copy of the Ares configuration for reversal.
 Use the native host first; the production container needs a separate round.
 See [Building](building.md) for dependencies and packaging instructions. On an
 AMD-only build without the CUDA toolkit, configure with
-`-DSUNSHINE_ENABLE_CUDA=OFF -DCUDA_FAIL_ON_MISSING=OFF`.
+`-DARES_ENABLE_CUDA=OFF -DCUDA_FAIL_ON_MISSING=OFF`.
 
 In Ares' Input settings, test these rows one at a time. Save, restart Ares
 between rows after ending the stream, and reconnect so the virtual device is

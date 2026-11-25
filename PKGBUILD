@@ -180,11 +180,11 @@ build() {
       -DCUDA_FAIL_ON_MISSING="$([[ ${BRANCH} == local ]] && echo OFF || echo ON)" \
       -DCMAKE_BUILD_TYPE=Release \
       -DBUILD_TESTS=OFF \
-      -DSUNSHINE_REQUIRE_PYROWAVE=ON \
-      -DSUNSHINE_BUNDLE_PYROWAVE=ON \
+      -DARES_REQUIRE_PYROWAVE=ON \
+      -DARES_BUNDLE_PYROWAVE=ON \
       -DCMAKE_INSTALL_PREFIX=/usr \
-      -DSUNSHINE_EXECUTABLE_PATH=/usr/bin/ares \
-      -DSUNSHINE_ASSETS_DIR=share/ares
+      -DARES_EXECUTABLE_PATH=/usr/bin/ares \
+      -DARES_ASSETS_DIR=share/ares
     cmake --build build
 }
 
