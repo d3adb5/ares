@@ -30,7 +30,7 @@
     "add_cmds": "Thêm lệnh",
     "add_new": "Thêm mới",
     "app_name": "Tên ứng dụng",
-    "app_name_desc": "Tên ứng dụng, hiển thị trên Hestia",
+    "app_name_desc": "Tên ứng dụng, hiển thị trên Athena",
     "applications_desc": "Ứng dụng chỉ được làm mới khi Client được khởi động lại.",
     "applications_title": "Ứng dụng",
     "auto_detach": "Không ngắt stream nếu ứng dụng thoát trong thời gian ngắn",
@@ -310,7 +310,7 @@
     "port_alert_1": "Ares không thể sử dụng các cổng dưới 1024!",
     "port_alert_2": "Các cổng trên 65535 không khả dụng!",
     "port_desc": "Đặt nhóm cổng được sử dụng bởi Ares",
-    "port_http_port_note": "Sử dụng cổng này để kết nối với Hestia.",
+    "port_http_port_note": "Sử dụng cổng này để kết nối với Athena.",
     "port_note": "Lưu ý",
     "port_port": "Cảng",
     "port_protocol": "Quy trình",
@@ -335,7 +335,7 @@
     "stream_audio": "Phát trực tiếp âm thanh",
     "stream_audio_desc": "Có nên phát âm thanh hay không. Tắt tính năng này có thể hữu ích khi phát video trên các màn hình không có giao diện người dùng (headless displays) như màn hình phụ.",
     "sunshine_name": "Tên Ánh Dương",
-    "sunshine_name_desc": "Tên hiển thị bởi Hestia. Nếu không được chỉ định, tên máy chủ của PC sẽ được sử dụng.",
+    "sunshine_name_desc": "Tên hiển thị bởi Athena. Nếu không được chỉ định, tên máy chủ của PC sẽ được sử dụng.",
     "sw_preset": "Cài đặt sẵn cho SW",
     "sw_preset_desc": "Tối ưu hóa sự cân bằng giữa tốc độ mã hóa (số khung hình được mã hóa mỗi giây) và hiệu quả nén (chất lượng trên mỗi bit trong luồng bit). Mặc định là siêu nhanh.",
     "sw_preset_fast": "nhanh",
@@ -377,7 +377,7 @@
     "wan_encryption_mode_desc": "Điều này xác định thời điểm mã hóa sẽ được sử dụng khi truyền phát qua Internet. Mã hóa có thể làm giảm hiệu suất truyền phát, đặc biệt là trên các máy chủ và thiết bị khách có cấu hình yếu."
   },
   "index": {
-    "description": "Ares là một nền tảng phát trực tiếp game tự chủ cho Hestia.",
+    "description": "Ares là một nền tảng phát trực tiếp game tự chủ cho Athena.",
     "download": "Tải xuống",
     "installed_version_not_stable": "Bạn đang sử dụng phiên bản thử nghiệm củan Ares. Bạn có thể gặp phải lỗi hoặc các vấn đề khác. Vui lòng báo cáo bất kỳ vấn đề nào bạn gặp phải. Cảm ơn bạn đã giúp Ares trở thành phần mềm tốt hơn!",
     "loading_latest": "Đang tải phiên bản mới nhất...",
@@ -411,7 +411,7 @@
   "pin": {
     "device_name": "Tên thiết bị",
     "pair_failure": "Kết nối không thành công: Vui lòng kiểm tra xem mã PIN đã được nhập chính xác chưa.",
-    "pair_success": "Thành công! Vui lòng kiểm tra Hestia để tiếp tục.",
+    "pair_success": "Thành công! Vui lòng kiểm tra Athena để tiếp tục.",
     "pin_pairing": "Kết nối PIN",
     "send": "Gửi",
     "warning_msg": "Đảm bảo bạn có quyền truy cập vào máy tính mà bạn đang kết nối. Phần mềm này có thể cho phép kiểm soát hoàn toàn máy tính của bạn, vì vậy hãy cẩn thận!"

@@ -30,7 +30,7 @@
     "add_cmds": "Aggiungi comandi",
     "add_new": "Aggiungi nuovo",
     "app_name": "Nome applicazione",
-    "app_name_desc": "Il Nome dell'applicazione, come mostrato su Hestia",
+    "app_name_desc": "Il Nome dell'applicazione, come mostrato su Athena",
     "applications_desc": "Le applicazioni vengono aggiornate solo al riavvio del client",
     "applications_title": "Applicazioni",
     "auto_detach": "Continua lo streaming se l'applicazione chiude improvvisamente",
@@ -303,7 +303,7 @@
     "port_alert_1": "Ares non può utilizzare porte sotto 1024!",
     "port_alert_2": "I porti sopra 65535 non sono disponibili!",
     "port_desc": "Imposta la famiglia di porte utilizzati da Ares",
-    "port_http_port_note": "Usa questa porta per connetterti con Hestia.",
+    "port_http_port_note": "Usa questa porta per connetterti con Athena.",
     "port_note": "Nota",
     "port_port": "Porta",
     "port_protocol": "Protocollo",
@@ -326,7 +326,7 @@
     "qsv_slow_hevc_desc": "Questo può abilitare la codifica HEVC su vecchie GPU Intel, al costo di un maggiore utilizzo della GPU e prestazioni peggiori.",
     "restart_note": "Ares sta riavviando per applicare le modifiche.",
     "sunshine_name": "Nome Ares",
-    "sunshine_name_desc": "Il nome visualizzato da Hestia. Se non specificato, viene utilizzato il nome host del PC",
+    "sunshine_name_desc": "Il nome visualizzato da Athena. Se non specificato, viene utilizzato il nome host del PC",
     "sw_preset": "Preset SW",
     "sw_preset_desc": "Ottimizza il trade-off tra velocità di codifica (fotogrammi codificati al secondo) e efficienza di compressione (qualità per bit nel bitstream). Predefiniti a superfast.",
     "sw_preset_fast": "veloce",
@@ -366,7 +366,7 @@
     "wan_encryption_mode_desc": "Questo determina quando la crittografia sarà utilizzata durante lo streaming su Internet. La crittografia può ridurre le prestazioni di streaming, in particolare su host e client meno potenti."
   },
   "index": {
-    "description": "Ares è una piattaforma autonoma di game stream per Hestia.",
+    "description": "Ares è una piattaforma autonoma di game stream per Athena.",
     "download": "Download",
     "installed_version_not_stable": "Stai eseguendo una versione in anteprima di Ares. Potresti riscontrare bug o altri problemi. Si prega di segnalare eventuali problemi incontrati. Grazie per aver contribuito a rendere Ares un software migliore!",
     "loading_latest": "Caricamento dell'ultima versione...",
@@ -400,7 +400,7 @@
   "pin": {
     "device_name": "Nome del Dispositivo",
     "pair_failure": "Accoppiamento non riuscito: verificare se il PIN è digitato correttamente",
-    "pair_success": "Fatto! Controlla Hestia per proseguire",
+    "pair_success": "Fatto! Controlla Athena per proseguire",
     "pin_pairing": "Accoppiamento con PIN",
     "send": "Invia",
     "warning_msg": "Assicurati di avere accesso al client con cui stai accoppiando. Questo software può dare il controllo totale al tuo computer, quindi fai attenzione!"

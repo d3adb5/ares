@@ -30,7 +30,7 @@
     "add_cmds": "新增指令",
     "add_new": "新增",
     "app_name": "應用程式名稱",
-    "app_name_desc": "應用程式名稱（在 Hestia 上顯示的名稱）",
+    "app_name_desc": "應用程式名稱（在 Athena 上顯示的名稱）",
     "applications_desc": "應用程式清單僅在用戶端重新啟動時更新",
     "applications_title": "應用程式一覽",
     "auto_detach": "即使應用程式瞬間關閉，仍會繼續串流。",
@@ -310,7 +310,7 @@
     "port_alert_1": "Ares 不能使用低於 1024 的連接埠！",
     "port_alert_2": "65535 以上的連接埠無法使用！",
     "port_desc": "設定 Ares 使用的連接埠範圍",
-    "port_http_port_note": "使用此連接埠與 Hestia 連線。",
+    "port_http_port_note": "使用此連接埠與 Athena 連線。",
     "port_note": "注意事項",
     "port_port": "連接埠",
     "port_protocol": "通訊協定",
@@ -335,7 +335,7 @@
     "stream_audio": "串流音訊",
     "stream_audio_desc": "是否串流音訊。停用此功能對於串流無頭顯示器作為第二台顯示器很有用。",
     "sunshine_name": "Ares 名稱",
-    "sunshine_name_desc": "Hestia 顯示的名稱。如果未指定，則使用 PC 的主機名稱。",
+    "sunshine_name_desc": "Athena 顯示的名稱。如果未指定，則使用 PC 的主機名稱。",
     "sw_preset": "SW 預設值",
     "sw_preset_desc": "最佳化編碼速度（每秒編碼幀數）與壓縮效率（位元流中每位元的品質）之間的權衡。預設為 superfast。",
     "sw_preset_fast": "快速",
@@ -377,7 +377,7 @@
     "wan_encryption_mode_desc": "這會決定在網際網路上串流時，何時會使用加密。加密可能會降低串流效能，尤其是在效能較低的主機和用戶端上。"
   },
   "index": {
-    "description": "Ares 是 Hestia 的自架遊戲串流主機。",
+    "description": "Ares 是 Athena 的自架遊戲串流主機。",
     "download": "下載",
     "installed_version_not_stable": "您正在運行的是 Ares 的預發行版本。您可能會遇到錯誤或其他問題。請報告您遇到的任何問題。感謝您的協助，讓 Ares 成為更好的軟體！",
     "loading_latest": "正在載入最新版本…",
@@ -411,7 +411,7 @@
   "pin": {
     "device_name": "裝置名稱",
     "pair_failure": "配對失敗：請確認 PIN 碼是否輸入正確",
-    "pair_success": "成功！請檢查 Hestia 來繼續",
+    "pair_success": "成功！請檢查 Athena 來繼續",
     "pin_pairing": "PIN 碼配對",
     "send": "發送",
     "warning_msg": "請確保您可以存取要配對的用戶端。此軟體可讓對方完全控制您的電腦，請小心使用！"

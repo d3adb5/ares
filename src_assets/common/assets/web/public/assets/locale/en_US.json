@@ -305,7 +305,7 @@
     "port_alert_1": "Ares cannot use ports below 1024!",
     "port_alert_2": "Ports above 65535 are not available!",
     "port_desc": "Set the family of ports used by Ares",
-    "port_http_port_note": "Use this port to connect from Hestia or another compatible client.",
+    "port_http_port_note": "Use this port to connect from Athena, Hestia or another compatible client.",
     "port_note": "Note",
     "port_port": "Port",
     "port_protocol": "Protocol",
@@ -328,7 +328,7 @@
     "qsv_slow_hevc_desc": "This can enable HEVC encoding on older Intel GPUs, at the cost of higher GPU usage and worse performance.",
     "restart_note": "Ares is restarting to apply changes.",
     "sunshine_name": "Ares Name",
-    "sunshine_name_desc": "The name shown by Hestia and other compatible clients. If left blank, Ares uses the PC's hostname.",
+    "sunshine_name_desc": "The name shown by Athena, Hestia and other compatible clients. If left blank, Ares uses the PC's hostname.",
     "sw_preset": "SW Presets",
     "sw_preset_desc": "Optimize the trade-off between encoding speed (encoded frames per second) and compression efficiency (quality per bit in the bitstream). Defaults to superfast.",
     "sw_preset_fast": "fast",
@@ -368,7 +368,7 @@
     "wan_encryption_mode_desc": "This determines when encryption will be used when streaming over the Internet. Encryption can reduce streaming performance, particularly on less powerful hosts and clients."
   },
   "index": {
-    "description": "Ares hosts game streams for Hestia and other compatible clients.",
+    "description": "Ares hosts game streams for Athena, Hestia and other compatible clients.",
     "download": "Download",
     "installed_version_not_stable": "You are running a pre-release version of Ares. You may experience bugs or other issues. Please report any issues you encounter. Thank you for helping to make Ares a better software!",
     "loading_latest": "Loading latest release...",

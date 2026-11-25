@@ -30,7 +30,7 @@
     "add_cmds": "Komutlar Ekle",
     "add_new": "Yeni Ekle",
     "app_name": "Uygulama Adı",
-    "app_name_desc": "Uygulama Adı, Hestia'da gösterildiği gibi",
+    "app_name_desc": "Uygulama Adı, Athena'da gösterildiği gibi",
     "applications_desc": "Uygulamalar yalnızca İstemci yeniden başlatıldığında yenilenir",
     "applications_title": "Uygulamalar",
     "auto_detach": "Uygulama hızlı bir şekilde çıkarsa akışa devam edin",
@@ -304,7 +304,7 @@
     "port_alert_1": "Ares 1024'ün altındaki bağlantı noktalarını kullanamaz!",
     "port_alert_2": "65535'in üzerindeki bağlantı noktaları kullanılamaz!",
     "port_desc": "Ares tarafından kullanılan bağlantı noktaları ailesini ayarlayın",
-    "port_http_port_note": "Hestia ile bağlantı kurmak için bu bağlantı noktasını kullanın.",
+    "port_http_port_note": "Athena ile bağlantı kurmak için bu bağlantı noktasını kullanın.",
     "port_note": "Not",
     "port_port": "Port",
     "port_protocol": "Protokol",
@@ -329,7 +329,7 @@
     "resolutions": "İlan Edilen Kararlar",
     "restart_note": "Ares değişiklikleri uygulamak için yeniden başlatılıyor.",
     "sunshine_name": "Günışığı Adı",
-    "sunshine_name_desc": "Hestia tarafından görüntülenen ad. Belirtilmezse, bilgisayarın ana bilgisayar adı kullanılır",
+    "sunshine_name_desc": "Athena tarafından görüntülenen ad. Belirtilmezse, bilgisayarın ana bilgisayar adı kullanılır",
     "sw_preset": "SW Ön Ayarları",
     "sw_preset_desc": "Kodlama hızı (saniye başına kodlanan kare sayısı) ile sıkıştırma verimliliği (bit akışındaki bit başına kalite) arasındaki dengeyi optimize edin. Varsayılan değer süper hızlıdır.",
     "sw_preset_fast": "hızlı",
@@ -369,7 +369,7 @@
     "wan_encryption_mode_desc": "Bu, İnternet üzerinden akış yaparken şifrelemenin ne zaman kullanılacağını belirler. Şifreleme, özellikle daha az güçlü ana bilgisayarlarda ve istemcilerde akış performansını düşürebilir."
   },
   "index": {
-    "description": "Ares, Hestia için kendi kendine barındırılan bir oyun akışı sunucusudur.",
+    "description": "Ares, Athena için kendi kendine barındırılan bir oyun akışı sunucusudur.",
     "download": "İndir",
     "installed_version_not_stable": "Ares'ın yayın öncesi bir sürümünü çalıştırıyorsunuz. Hatalar veya başka sorunlar yaşayabilirsiniz. Lütfen karşılaştığınız sorunları bildirin. Ares'ın daha iyi bir yazılım olmasına yardımcı olduğunuz için teşekkür ederiz!",
     "loading_latest": "Son sürüm yükleniyor...",
@@ -403,7 +403,7 @@
   "pin": {
     "device_name": "Cihaz Adı",
     "pair_failure": "Eşleştirme Başarısız: PIN'in doğru yazılıp yazılmadığını kontrol edin",
-    "pair_success": "Başarılı! Devam etmek için lütfen Hestia'yı kontrol edin",
+    "pair_success": "Başarılı! Devam etmek için lütfen Athena'yı kontrol edin",
     "pin_pairing": "PIN Eşleştirme",
     "send": "Gönder",
     "warning_msg": "Eşleştirdiğiniz istemciye erişiminiz olduğundan emin olun. Bu yazılım bilgisayarınıza tam kontrol sağlayabilir, bu yüzden dikkatli olun!"

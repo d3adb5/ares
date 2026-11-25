@@ -30,7 +30,7 @@
     "add_cmds": "Befehle hinzufügen",
     "add_new": "Neu hinzufügen",
     "app_name": "Anwendungsname",
-    "app_name_desc": "Name der App, wie in Hestia angezeigt",
+    "app_name_desc": "Name der App, wie in Athena angezeigt",
     "applications_desc": "Anwendungen werden nur beim Neustart des Clients aktualisiert",
     "applications_title": "Anwendungen",
     "auto_detach": "Streaming fortsetzen, wenn die Anwendung schnell beendet wird",
@@ -304,7 +304,7 @@
     "port_alert_1": "Ares kann keine Ports unter 1024 benutzen!",
     "port_alert_2": "Ports über 65535 sind nicht verfügbar!",
     "port_desc": "Legen Sie die Familie der von Ares verwendeten Ports fest",
-    "port_http_port_note": "Benutzen Sie diesen Port, um sich mit Hestia zu verbinden.",
+    "port_http_port_note": "Benutzen Sie diesen Port, um sich mit Athena zu verbinden.",
     "port_note": "Notiz",
     "port_port": "Port",
     "port_protocol": "Protocol",
@@ -369,7 +369,7 @@
     "wan_encryption_mode_desc": "Dies legt fest, wann Verschlüsselung beim Streaming über das Internet verwendet wird. Verschlüsselung kann die Streaming-Leistung senken, insbesondere auf weniger leistungsfähigen Hosts und Clients."
   },
   "index": {
-    "description": "Ares ist ein selbst gehosteter Game-Stream-Host für Hestia.",
+    "description": "Ares ist ein selbst gehosteter Game-Stream-Host für Athena.",
     "download": "Download",
     "installed_version_not_stable": "Sie verwenden eine Vor-Release-Version von Ares. Sie können Fehler oder andere Probleme haben. Bitte melde alle Probleme, auf die du triffst. Danke, dass du dabei geholfen hast, Ares zu einer besseren Software zu machen!",
     "loading_latest": "Lade neueste Version...",
@@ -403,7 +403,7 @@
   "pin": {
     "device_name": "Gerätename",
     "pair_failure": "Paarung fehlgeschlagen: Prüfen Sie, ob die PIN korrekt eingegeben wurde",
-    "pair_success": "Erfolg! Weiter geht es in Hestia",
+    "pair_success": "Erfolg! Weiter geht es in Athena",
     "pin_pairing": "PIN Pairing",
     "send": "Senden",
     "warning_msg": "Stellen Sie sicher, dass Sie Zugriff auf den Client haben, mit dem Sie sich verbinden. Diese Software kann Ihrem Computer die totale Kontrolle geben, also seien Sie vorsichtig!"

@@ -30,7 +30,7 @@
     "add_cmds": "Parancsok hozzáadása",
     "add_new": "Új hozzáadása",
     "app_name": "Alkalmazás neve",
-    "app_name_desc": "Alkalmazás neve, a Hestia-on feltüntetett módon",
+    "app_name_desc": "Alkalmazás neve, az Athenán feltüntetett módon",
     "applications_desc": "Az alkalmazások csak a kliensgép újraindításakor frissülnek",
     "applications_title": "Alkalmazások",
     "auto_detach": "Folytassa a streaminget, ha az alkalmazás gyorsan kilép",
@@ -310,7 +310,7 @@
     "port_alert_1": "Az Ares nem használhat 1024 alatti portokat!",
     "port_alert_2": "A 65535 feletti portok nem elérhetőek!",
     "port_desc": "Az Ares által használt portok családjának beállítása",
-    "port_http_port_note": "Ezt a portot használja a Hestiahoz való csatlakozáshoz.",
+    "port_http_port_note": "Ezt a portot használja az Athenához való csatlakozáshoz.",
     "port_note": "Megjegyzés",
     "port_port": "Port",
     "port_protocol": "Protokoll",
@@ -377,7 +377,7 @@
     "wan_encryption_mode_desc": "Ez határozza meg, hogy az interneten keresztüli streaming során mikor kerül sor titkosításra. A titkosítás csökkentheti a streaming teljesítményét, különösen a kisebb teljesítményű hosztokon és klienseken."
   },
   "index": {
-    "description": "Az Ares a Hestia saját szervezésű játékstream hostja.",
+    "description": "Az Ares az Athena saját szervezésű játékstream hostja.",
     "download": "Letöltés",
     "installed_version_not_stable": "Ön az Ares kiadás előtti verzióját futtatja. Előfordulhatnak hibák vagy egyéb problémák. Kérjük, jelentse a felmerülő problémákat. Köszönjük, hogy segít az Ares jobbá tételében!",
     "loading_latest": "Legújabb kiadás betöltése...",

@@ -30,7 +30,7 @@
     "add_cmds": "Přidat příkazy",
     "add_new": "Přidat nový",
     "app_name": "Název aplikace",
-    "app_name_desc": "Název aplikace, jak je uveden v aplikaci Hestia",
+    "app_name_desc": "Název aplikace, jak je uveden v aplikaci Athena",
     "applications_desc": "Aplikace se obnovují pouze při restartování klienta",
     "applications_title": "Aplikace",
     "auto_detach": "Pokračovat ve streamování, pokud se aplikace rychle ukončí",
@@ -310,7 +310,7 @@
     "port_alert_1": "Ares nemůže používat porty nižší než 1024!",
     "port_alert_2": "Porty nad 65535 nejsou k dispozici!",
     "port_desc": "Nastavení rodiny portů, které používá Ares",
-    "port_http_port_note": "Tento port slouží k připojení k Hestia.",
+    "port_http_port_note": "Tento port slouží k připojení k Athena.",
     "port_note": "Poznámka",
     "port_port": "Port",
     "port_protocol": "Protokol",
@@ -335,7 +335,7 @@
     "stream_audio": "Streamování zvuku",
     "stream_audio_desc": "Zda se má zvuk streamovat, nebo ne. Vypnutí této funkce může být užitečné pro streamování bezhlavých displejů jako druhých monitorů.",
     "sunshine_name": "Jméno Ares",
-    "sunshine_name_desc": "Název zobrazený u Hestia. Pokud není zadán, použije se název hostitele počítače",
+    "sunshine_name_desc": "Název zobrazený u Athena. Pokud není zadán, použije se název hostitele počítače",
     "sw_preset": "Předvolby SW",
     "sw_preset_desc": "Optimalizace kompromisu mezi rychlostí kódování (zakódované snímky za sekundu) a účinností komprese (kvalita na bit v datovém toku). Výchozí hodnota je superrychlá.",
     "sw_preset_fast": "rychlá",
@@ -377,7 +377,7 @@
     "wan_encryption_mode_desc": "Určuje, kdy bude šifrování použito při streamování přes internet. Šifrování může snížit streamovací výkon, zejména u méně výkonných hostitelů a klientů."
   },
   "index": {
-    "description": "Ares je samostatný hostitel herního streamu pro Hestia.",
+    "description": "Ares je samostatný hostitel herního streamu pro Athena.",
     "download": "Stáhnout",
     "installed_version_not_stable": "Používáte předběžnou verzi Ares. Mohou se vyskytnout chyby nebo jiné problémy. Nahlaste prosím všechny problémy, se kterými se setkáte. Děkujeme, že pomáháte vytvořit lepší software Ares!",
     "loading_latest": "Načítání nejnovější verze...",
@@ -411,7 +411,7 @@
   "pin": {
     "device_name": "Název zařízení",
     "pair_failure": "Spárování se nezdařilo: Zkontrolujte, zda je PIN správně zadán",
-    "pair_success": "Úspěch! Prosím, zkontrolujte Hestia pro pokračování",
+    "pair_success": "Úspěch! Prosím, zkontrolujte Athena pro pokračování",
     "pin_pairing": "Párování PIN",
     "send": "Odeslat",
     "warning_msg": "Ujistěte se, že máte přístup ke klientovi, se kterým se párujete. Tento software může dát počítači úplnou kontrolu, proto buďte opatrní!"

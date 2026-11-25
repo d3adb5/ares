@@ -30,7 +30,7 @@
     "add_cmds": "Ajouter des commandes",
     "add_new": "Ajouter une application",
     "app_name": "Nom de l'application",
-    "app_name_desc": "Nom de l'application, affiché dans Hestia",
+    "app_name_desc": "Nom de l'application, affiché dans Athena",
     "applications_desc": "Les applications ne sont actualisées qu'au redémarrage du client",
     "applications_title": "Applications",
     "auto_detach": "Continuer le streaming si l'application quitte rapidement",
@@ -304,7 +304,7 @@
     "port_alert_1": "Ares ne peut pas utiliser les ports inférieurs à 1024 !",
     "port_alert_2": "Les ports supérieurs à 65535 ne sont pas disponibles !",
     "port_desc": "Définir la famille de ports utilisés par Ares",
-    "port_http_port_note": "Utilisez ce port pour vous connecter avec Hestia.",
+    "port_http_port_note": "Utilisez ce port pour vous connecter avec Athena.",
     "port_note": "Note ",
     "port_port": "Port",
     "port_protocol": "Protocole",
@@ -329,7 +329,7 @@
     "resolutions": "Résolutions annoncées",
     "restart_note": "Ares redémarre pour appliquer les changements.",
     "sunshine_name": "Nom de Ares",
-    "sunshine_name_desc": "Le nom affiché par Hestia. S'il n'est pas spécifié, le nom d'hôte du PC est utilisé.",
+    "sunshine_name_desc": "Le nom affiché par Athena. S'il n'est pas spécifié, le nom d'hôte du PC est utilisé.",
     "sw_preset": "Préréglages SW",
     "sw_preset_desc": "Optimiser le compromis entre la vitesse d'encodage (images encodées par seconde) et l'efficacité de la compression (qualité par bit dans le flux bit). La valeur par défaut est superfast.",
     "sw_preset_fast": "rapide",
@@ -369,7 +369,7 @@
     "wan_encryption_mode_desc": "Ceci détermine quand le chiffrement sera utilisé lors du streaming par Internet. Le chiffrement peut réduire les performances de streaming, en particulier sur les hôtes et clients moins puissants."
   },
   "index": {
-    "description": "Ares est un serveur de streaming auto-hébergé pour Hestia.",
+    "description": "Ares est un serveur de streaming auto-hébergé pour Athena.",
     "download": "Télécharger",
     "installed_version_not_stable": "Vous utilisez une version pré-publiée de Ares. Vous pouvez rencontrer des bugs ou d'autres problèmes. Veuillez signaler tout problème que vous rencontrez. Merci de nous aider à faire de Ares un meilleur logiciel!",
     "loading_latest": "Chargement de la dernière version...",
@@ -403,7 +403,7 @@
   "pin": {
     "device_name": "Nom de l'appareil",
     "pair_failure": "Échec de l'appairage : Vérifiez si le code PIN est correctement saisi",
-    "pair_success": "Succès ! Veuillez vérifier Hestia pour continuer",
+    "pair_success": "Succès ! Veuillez vérifier Athena pour continuer",
     "pin_pairing": "Appairage par code PIN",
     "send": "Envoyer",
     "warning_msg": "Assurez-vous que vous avez accès au client avec lequel vous appariez. Ce logiciel peut donner un contrôle total à votre ordinateur, alors soyez prudent !"
