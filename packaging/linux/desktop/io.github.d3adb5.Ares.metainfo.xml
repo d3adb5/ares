@@ -16,7 +16,7 @@
   </supports>
 
   <url type="homepage">@PROJECT_HOMEPAGE_URL@</url>
-  <url type="bugtracker">https://github.com/MrOz59/Hermes/issues</url>
+  <url type="bugtracker">https://github.com/d3adb5/ares/issues</url>
   <url type="faq">https://github.com/d3adb5/ares/blob/master/docs/troubleshooting.md</url>
   <url type="help">https://github.com/d3adb5/ares/blob/master/docs/getting_started.md</url>
   <url type="contact">https://github.com/d3adb5/ares/discussions</url>
@@ -42,7 +42,7 @@
     </release>
   </releases>
 
-  <developer id="io.github.mroz59">
+  <developer id="io.github.d3adb5">
     <name>Ares contributors</name>
   </developer>
   <content_rating type="oars-1.0">

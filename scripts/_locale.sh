@@ -28,7 +28,7 @@ if $extract; then
         --keyword=gettext:1 --keyword=pgettext:1c,2 \
         --keyword=ngettext:1,2 --keyword=npgettext:1c,2,3 \
         --default-domain=ares --output="$catalog" --language=C++ --boost \
-        --from-code=utf-8 -F --msgid-bugs-address=https://github.com/MrOz59/Hermes/issues \
+        --from-code=utf-8 -F --msgid-bugs-address=https://github.com/d3adb5/ares/issues \
         --copyright-holder=MrOz59 --package-name=Ares --package-version=v0 "${files[@]}"
     if [[ -f "$catalog" ]]; then
         sed -i '/^"Language: \\n"$/d

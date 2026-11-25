@@ -50,7 +50,7 @@ my @protect = (
   qr/"HERMES_"/,                                          # prefix of the aliases for scripts written for Hermes
   qr/\bSUNSHINE_(?:CLIENT|APP|SERVER)_\w*|\bSUNSHINE_MIGRATE_CONFIG\b/,     # Sunshine env and protocol
   qr{raw\.githubusercontent\.com/MrOz59/Hermes[\w/.-]*},                    # announcement feed
-  qr{github\.com/MrOz59/Hermes/(?:issues|pull|commit|releases)\b[\w/#.-]*}, # upstream history
+  qr{github\.com/MrOz59/Hermes/(?:(?:issues|pull|commit)/[0-9a-f]|releases\b)[\w/#.-]*}, # upstream history (the tracker is Ares')
   qr/\bHermes#\d+/,                                       # upstream issue numbers
   qr/Hermes maintainers/,                                 # the announcement feed authors
   qr/hermes-prelogin: generated/,                         # marks units older builds generated
@@ -71,6 +71,7 @@ sub convert {
   $s =~ s/(?:\b|(?<=-D))HERMES_(?=[A-Z0-9])/ARES_/g if $macro_only;
   unless ($macro_only) {
     $s =~ s/io\.github\.mroz59\.Hermes/io.github.d3adb5.Ares/g;
+    $s =~ s/\bio\.github\.mroz59\b/io.github.d3adb5/g;              # AppStream developer id
     $s =~ s{github\.com/MrOz59/Hermes/(blob|tree)/main\b}{github.com/d3adb5/ares/$1/master}g;
     $s =~ s{github\.com/MrOz59/Hermes\b}{github.com/d3adb5/ares}g;
     $s =~ s{\bMrOz59/Hermes\b}{d3adb5/ares}g;                          # API URLs, owner/repo strings

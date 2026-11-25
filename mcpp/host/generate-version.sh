@@ -51,7 +51,7 @@ values=(PROJECT_NAME Ares PROJECT_VERSION "$version" PROJECT_VERSION_MAJOR "$maj
     PROJECT_VERSION_MINOR "$minor" PROJECT_VERSION_PATCH "$patch" PROJECT_VERSION_COMMIT "${commit:-unknown}"
     ARES_PUBLISHER_NAME 'Ares contributors'
     ARES_PUBLISHER_WEBSITE https://github.com/d3adb5/ares
-    ARES_PUBLISHER_ISSUE_URL https://github.com/MrOz59/Hermes/issues)
+    ARES_PUBLISHER_ISSUE_URL https://github.com/d3adb5/ares/issues)
 if [[ -n $library ]]; then
     checksum=$(sha256sum < "$library")
     values+=(ARES_BUILD_PYROWAVE_PREFIX "$(dirname -- "$(dirname -- "$library")")"
