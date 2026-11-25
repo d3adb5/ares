@@ -174,7 +174,7 @@ render() {
         ARES_DATAROOTDIR: "/usr/share",
         PROJECT_BRIEF_DESCRIPTION: "GameStream host for Hestia",
         PROJECT_DAY: $day,
-        PROJECT_DESCRIPTION: "Self-hosted game stream host for Hestia and Artemis",
+        PROJECT_DESCRIPTION: "Self-hosted game stream host for Athena, Hestia and Artemis",
         PROJECT_FQDN: $fqdn,
         PROJECT_HOMEPAGE_URL: "https://github.com/d3adb5/ares",
         PROJECT_LICENSE: "GPL-3.0-only",
@@ -189,7 +189,7 @@ render() {
         PROJECT_VERSION: $version,
         PROJECT_YEAR: $year,
         ARES_DESKTOP_ICON: "ares",
-        ARES_SERVICE_START_COMMAND: "ExecStart=ares",
+        ARES_SERVICE_START_COMMAND: "ExecStart=/usr/bin/ares",
         ARES_SERVICE_STOP_COMMAND: ""
       } as $fields |
       $template | gsub("@(?<name>[A-Za-z_][A-Za-z0-9_]*)@"; $fields[.name] // error("unknown template field: " + .name))

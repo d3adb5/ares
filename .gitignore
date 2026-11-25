@@ -82,3 +82,8 @@ write_file_test_*.txt
 # Docusaurus and generated C++ reference
 /docs/site/.docusaurus/
 /docs/site/.generated/
+
+# makepkg's $srcdir is the repository's src/: the PKGBUILD's own build files land there
+/src/ares-pyrowave-sdk/
+/src/ares-*-result.path
+/src/ares-payload.*/

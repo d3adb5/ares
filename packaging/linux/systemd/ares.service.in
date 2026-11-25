@@ -4,11 +4,12 @@ StartLimitIntervalSec=500
 StartLimitBurst=5
 # Start only once the graphical session is up, and stop when it goes away.
 # Capture, the virtual display, and launched apps all need a live session.
-# Ares, beside Ares (ares-rebrand: keep-next)
+# ares-rebrand: keep-begin
+# Hermes uses the same default ports: starting one stops the other.
 After=graphical-session.target hermes.service
 PartOf=graphical-session.target
-# Same default ports as Hermes: starting one stops the other. (ares-rebrand: keep, keep-next)
-Conflicts=ares.service
+Conflicts=hermes.service
+# ares-rebrand: keep-end
 Wants=graphical-session.target
 
 [Service]
