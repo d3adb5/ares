@@ -73,6 +73,8 @@ sub convert {
     $s =~ s/io\.github\.mroz59\.Hermes/io.github.d3adb5.Ares/g;
     $s =~ s{github\.com/MrOz59/Hermes/(blob|tree)/main\b}{github.com/d3adb5/ares/$1/master}g;
     $s =~ s{github\.com/MrOz59/Hermes\b}{github.com/d3adb5/ares}g;
+    $s =~ s{\bMrOz59/Hermes\b}{d3adb5/ares}g;                          # API URLs, owner/repo strings
+    $s =~ s{\bmroz59\.github\.io/Hermes\b}{d3adb5.github.io/ares}g;
     $s =~ s/\bcd Hermes\b/cd ares/g;
     $s =~ s/\b([Aa]) Hermes\b/$1n Ares/g;
     $s =~ s/HERMES/ARES/g;

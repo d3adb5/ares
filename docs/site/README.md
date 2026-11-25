@@ -1,9 +1,9 @@
 # Publishing the Ares documentation
 
-1. After the Documentation workflow lands on `main` in `MrOz59/Ares`, open
+1. After the Documentation workflow lands on `main` in `d3adb5/ares`, open
    **Settings → Pages → Build and deployment** and select **GitHub Actions** as
    the source. The workflow uses the project's standard Pages address
-   [mroz59.github.io/Ares](https://mroz59.github.io/Ares/).
+   [d3adb5.github.io/ares](https://d3adb5.github.io/ares/).
 2. If the `github-pages` deployment environment uses a branch restriction,
    allow `main`. The workflow grants Pages write and OIDC permissions to the
    deployment job using the built-in token.

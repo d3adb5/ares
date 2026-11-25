@@ -8,7 +8,7 @@ import type {ParseFrontMatter} from '@docusaurus/types'
 import {companionPath, companionRoot, remoteSources} from './content-sources.mjs'
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url))
-const defaultRepository = 'MrOz59/Ares'
+const defaultRepository = 'd3adb5/ares'
 const markdown = /\.(?:md|mdx)$/i
 const packageDocument = /^(?:rust|mcpp)\/(?:.*\/)?(?:README\.md|docs\/.+\.mdx?)$/i
 

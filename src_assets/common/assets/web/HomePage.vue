@@ -9,7 +9,7 @@ import type { ConfigurationResponse } from './config-types'
 import { hostWarnings as computeHostWarnings } from './hostWarnings'
 
 console.log("Hello, Ares!")
-const aresApi = "https://api.github.com/repos/MrOz59/Ares";
+const aresApi = "https://api.github.com/repos/d3adb5/ares";
 async function fetchJson<T>(url: string): Promise<T> {
   const response = await fetch(url, {
     headers: {
