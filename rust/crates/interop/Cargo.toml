@@ -1,0 +1,13 @@
+[package]
+name = "ares-rust-interop"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+ares-rtp = { path = "../rtp" }
+
+[lints]
+workspace = true

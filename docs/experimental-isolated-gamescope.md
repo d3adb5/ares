@@ -97,7 +97,7 @@ layer.
 | `first-frame-timeout` | seconds | time to the first frame; `0` = 30 s (application), 5 s (desktop) |
 | `isolate-devices` | `auto` / `on` / `off` | private `/dev`; `auto` when Ares has the capabilities |
 | `isolate-sound` | `auto` / `on` / `off` | no `/dev/snd` |
-| `stop-desktop-steam` | `auto` / `on` / `off` | stop the desktop's Steam first; `auto` when `cmd` runs `steam` |
+| `stop-desktop-steam` | `auto` / `on` / `off` | stop the desktop's Steam first; `auto` when `cmd` or a detached command starts Steam (`steam`, also behind `setsid`, the Flatpak, or a `steam://` link) |
 
 On the stream route, games keep the swapchain images they ask for. `vsync_double_buffer`, or a client asking at
 launch, holds them to two ([numbers](latency-measurements.md)).

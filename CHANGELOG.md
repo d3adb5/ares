@@ -12,6 +12,27 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
 ## [Unreleased]
 
 ### Added
+- A Rust 2024 Cargo workspace with C++26 module interop and browser WebAssembly
+  build and test targets for contributors.
+- Import Games on the Applications page (Linux; from PunkUnity): lists the games
+  installed in Steam (native and Flatpak, every Steam library) and Lutris
+  (native and Flatpak), and adds the ones you pick as apps that start the game
+  (`steam steam://rungameid/<id>` or `lutris lutris:rungameid/<id>`, detached).
+  Proton, the Steam Linux Runtime and redistributables are left out, and games
+  that already have an app are marked. Nothing is added until you choose.
+- Adaptive FEC parity (`adaptive_fec`, on by default; `adaptive_fec_max_percentage`,
+  50; from SOVLOOKUP). The host already received the client's per-block FEC
+  status (`SS_FRAME_FEC_STATUS`) and only logged it when a stream ended; it now
+  sizes parity from the worst second of the last ten, asking for the smallest
+  redundancy that leaves a block unrecoverable less than 0.1% of the time.
+  A lossy second raises parity as soon as it is counted, lowering it waits five
+  seconds so one clean second cannot start a sawtooth, and a client that has
+  never reported a loss keeps `fec_percentage` as configured. A repaired block
+  counts only the packets missing below the highest one received: the client
+  reports it as soon as it can be rebuilt, before the rest of its parity
+  arrives, so the end-of-stream loss log reads the real loss as well. Parity is
+  still counted against the bitrate budget at the configured `fec_percentage`,
+  so adaptive parity may briefly exceed it under heavy loss.
 - Hermes names an application whose audio misses the stream (from PunkUnity).
   A stream follows the default sink unless an output was chosen for it, in
   the desktop's sound settings or remembered by the sound server for that
@@ -101,8 +122,30 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
   (`virtualhid_stable_mac`, on by default; [#95], from d3adb5). It takes
   precedence over `virtualhid_randomize_mac`; turn it off for the previous
   per-session addresses.
+- A client on a subnet the host is attached to counts as LAN, as Hestia RS
+  already treats it: an IPv6 global address of the home network now gets
+  `lan_encryption_mode` and the Web UI under `origin_web_ui_allowed = lan`,
+  where it used to count as WAN because no private range covers it. The fixed
+  private, shared and link-local ranges are unchanged, a VPN's single-address
+  route (Tailscale's `/32`, `/128`) adds nothing, and the UPnP double-NAT check
+  and the Game Mode console's local API token still look at the ranges alone:
+  a public subnet the host shares (a PC on a cable modem shares a public `/22`
+  with its neighbours) is not a private network, and the console only ever
+  calls `localhost`.
 
 ### Fixed
+- A game that starts Steam from a detached command (games added with Import
+  Games, `setsid steam steam://rungameid/<id>`) now starts in an isolated
+  session's stream (from PunkUnity). Hermes recognised Steam only when `cmd`
+  began with `steam`, so it left the desktop's Steam running; the session's
+  request went to it, and the game opened on the host's desktop and kept
+  running after the stream ended.
+- Stopping the desktop's Steam before a session, and starting it again after a
+  nested Gamescope app, works with Flatpak Steam too (from PunkUnity). Its pid
+  file is in the Flatpak's home and holds a pid from inside the sandbox, so
+  Hermes left it running.
+  Hermes now looks through /proc for the Steam client when `~/.steam/steam.pid`
+  names none, and brings a Flatpak back with `flatpak run`.
 - The Gamescope Steam Session app no longer ends within a second when a Steam
   is already running (from PunkUnity). Gamescope's own client is a new
   `steam -bigpicture`; Steam runs once per user, so it handed the request to
@@ -131,6 +174,11 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
   the lookup always came back empty. Activating the output and exclusive mode
   then stopped with "DRM connector was not found". The driver is now read from
   the card's own device.
+- The video and audio sockets no longer share one sender address while both
+  wait for a packet (from PunkUnity). A client's video and audio pings arriving
+  together could overwrite each other's address, so Hermes could send a stream
+  to the wrong port and the stream started without picture or sound. Each
+  socket now has its own (as Sunshine fixed in #6021).
 - Starting a stream while the screens are asleep no longer opens an empty
   virtual display beside the desktop ([#133], from PunkUnity). KWin's power
   saving leaves every connector disabled, so Hermes found no lit monitor and
@@ -143,6 +191,14 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
   seconds later. A monitor that answers the read is not waited for. Outputs
   turned off in the display settings are left alone, so a host without a
   monitor still gets a virtual display.
+- Ending a stream from the host no longer crashes Hermes (from PunkUnity).
+  Hestia's stop-session request, the web UI's End session button and
+  unpairing a streaming device stop the session gracefully, and that path
+  sent the termination message from the web server's thread, racing the
+  control thread for the session's cipher, then let the session be freed
+  while the control server still listed it. The control thread then encrypted
+  a message for the freed session and Hermes died with SIGSEGV. The control
+  thread now sends the message itself and releases the session afterwards.
 - On KWin, touch and pen land on the monitor being streamed ([#131], from
   PunkUnity). KWin bound new touch devices to an output of its own choosing,
   so with more than one monitor a Multi touch client often did nothing. When
@@ -163,6 +219,12 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
   commands. A command that only handed a request to a program already
   running, such as a Steam the user opened, leaves nothing to stop. The new
   per-app option `stop-detached` (on by default) keeps the old behaviour.
+- 7.1 surround audio plays each channel on its own speaker (from PunkUnity).
+  The mapping Hermes advertises is rotated to undo the rotation Moonlight
+  applies, but over a fixed 6 entries, which is right for 5.1 only; 7.1
+  advertised 01245367 instead of 01245673, so its last channels landed on the
+  wrong speakers. The rotation now covers each layout's own channels (as
+  Sunshine fixed in #6019).
 - Hermes no longer locks the compositor out of a GPU (from PunkUnity). The
   kernel makes whoever opens `/dev/dri/cardN` while no one holds DRM master
   that card's master, and Hermes kept it. Start a stream while the desktop
@@ -179,6 +241,12 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
   reported as not captured, and the encoder repeats the previous one at its
   minimum rate. On an idle 1280x720 desktop this went from 53 to 18 fps and
   from 22% to 9% of one thread.
+- Surround audio keeps its channel order for clients that send their own
+  channel mapping (from PunkUnity). Hermes gave PulseAudio that mapping as the
+  capture layout, so PulseAudio reordered the samples, and the encoder then
+  applied the same mapping that the client undoes, leaving them permuted
+  (webOS Moonlight's 0,1,4,5,2,3, for one). Capture now always uses the
+  canonical layout, as Sunshine fixed in #5743.
 - Quit in the Web UI no longer crashes Hermes when shutting down takes longer
   than 5 seconds ([#136], from itkawa). `/api/quit` answered from a detached
   thread after 5 s, which then wrote to, or released, a response whose HTTPS
@@ -198,6 +266,14 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
   root may open read-write by design, is no longer a warning on every monitor
   scan. And the note that encoder testing may log errors now comes before
   those errors, not after a configured encoder's.
+- A reload of `apps.json` that fails keeps the current application list (from
+  PunkUnity). One entry Hermes could not read made it re-migrate the whole
+  file from scratch and write the result back, which can add back entries you
+  removed, and if loading still failed the list became just "Desktop
+  (fallback)"; unreadable JSON left only the built-in entries. A retry now
+  re-migrates in memory without writing the file, and a reload that fails
+  logs a warning and keeps the list. At startup, with no list to keep, the
+  fallback Desktop is still used. (Vibepollo made the same change.)
 - A frame too large for the protocol's four FEC blocks keeps as much FEC as
   still fits, instead of none (from PunkUnity). At the default 20%, frames
   over about 800 packets were sent with no parity at all, so a single lost
@@ -218,6 +294,12 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
   namespace inside the desktop, so its pads stayed on the host: Steam's menus
   took the controller, the game got nothing. A process now belongs to the
   desktop when it descends from one in its namespace.
+- `serverinfo` reports the host's MAC address to a client connected over an
+  IPv6 link-local address. The address it reached is printed with its scope
+  (`fe80::…%eth0`) and the interface's without, so the lookup compared text
+  that never matched and answered `00:00:00:00:00:00`, leaving that client
+  without Wake-on-LAN.
+- The configuration docs give `address_family`'s real default, `both`.
 
 [#95]: https://github.com/MrOz59/Hermes/pull/95
 [#99]: https://github.com/MrOz59/Hermes/pull/99

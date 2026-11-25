@@ -21,12 +21,22 @@ const config = ref(props.config)
       <div class="form-text">{{ $t('config.fec_percentage_desc') }}</div>
     </div>
 
-    <!-- Ares: opt-in stream tuning -->
-    <div class="mb-3 form-check">
-      <input type="checkbox" class="form-check-input" id="fec_adaptive" v-model="config.fec_adaptive" true-value="enabled" false-value="disabled" />
-      <label for="fec_adaptive" class="form-check-label">{{ $t('config.fec_adaptive') }}</label>
-      <div class="form-text">{{ $t('config.fec_adaptive_desc') }}</div>
+    <!-- Adaptive FEC -->
+    <Checkbox class="mb-3"
+              id="adaptive_fec"
+              locale-prefix="config"
+              v-model="config.adaptive_fec"
+              default="true"
+    ></Checkbox>
+
+    <!-- Adaptive FEC Maximum Percentage -->
+    <div class="mb-3">
+      <label for="adaptive_fec_max_percentage" class="form-label">{{ $t('config.adaptive_fec_max_percentage') }}</label>
+      <input type="number" class="form-control" id="adaptive_fec_max_percentage" placeholder="50" min="1" max="50" v-model="config.adaptive_fec_max_percentage" />
+      <div class="form-text">{{ $t('config.adaptive_fec_max_percentage_desc') }}</div>
     </div>
+
+    <!-- Ares: opt-in stream tuning -->
     <div class="mb-3" v-if="platform === 'linux'">
       <label for="stream_thread_priority" class="form-label">{{ $t('config.stream_thread_priority') }}</label>
       <select id="stream_thread_priority" class="form-select" v-model="config.stream_thread_priority">

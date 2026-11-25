@@ -1,0 +1,8 @@
+/**
+ * @mainpage Ares C++ reference
+ *
+ * Browse the source files, namespaces, types, and diagrams generated from the Ares host.
+ *
+ * - @ref http_api
+ * - [Ares documentation](../../)
+ */

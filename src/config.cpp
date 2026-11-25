@@ -237,6 +237,9 @@ namespace config {
 
     20,  // fecPercentage
 
+    true,  // adaptive_fec
+    50,  // adaptive_fec_max_percentage
+
     ENCRYPTION_MODE_NEVER,  // lan_encryption_mode
     ENCRYPTION_MODE_OPPORTUNISTIC,  // wan_encryption_mode
   };
@@ -434,10 +437,12 @@ namespace config {
 
   std::string migrate_option_names(std::string_view file_content) {
     // Options that never needed Hermes-KMS lost its prefix; the others keep it.
+    // fec_adaptive, Ares' own option, gave way to upstream's adaptive_fec.
     // ares-rebrand: keep-begin
     static constexpr std::pair<std::string_view, std::string_view> renamed[] {
       {"hermes_kms_isolated_sessions", "isolated_sessions"},
       {"hermes_kms_session_compositor", "session_compositor"},
+      {"fec_adaptive", "adaptive_fec"},
     };
     // ares-rebrand: keep-end
     const auto key_of = [](std::string_view line) {
@@ -1034,7 +1039,8 @@ namespace config {
 
     path_f(vars, "file_apps", stream.file_apps);
     int_between_f(vars, "fec_percentage", stream.fec_percentage, {1, 255});
-    bool_f(vars, "fec_adaptive", stream.fec_adaptive);
+    bool_f(vars, "adaptive_fec", stream.adaptive_fec);
+    int_between_f(vars, "adaptive_fec_max_percentage", stream.adaptive_fec_max_percentage, {1, 50});
 
     map_int_int_f(vars, "keybindings"s, input.keybindings);
 

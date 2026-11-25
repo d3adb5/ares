@@ -42,6 +42,7 @@
   #include <xf86drm.h>
 
     #include "platform/linux/bounded_command.h"
+  #include "platform/linux/desktop_steam.h"
   #include "platform/linux/gamescope_focus.h"
   #include "platform/linux/gamescope_session.h"
   #include "platform/linux/gamescope_stream.h"
@@ -358,11 +359,35 @@ namespace proc {
       return platf::gamescope::steam_mode_for("auto", app.cmd);
     }
 
+    /**
+     * @brief Whether an app run in an isolated session starts Steam.
+     *
+     * Its command or any detached command counts: games added from the
+     * library and the Big Picture app start Steam as a detached
+     * `setsid steam steam://…`. Inside an isolated session that request
+     * would go to the desktop's Steam, and the game with it.
+     */
+    bool session_runs_steam(const ctx_t &app) {
+      const auto starts_steam = [](const std::string &command) {
+        try {
+          return platf::window_placement::launches_steam(boost::program_options::split_unix(command));
+        } catch (const std::exception &) {
+          return false;
+        }
+      };
+      return runs_steam(app) || starts_steam(app.cmd) || std::ranges::any_of(app.detached, starts_steam);
+    }
+
     std::string read_proc_line(pid_t pid, const char *file) {
       std::ifstream stream {"/proc/" + std::to_string(pid) + "/" + file};
       std::string line;
       std::getline(stream, line);
       return line;
+    }
+
+    std::optional<platf::desktop_steam::client_t> find_desktop_steam() {
+      const char *home = std::getenv("HOME");
+      return platf::desktop_steam::find("/proc", ::getuid(), std::string {home ? home : ""} + "/.steam/steam.pid", read_proc_line(getpid(), "cgroup"));
     }
 
     /**
@@ -382,19 +407,11 @@ namespace proc {
       return environ.starts_with("ARES_CLIENT_UUID=") || environ.find(std::string_view {"\0ARES_CLIENT_UUID=", 18}) != std::string::npos;
     }
 
-    /// The pid of the user's running Steam client, 0 if none.
-    pid_t steam_client_pid() {
-      const char *home = std::getenv("HOME");
-      pid_t pid = 0;
-      std::ifstream {std::string {home ? home : ""} + "/.steam/steam.pid"} >> pid;
-      // The pid file outlives the client.
-      return pid > 0 && read_proc_line(pid, "comm") == "steam" ? pid : 0;
-    }
-
-    /// The pid of a Steam client running outside Ares' sessions, 0 if none.
+    /// The pid of a Steam client, native or Flatpak, running outside Ares' sessions, 0 if none.
     pid_t desktop_steam_pid() {
-      const pid_t pid = steam_client_pid();
-      return pid && !started_by_ares(pid) ? pid : 0;
+      const char *home = std::getenv("HOME");
+      const auto client = platf::desktop_steam::find("/proc", ::getuid(), std::string {home ? home : ""} + "/.steam/steam.pid", read_proc_line(getpid(), "cgroup"), started_by_ares);
+      return client ? client->pid : 0;
     }
 
     /**
@@ -405,19 +422,16 @@ namespace proc {
      * seconds even when its window is unmapped; `steam -shutdown` would start
      * Steam's updater if no client were left by then.
      *
-     * @return Whether a Steam was running and has been stopped.
+     * @return The Steam that was running and has been stopped, if any.
      */
-    bool stop_desktop_steam(std::string_view tag = "[IsolatedSession]") {
-      const pid_t pid = steam_client_pid();
-      if (!pid) {
-        return false;
+    std::optional<platf::desktop_steam::client_t> stop_desktop_steam(std::string_view tag = "[IsolatedSession]") {
+      const auto client = find_desktop_steam();
+      if (!client) {
+        return std::nullopt;
       }
-      const auto own = read_proc_line(getpid(), "cgroup");
-      if (own.ends_with(".service") && read_proc_line(pid, "cgroup").starts_with(own)) {
-        return false;
-      }
+      const pid_t pid = client->pid;
 
-      BOOST_LOG(info) << tag << " Shutting down the desktop's Steam (pid " << pid << ") first.";
+      BOOST_LOG(info) << tag << " Shutting down the desktop's " << (client->flatpak ? "Flatpak " : "") << "Steam (pid " << pid << ") first.";
       ::kill(pid, SIGTERM);
       const auto deadline = std::chrono::steady_clock::now() + 30s;
       while (std::filesystem::exists("/proc/" + std::to_string(pid)) && std::chrono::steady_clock::now() < deadline) {
@@ -425,7 +439,7 @@ namespace proc {
       }
       if (!std::filesystem::exists("/proc/" + std::to_string(pid))) {
         BOOST_LOG(info) << tag << " The desktop's Steam has exited.";
-        return true;
+        return client;
       }
 
       // Not graceful: no log-off, unsaved config and cloud sync are lost.
@@ -453,7 +467,7 @@ namespace proc {
       for (const auto member : tree) {
         ::kill(member, SIGKILL);
       }
-      return true;
+      return client;
     }
 
     /**
@@ -1392,22 +1406,20 @@ namespace proc {
      * back to the tray, as a Steam started at login runs.
      *
      * @param environment `NAME=value` pairs it needs to reach the desktop.
+     * @param flatpak The desktop's Steam was the Flatpak.
      */
-    void reopen_desktop_steam(std::vector<std::string> environment) {
+    void reopen_desktop_steam(std::vector<std::string> environment, bool flatpak) {
       const auto systemd_run = find_program("systemd-run");
-      const auto steam = find_program("steam");
+      const char *launcher = flatpak ? "flatpak" : "steam";
+      const auto steam = find_program(launcher);
       if (systemd_run.empty() || steam.empty()) {
         BOOST_LOG(warning) << "[Gamescope] Cannot start the desktop's Steam again: "
-                           << (systemd_run.empty() ? "systemd-run" : "steam") << " is not in PATH.";
+                           << (systemd_run.empty() ? "systemd-run" : launcher) << " is not in PATH.";
         return;
       }
-      std::thread {[systemd_run, steam, environment = std::move(environment)]() {
-        const char *home = std::getenv("HOME");
-        const auto pid_file = std::string {home ? home : ""} + "/.steam/steam.pid";
-        const auto steam_running = [&pid_file]() {
-          pid_t pid = 0;
-          std::ifstream {pid_file} >> pid;
-          return pid > 0 && read_proc_line(pid, "comm") == "steam";
+      std::thread {[systemd_run, steam, flatpak, environment = std::move(environment)]() {
+        const auto steam_running = []() {
+          return find_desktop_steam().has_value();
         };
         const auto deadline = std::chrono::steady_clock::now() + 30s;
         while (steam_running() && std::chrono::steady_clock::now() < deadline) {
@@ -1427,7 +1439,12 @@ namespace proc {
         for (const auto &variable : environment) {
           arguments.push_back("--setenv=" + variable);
         }
-        arguments.insert(arguments.end(), {"--", steam, "-silent"});
+        arguments.push_back("--");
+        arguments.push_back(steam);
+        if (flatpak) {
+          arguments.insert(arguments.end(), {"run", std::string {platf::desktop_steam::flatpak_id}});
+        }
+        arguments.push_back("-silent");
         if (run_program(arguments, 30s) == 0) {
           BOOST_LOG(info) << "[Gamescope] Started the desktop's Steam again (" << unit << ").";
         } else {
@@ -2934,7 +2951,7 @@ namespace proc {
     }
     // Only a session of the Ares user shares its Steam instance.
     if (!runtime->account && launch_session->unique_id != STEAM_KEEPER &&
-        (app.stop_desktop_steam == "on" || (app.stop_desktop_steam != "off" && runs_steam(app)))) {
+        (app.stop_desktop_steam == "on" || (app.stop_desktop_steam != "off" && session_runs_steam(app)))) {
       stop_desktop_steam();
       if (launch_was_cancelled()) {
         return 503;
@@ -4918,8 +4935,11 @@ namespace proc {
         nested_steam = nested_steam || platf::window_placement::gamescope_runs_steam(placement_arguments(cmd));
       }
       // It was the user's, so it comes back when the app ends.
-      if (nested_steam && stop_desktop_steam("[Gamescope]")) {
-        _reopen_desktop_steam = true;
+      if (nested_steam) {
+        if (const auto stopped = stop_desktop_steam("[Gamescope]")) {
+          _reopen_desktop_steam = true;
+          _desktop_steam_flatpak = stopped->flatpak;
+        }
       }
     }
 
@@ -5260,7 +5280,7 @@ namespace proc {
           environment.push_back(std::string {name} + '=' + variable->to_string());
         }
       }
-      reopen_desktop_steam(std::move(environment));
+      reopen_desktop_steam(std::move(environment), _desktop_steam_flatpak);
     }
 
     bool has_run = _app_id > 0;
@@ -5885,7 +5905,7 @@ namespace proc {
     fileTree["version"] = this_version;
   }
 
-  void migrate(nlohmann::json& fileTree, const std::string& fileName) {
+  void migrate(nlohmann::json& fileTree, const std::string& fileName, bool persist = true) {
     int file_version = 0;
     if (fileTree.contains("version")) {
       file_version = fileTree["version"].get<int>();
@@ -5912,7 +5932,7 @@ namespace proc {
       migration_v7(fileTree);
       changed = true;
     }
-    if (changed) {
+    if (changed && persist) {
       file_handler::write_file(fileName.c_str(), fileTree.dump(4));
     }
   }
@@ -5948,7 +5968,7 @@ namespace proc {
     }
   }
 
-  std::optional<proc::proc_t> parse(const std::string &file_name) {
+  std::optional<proc::proc_t> parse(const std::string &file_name, bool fallback_on_failure) {
     {
       std::lock_guard<std::mutex> lock(steam_library_mutex);
       steam_library_signature.clear();  // set again by an entry that still uses the library
@@ -5962,6 +5982,11 @@ namespace proc {
     int i = 0;
 
     size_t fail_count = 0;
+    // Whether every app in the file was loaded. A retry re-migrates from
+    // scratch in memory only and never writes the file: a from-scratch
+    // migration can add back entries the user removed (migration_v5 inserts
+    // the detached apps when they're missing).
+    bool loaded = false;
     do {
       // Read the JSON file into a tree.
       nlohmann::json tree;
@@ -6208,6 +6233,7 @@ namespace proc {
         }
 
         fail_count = 0;
+        loaded = true;
       } catch (std::exception &e) {
         BOOST_LOG(error) << "Error happened during app loading: "sv << e.what();
 
@@ -6225,7 +6251,7 @@ namespace proc {
         tree["version"] = 0;
 
         try {
-          migrate(tree, file_name);
+          migrate(tree, file_name, false);
         } catch (std::exception &e) {
           BOOST_LOG(error) << "Error happened during migration: "sv << e.what();
           break;
@@ -6241,6 +6267,13 @@ namespace proc {
 
       break;
     } while (fail_count < 3);
+
+    if (!loaded && !fallback_on_failure) {
+      // A reload that fails must not replace a working list with a fallback
+      // (or with nothing but the built-in entries).
+      BOOST_LOG(warning) << "Keeping the current application list: "sv << file_name << " could not be loaded"sv;
+      return std::nullopt;
+    }
 
     if (fail_count > 0) {
       BOOST_LOG(warning) << "No applications configured, adding fallback Desktop entry.";
@@ -6370,7 +6403,9 @@ namespace proc {
     }
 
 
-    auto proc_opt = proc::parse(file_name);
+    // At startup there is no list to keep, so a file that can't be loaded
+    // still gives the fallback Desktop entry.
+    auto proc_opt = proc::parse(file_name, proc.get_apps().empty());
 
     if (proc_opt) {
       proc = std::move(*proc_opt);

@@ -30,3 +30,7 @@ TEST(ConfigMigration, MigratedConfigParsesUnderTheNewName) {
   EXPECT_EQ(vars.count("hermes_kms_isolated_sessions"), 0);
   EXPECT_EQ(vars.at("isolated_sessions"), "false");
 }
+
+TEST(ConfigMigration, AresFecAdaptiveBecomesAdaptiveFec) {
+  EXPECT_EQ(config::migrate_option_names("fec_adaptive = disabled\n"), "adaptive_fec = disabled\n");
+}

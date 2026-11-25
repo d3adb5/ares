@@ -10,7 +10,7 @@ case ${1:-} in
 esac
 
 repo=$(cd "$(dirname "$0")/../.." && pwd)
-work=$(mktemp -d /tmp/ares-mcpp-loader.XXXXXX)
+work=$(mktemp -d "${TMPDIR:-/tmp}/ares-mcpp-loader.XXXXXX")
 secure_libdir=
 cleanup() {
   if [[ -n "$secure_libdir" ]]; then rm -rf -- "$secure_libdir"; fi
@@ -18,12 +18,12 @@ cleanup() {
 }
 trap cleanup EXIT
 chmod 755 "$work"
-mkdir -p "$work"/{pkgconfig,assets/web,assets/session-compositors,sdk/lib,sdk/share/licenses/pyrowave}
+sdk="$work/sdk with spaces"
+mkdir -p "$work"/{pkgconfig,assets/web,assets/session-compositors} "$sdk"/{lib,share/licenses/pyrowave}
 printf '[]\n' > "$work/assets/apps.json"
 printf '<!doctype html>\n' > "$work/assets/web/index.html"
 touch "$work/assets/session-compositors/weston.conf"
-printf '#define PROJECT_VERSION "0.7.0"\n' > "$work/version.h"
-printf 'fixture license\n' > "$work/sdk/share/licenses/pyrowave/LICENSE"
+printf 'fixture license\n' > "$sdk/share/licenses/pyrowave/LICENSE"
 
 cat > "$work/pkgconfig/systemd.pc" <<'PC'
 systemd_user_unit_dir=/usr/lib/systemd/user
@@ -44,9 +44,12 @@ export PKG_CONFIG_LIBDIR="$work/pkgconfig" PKG_CONFIG_PATH=
 
 printf 'int codec_fixture(void) { return 42; }\n' > "$work/codec.c"
 cc -shared -fPIC "$work/codec.c" -Wl,-soname,libpyrowave-shared.so.0 \
-  -o "$work/sdk/lib/libpyrowave-shared.so.0.5.0"
-ln -s libpyrowave-shared.so.0.5.0 "$work/sdk/lib/libpyrowave-shared.so.0"
-ln -s libpyrowave-shared.so.0 "$work/sdk/lib/libpyrowave-shared.so"
+  -o "$sdk/lib/libpyrowave-shared.so.0.5.0"
+ln -s libpyrowave-shared.so.0.5.0 "$sdk/lib/libpyrowave-shared.so.0"
+ln -s libpyrowave-shared.so.0 "$sdk/lib/libpyrowave-shared.so"
+hash=$(sha256sum < "$sdk/lib/libpyrowave-shared.so.0")
+printf '#define PROJECT_VERSION "2026.701.0"\n#define ARES_BUILD_PYROWAVE_PREFIX %s\n#define ARES_BUILD_PYROWAVE_SHA256 "%s"\n' \
+  "$(jq -cn --arg sdk "$sdk" '$sdk')" "${hash%% *}" > "$work/ares-build-version.h"
 cat > "$work/host.c" <<'C'
 #include <stdio.h>
 #include <stdlib.h>
@@ -67,17 +70,17 @@ int main(int argc, char **argv) {
     return secure != strtoul(argv[1], NULL, 10) || (secure && getuid() == 0);
 }
 C
+stager="$repo/packaging/linux/stage-install.sh"
+explicit=(--host "$work/ares" --assets "$work/assets" --version-header "$work/ares-build-version.h")
 stage() {
-  local packaging="$repo/packaging/linux/stage-install.sh"
-  "$packaging" --mcpp "$1" --host "$work/ares" --assets "$work/assets" \
-    --version-header "$work/version.h" --pyrowave-prefix "$work/sdk" --libdir "$2" > /dev/null
+  "$stager" --mcpp "$1" "${explicit[@]}" --pyrowave-prefix "$sdk" --libdir "$2" > /dev/null
 }
 
 check_layout() {
   local libdir=$1
   local expected="/usr/$libdir/ares"
   local payload="$work/payload-${libdir//\//-}"
-  cc "$work/host.c" -L"$work/sdk/lib" -lpyrowave-shared \
+  cc "$work/host.c" -L"$sdk/lib" -lpyrowave-shared \
     -Wl,--disable-new-dtags,-rpath,"$expected" -o "$work/ares"
   stage "$payload" "$libdir"
 
@@ -89,18 +92,50 @@ check_layout() {
   grep -F 'Shared library: [libpyrowave-shared.so.0]' <<< "$staged"
   [[ $(readlink "$payload$expected/libpyrowave-shared.so.0") == libpyrowave-shared.so.0.5.0 ]]
   [[ $(readlink "$payload$expected/libpyrowave-shared.so") == libpyrowave-shared.so.0 ]]
-  cmp "$work/sdk/share/licenses/pyrowave/LICENSE" "$payload/usr/share/licenses/ares/pyrowave/LICENSE"
+  cmp "$sdk/share/licenses/pyrowave/LICENSE" "$payload/usr/share/licenses/ares/pyrowave/LICENSE"
+  grep -Fq '<release version="2026.701.0" date="2026-07-01">' "$payload/usr/share/metainfo/io.github.d3adb5.Ares.metainfo.xml"
 }
 for libdir in lib lib64 lib/x86_64-linux-gnu; do
   check_layout "$libdir"
 done
 
-if stage "$work/rejected" lib64 > "$work/rejected.log" 2>&1; then
-  echo 'The native stager accepted a RUNPATH for the wrong distribution.' >&2
-  exit 1
-fi
-grep -F 'Ares must have install RUNPATH /usr/lib64/ares' "$work/rejected.log"
-[[ ! -e "$work/rejected" ]]
+reject_stage() {
+  local diagnostic=$1
+  shift
+  if "$stager" --mcpp "$work/rejected" "$@" > "$work/rejected.log" 2>&1; then
+    printf 'Expected staging rejection: %s\n' "$diagnostic" >&2
+    exit 1
+  fi
+  grep -F -- "$diagnostic" "$work/rejected.log"
+  [[ ! -e $work/rejected ]]
+  [[ -z $(find "$work" -maxdepth 1 -name 'ares-stage.*' -print -quit) ]]
+}
+
+result="$work/result with spaces.json"
+pointer="$work/last-result.json"
+tools="$work/tools-result.json"
+jq -cn --arg path "$work/ares" '{kind:"mcpp.result",data:{status:"ok",artifacts:[{kind:"bin",name:"ares",path:$path}]}}' > "$result"
+jq -cn --arg result "$result" '{kind:"mcpp.last-result",data:{result:$result}}' > "$pointer"
+jq -cn --arg out "$work" '{graph:{packages:[{package:{name:"ares-host"},outDir:$out}]}}' > "$work/resolution.json"
+jq -cn --arg path "$work/ares" '{kind:"mcpp.result",data:{status:"ok",artifacts:[{kind:"bin",name:"ares-gamemode",path:$path}]}}' > "$tools"
+"$stager" --mcpp "$work/result payload" --result "$pointer" --result "$tools" --libdir lib/x86_64-linux-gnu > "$work/result.list"
+grep -Fxq 'usr/bin/ares-gamemode' "$work/result.list"
+cmp "$work/result payload/usr/bin/ares" "$work/payload-lib-x86_64-linux-gnu/usr/bin/ares"
+
+reject_stage 'Ares must have install RUNPATH /usr/lib64/ares' "${explicit[@]}" --libdir lib64
+reject_stage 'PyroWave stage prefix differs from the host-linked SDK' "${explicit[@]}" \
+  --libdir lib/x86_64-linux-gnu --pyrowave-prefix "$work/other sdk"
+reject_stage '--result cannot be combined with explicit artifact paths' --result "$result" "${explicit[@]}"
+jq '.data.artifacts[0].path = 4' "$result" > "$work/bad-result.json"
+reject_stage 'cannot read mcpp artifacts' --result "$work/bad-result.json"
+jq '.data.artifacts[0].path = "/another/ares"' "$result" > "$work/conflict-result.json"
+reject_stage 'conflicting mcpp results for ares' --result "$result" --result "$work/conflict-result.json"
+
+runtime="$sdk/lib/libpyrowave-shared.so.0.5.0"
+cp -- "$runtime" "$work/original-runtime"
+printf 'modified library\n' >> "$runtime"
+reject_stage 'PyroWave runtime differs from the library used to link Ares' "${explicit[@]}" --libdir lib/x86_64-linux-gnu
+mv -- "$work/original-runtime" "$runtime"
 
 if $layout_only; then
   echo 'Native mcpp staging layout passed. AT_SECURE was skipped.'

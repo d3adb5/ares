@@ -95,7 +95,6 @@ jobs:
             git-lfs \
             unzip \
             ninja \
-            python \
             nlohmann-json \
             openssl \
             opus \
@@ -326,7 +325,6 @@ jobs:
             jq \
             nlohmann-json \
             patchelf \
-            python \
             openssl \
             opus \
             ffmpeg \
