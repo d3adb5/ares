@@ -58,7 +58,7 @@ jobs:
         run: |
           mkdir -p build-audio
           g++ -std=c++23 -O0 -g -DBOOST_LOG_DYN_LINK \
-            -DHERMES_SESSION_AUDIO_STANDALONE=1 -I . -I third-party \
+            -DARES_SESSION_AUDIO_STANDALONE=1 -I . -I third-party \
             $(pkg-config --cflags libpipewire-0.3) \
             src/platform/linux/audio.cpp src/platform/linux/session_audio.cpp \
             tests/consumers/linux_session_broker_test_logging.cpp \
