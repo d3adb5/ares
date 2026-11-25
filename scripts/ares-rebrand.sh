@@ -66,7 +66,7 @@ sub convert {
   for my $re (@protect) {
     $s =~ s/($re)/push @kept, $1; "\x00" . $#kept . "\x00"/ge;
   }
-  $s =~ s/\bSUNSHINE_(?=[A-Z0-9])/ARES_/g;
+  $s =~ s/(?:\b|(?<=-D))SUNSHINE_(?=[A-Z0-9])/ARES_/g;          # -D: compiler and CMake definitions
   unless ($macro_only) {
     $s =~ s/io\.github\.mroz59\.Hermes/io.github.d3adb5.Ares/g;
     $s =~ s{github\.com/MrOz59/Hermes/(blob|tree)/main\b}{github.com/d3adb5/ares/$1/master}g;
