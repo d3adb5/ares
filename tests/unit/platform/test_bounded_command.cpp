@@ -1,6 +1,6 @@
 /**
  * @file tests/unit/platform/test_bounded_command.cpp
- * @brief Test that a bounded command keeps its reply while Hermes reaps children.
+ * @brief Test that a bounded command keeps its reply while Ares reaps children.
  */
 #include "../../tests_common.h"
 
@@ -17,7 +17,7 @@ TEST(BoundedCommand, KeepsItsReplyWhileTheAppReaperRuns) {
   // proc_t::running() reaps every child with waitpid(-1), and it is called
   // from client requests and the stream loop. When that took a command's
   // exit status first, a complete kscreen-doctor reply was thrown away:
-  // KWin had the virtual output enabled while Hermes logged that it could
+  // KWin had the virtual output enabled while Ares logged that it could
   // not resolve its geometry. Without the fix, 2 to 10 of these 50 runs
   // lost their reply.
   std::atomic<bool> stop {false};

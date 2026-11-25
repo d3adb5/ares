@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.20)
 # `cmake_path(CONVERT ... TO_NATIVE_PATH_LIST ...)` requires 3.20
 # todo - set this conditionally
 
-# Single source of truth for the Hermes version: the top-level VERSION file.
+# Single source of truth for the Ares version: the top-level VERSION file.
 # Bump it (or run scripts/bump-version.sh) to change the version everywhere.
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" ARES_VERSION)
 string(STRIP "${ARES_VERSION}" ARES_VERSION)
@@ -15,14 +15,14 @@ project(Ares VERSION ${ARES_VERSION}
 
 set(PROJECT_LICENSE "GPL-3.0-only")
 
-# Hermes ships its own app ID so the .desktop, metainfo and flatpak-prefixed
+# Ares ships its own app ID so the .desktop, metainfo and flatpak-prefixed
 # icon files do not collide with an installed sunshine or apollo package.
 set(PROJECT_FQDN "io.github.d3adb5.Ares")
 
 set(PROJECT_BRIEF_DESCRIPTION "GameStream host for Hestia")  # must be <= 35 characters
 
 set(PROJECT_LONG_DESCRIPTION "Offering low latency, cloud gaming server capabilities with support for AMD, Intel, \
-and Nvidia GPUs for hardware encoding. Software encoding is also available. You can connect to Hermes from any \
+and Nvidia GPUs for hardware encoding. Software encoding is also available. You can connect to Ares from any \
 Hestia or Artemis client on a variety of devices. A web UI is provided to allow configuration, and client pairing, from \
 your favorite web browser. Pair from the local server or any mobile device.")
 

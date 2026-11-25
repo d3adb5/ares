@@ -1,21 +1,21 @@
 if(UNIX)
-    if(${SUNSHINE_CONFIGURE_HOMEBREW})
+    if(${ARES_CONFIGURE_HOMEBREW})
         configure_file(packaging/sunshine.rb sunshine.rb @ONLY)
     endif()
 endif()
 
 if(APPLE)
-    if(${SUNSHINE_CONFIGURE_PORTFILE})
+    if(${ARES_CONFIGURE_PORTFILE})
         configure_file(packaging/macos/Portfile Portfile @ONLY)
     endif()
 elseif(UNIX)
     # configure the .desktop file
     # Matches the installed icon name (ares.svg) in cmake/packaging/linux.cmake.
-    set(SUNSHINE_DESKTOP_ICON "ares")
-    if(${SUNSHINE_BUILD_APPIMAGE})
+    set(ARES_DESKTOP_ICON "ares")
+    if(${ARES_BUILD_APPIMAGE})
         configure_file(packaging/linux/AppImage/${PROJECT_FQDN}.desktop ${PROJECT_FQDN}.desktop @ONLY)
-    elseif(${SUNSHINE_BUILD_FLATPAK})
-        set(SUNSHINE_DESKTOP_ICON "${PROJECT_FQDN}")
+    elseif(${ARES_BUILD_FLATPAK})
+        set(ARES_DESKTOP_ICON "${PROJECT_FQDN}")
         configure_file(packaging/linux/flatpak/${PROJECT_FQDN}.desktop ${PROJECT_FQDN}.desktop @ONLY)
     else()
         configure_file(packaging/linux/${PROJECT_FQDN}.desktop ${PROJECT_FQDN}.desktop @ONLY)
@@ -30,13 +30,13 @@ elseif(UNIX)
     configure_file(packaging/linux/sunshine.service.in sunshine.service @ONLY)
 
     # configure the arch linux pkgbuild
-    if(${SUNSHINE_CONFIGURE_PKGBUILD})
+    if(${ARES_CONFIGURE_PKGBUILD})
         configure_file(packaging/linux/Arch/PKGBUILD PKGBUILD @ONLY)
         configure_file(packaging/linux/Arch/sunshine.install sunshine.install @ONLY)
     endif()
 
     # configure the flatpak manifest
-    if(${SUNSHINE_CONFIGURE_FLATPAK_MAN})
+    if(${ARES_CONFIGURE_FLATPAK_MAN})
         configure_file(packaging/linux/flatpak/${PROJECT_FQDN}.yml ${PROJECT_FQDN}.yml @ONLY)
         file(COPY packaging/linux/flatpak/deps/ DESTINATION ${CMAKE_BINARY_DIR})
         file(COPY packaging/linux/flatpak/modules DESTINATION ${CMAKE_BINARY_DIR})
@@ -46,9 +46,9 @@ elseif(UNIX)
 endif()
 
 # return if configure only is set
-if(${SUNSHINE_CONFIGURE_ONLY})
+if(${ARES_CONFIGURE_ONLY})
     # message
-    message(STATUS "SUNSHINE_CONFIGURE_ONLY: ON, exiting...")
+    message(STATUS "ARES_CONFIGURE_ONLY: ON, exiting...")
     set(END_BUILD ON)
 else()
     set(END_BUILD OFF)

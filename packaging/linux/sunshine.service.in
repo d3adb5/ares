@@ -18,15 +18,15 @@ Wants=graphical-session.target
 # DISPLAY, WAYLAND_DISPLAY or PULSE_SERVER, which is the entire class of problem
 # it looked like it solved. It ran for months finding nothing.
 #
-# A session that wants Hermes to see its environment has to publish it into the
+# A session that wants Ares to see its environment has to publish it into the
 # manager itself. KDE and GNOME do; gamescope-session does not, so in Game Mode
-# Hermes reports "no window system" and captures through Hermes-KMS instead,
+# Ares reports "no window system" and captures through Hermes-KMS instead,
 # which needs none of those variables.
 
 # Give the compositor a moment to finish coming up before we launch.
 ExecStartPre=/bin/sleep 5
-@SUNSHINE_SERVICE_START_COMMAND@
-@SUNSHINE_SERVICE_STOP_COMMAND@
+@ARES_SERVICE_START_COMMAND@
+@ARES_SERVICE_STOP_COMMAND@
 ExecStopPost=-/usr/bin/ares-monitor-recovery
 # Fedora defaults to aborting timed-out services, producing misleading
 # Gamescope/Wine coredumps. Escalate directly to the final kill signal instead.

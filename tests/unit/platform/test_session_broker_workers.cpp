@@ -13,7 +13,7 @@
 
 namespace {
   using namespace std::chrono_literals;
-  using hermes::session_broker::worker_pool;
+  using ares::session_broker::worker_pool;
 
   class SessionBrokerWorkersTest: public testing::Test {
   protected:

@@ -105,7 +105,7 @@ WINAPI BOOL ConsoleCtrlHandler(DWORD type) {
 }
 #endif
 
-#if defined SUNSHINE_TRAY && SUNSHINE_TRAY >= 1
+#if defined ARES_TRAY && ARES_TRAY >= 1
 constexpr bool tray_is_enabled = true;
 #else
 constexpr bool tray_is_enabled = false;
@@ -170,7 +170,7 @@ int main(int argc, char *argv[]) {
 #ifdef __linux__
   // `--prelogin` answers on the terminal and nowhere else. Reading the
   // configuration logs every setting, and starting the log rotates the log
-  // file - of a Hermes that is very likely running while this is asked.
+  // file - of an Ares that is very likely running while this is asked.
   const bool prelogin_command = std::any_of(argv + 1, argv + argc, [](const char *argument) {
     return argument == "--prelogin"sv;
   });
@@ -423,7 +423,7 @@ int main(int argc, char *argv[]) {
     // No screen could be opened - typically because every monitor is asleep.
     // A temporary virtual output would be a monitor plugged in and unplugged,
     // which wakes every display the compositor drives, at every start of
-    // Hermes. An encoder does not depend on a screen, so validate it on a
+    // Ares. An encoder does not depend on a screen, so validate it on a
     // display with nothing behind it instead.
     BOOST_LOG(info) << "No screen to probe encoders on; probing them without one."sv;
     if (video::probe_encoders_without_display()) {
@@ -537,7 +537,7 @@ int main(int argc, char *argv[]) {
   std::thread rtspThread {rtsp_stream::start};
 
 #ifdef __linux__
-  // Started at boot, before anyone logged in, Hermes joins the graphical
+  // Started at boot, before anyone logged in, Ares joins the graphical
   // session once there is one and no client is in the way.
   auto session_attach_guard = platf::session_attach::start();
 #endif

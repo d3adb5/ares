@@ -157,7 +157,7 @@ namespace {
   }
 
   nlohmann::json load_schema() {
-    const std::string path = std::string {SUNSHINE_SOURCE_DIR} + "/capabilities.schema.json";
+    const std::string path = std::string {ARES_SOURCE_DIR} + "/capabilities.schema.json";
     std::ifstream file {path};
     if (!file) {
       return {};
@@ -202,9 +202,9 @@ TEST_F(HestiaCapabilitiesTest, AdvertisesOnlyBackendsAClientCanBeServedBy) {
   }
 }
 
-TEST_F(HestiaCapabilitiesTest, ReportsTheInstalledHermesVersion) {
-  // Clients show this as "Hermes <version>". It used to be a fixed
-  // "0.1.0-hermes" that never moved with releases, so every host claimed the
+TEST_F(HestiaCapabilitiesTest, ReportsTheInstalledAresVersion) {
+  // Clients show this as "Ares <version>". It used to be a fixed
+  // "0.1.0-ares" that never moved with releases, so every host claimed the
   // same, wrong version. It must be the version the web UI and log report.
   const auto version = confighttp::hestia_capabilities_json()["server_version"];
   ASSERT_TRUE(version.is_string());

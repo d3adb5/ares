@@ -1,5 +1,5 @@
 /** @file tools/ares-kwin-transport-check.cpp
- *  @brief Exercise Hermes' native transport against an explicit test session.
+ *  @brief Exercise Ares' native transport against an explicit test session.
  */
 #include "kwin_session.h"
 #include "pipewire_session.h"

@@ -255,7 +255,7 @@ namespace {
     ::close(fd);
   }
 
-  // One line saying where startup is, for Hermes to quote when it gives up.
+  // One line saying where startup is, for Ares to quote when it gives up.
   // stdout and stderr cannot carry it: KWin owns the session process's.
   void report(const fs::path &root, const std::string &text) {
     try {
@@ -360,7 +360,7 @@ namespace {
     configure_output(root, width, height, refresh);
   }
 
-  // Commands Hermes asks this desktop to run: launch/<name>, written whole by
+  // Commands Ares asks this desktop to run: launch/<name>, written whole by
   // rename, holding the working directory and then the arguments, each ended
   // by a NUL. They start here so they get the desktop's own environment,
   // mount namespace and unit, exactly as one started from its menu. A request
@@ -417,7 +417,7 @@ namespace {
           write_private(fs::path {request} += ".error", std::string {error.what()} + "\n");
         } catch (...) {}
       }
-      // Last, so Hermes finds any error once the request is gone.
+      // Last, so Ares finds any error once the request is gone.
       fs::remove(request, ec);
     }
     // Reap only these: a wait for any child would take the status of a
@@ -569,7 +569,7 @@ int main(int argc, char **argv) {
     fs::create_directories(root / "data/applications");
     fs::create_directories(root / "cache");
     write_private(root / "data/applications/org.ares.DetachedTransport.desktop", "[Desktop Entry]\nType=Application\nName=Ares Detached Transport\nExec=" + desktop_exec(executable.string()) + "\nX-KDE-Wayland-Interfaces=org_kde_kwin_fake_input,zkde_screencast_unstable_v1\n");
-    // A packaged Hermes retains capabilities needed by ordinary KMS capture.
+    // A packaged Ares retains capabilities needed by ordinary KMS capture.
     // KWin cannot read that process's /proc/<pid>/exe. Its private connection
     // is therefore opened by this capability-free helper and passed back.
     const auto connector = fs::canonical("/proc/self/exe");
@@ -637,7 +637,7 @@ int main(int argc, char **argv) {
     ::execv(words[0], words.data());
     throw std::runtime_error("Could not execute stock KWin wrapper");
   } catch (const std::exception &failure) {
-    // Hermes watches for this file, so a failure here ends the launch at once
+    // Ares watches for this file, so a failure here ends the launch at once
     // instead of when it times out. Nothing is written outside a directory
     // that passed the ownership check.
     try {

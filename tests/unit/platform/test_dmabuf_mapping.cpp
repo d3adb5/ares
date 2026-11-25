@@ -20,7 +20,7 @@ namespace {
 
   /// An anonymous file of `size` bytes whose byte i holds `(i * 7 + seed) & 0xff`.
   int patterned_memfd(std::size_t size, unsigned seed = 0) {
-    const int fd = ::memfd_create("hermes-dmabuf-test", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    const int fd = ::memfd_create("ares-dmabuf-test", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     if (fd < 0 || ::ftruncate(fd, static_cast<off_t>(size)) < 0) {
       return -1;
     }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
  * @file tools/ares-session-broker.cpp
- * @brief Provision one Unix account per streaming client for an unprivileged Hermes.
+ * @brief Provision one Unix account per streaming client for an unprivileged Ares.
  *
  * An isolated session is meant to be a machine of its own: its own desktop,
  * its own configuration, its own store accounts and saves, and no way to reach
@@ -9,7 +9,7 @@
  * enforces that is the one the kernel already has - a separate uid. Everything
  * softer than that is a convention a determined client can walk around.
  *
- * Hermes runs as the person whose machine it streams, so it cannot create
+ * Ares runs as the person whose machine it streams, so it cannot create
  * accounts. This is the small root service that can, reachable over one unix
  * socket, speaking a line protocol:
  *
@@ -108,7 +108,7 @@
 
 namespace {
   namespace fs = std::filesystem;
-  namespace input_access = hermes::session_broker::input_access;
+  namespace input_access = ares::session_broker::input_access;
 
   constexpr const char *default_allow_file = "/etc/ares/session-broker.allow";
   constexpr const char *default_state_file = "/var/lib/ares/session-users.map";
@@ -210,7 +210,7 @@ namespace {
   /**
    * @brief Whether an ENV line is an assignment systemd will accept.
    *
-   * The caller is the trusted Hermes user, so this is not a privilege boundary;
+   * The caller is the trusted Ares user, so this is not a privilege boundary;
    * it is a boundary against a malformed environment reaching `systemd-run` as
    * something that parses as an option instead, and against a name systemd
    * will refuse outright: `--setenv` accepts only the classic alphanumeric
@@ -249,7 +249,7 @@ namespace {
    * A desktop application is started after the compositor and has to be a unit
    * of its own, because the session's name is taken. It is bound to the
    * session's with PartOf, so stopping the session stops it too - which is what
-   * the process group used to do back when everything was a child of Hermes.
+   * the process group used to do back when everything was a child of Ares.
    */
   bool valid_scope(std::string_view scope) {
     if (scope.empty() || scope.size() > 16) {
@@ -593,7 +593,7 @@ namespace {
 
   /** @brief Revoke a stopped or removed account's input lease before forgetting it. */
   std::optional<std::string> clear_input_lease(const options_t &options, const std::string &account) {
-    hermes::session_broker::mutation_lock lock {(options.lock_file + ".input").c_str()};
+    ares::session_broker::mutation_lock lock {(options.lock_file + ".input").c_str()};
     if (!lock) {
       return "the input ACL lock is busy or unsafe; retaining the lease for retry";
     }
@@ -772,7 +772,7 @@ namespace {
     if (!scope.empty()) {
       // Bound to the session rather than merely started after it: stopping the
       // session has to take this with it, the way terminating the process group
-      // used to when everything was a child of Hermes.
+      // used to when everything was a child of Ares.
       argv.push_back("--property=PartOf=" + session_unit);
       argv.push_back("--property=After=" + session_unit);
     }
@@ -796,7 +796,7 @@ namespace {
     if (register_input) {
       input_access::result granted;
       {
-        hermes::session_broker::mutation_lock lock {(options.lock_file + ".input").c_str()};
+        ares::session_broker::mutation_lock lock {(options.lock_file + ".input").c_str()};
         if (!lock) {
           return "ERR busy the input ACL lock is unavailable or unsafe";
         }
@@ -835,7 +835,7 @@ namespace {
   /**
    * @brief Whether the client's session unit is running.
    *
-   * Hermes used to answer this by asking the child process it had forked. A
+   * Ares used to answer this by asking the child process it had forked. A
    * unit has no such handle on this side, and systemd is the only thing that
    * knows, so the question comes here rather than being guessed at from a pid
    * file or a socket that may outlive its owner.
@@ -876,11 +876,11 @@ namespace {
   /**
    * @brief The Wayland socket a session's compositor created, if it has yet.
    *
-   * Hermes used to find this by listing the session's runtime directory. Once
+   * Ares used to find this by listing the session's runtime directory. Once
    * the session belongs to another user that directory is 0700 and somebody
    * else's, so the listing has to happen here - the one place that can read it -
-   * and only the name comes back. A name is all Hermes needs: what connects to
-   * the socket is launched into the session, not run by Hermes.
+   * and only the name comes back. A name is all Ares needs: what connects to
+   * the socket is launched into the session, not run by Ares.
    */
   std::string handle_socket(const options_t &options, const std::string &client_id) {
     const auto mappings = read_mappings(options);
@@ -1051,7 +1051,7 @@ namespace {
         remember("the leased session's state is unknown; its input access was not changed");
         continue;
       }
-      hermes::session_broker::mutation_lock lock {(options.lock_file + ".input").c_str()};
+      ares::session_broker::mutation_lock lock {(options.lock_file + ".input").c_str()};
       if (!lock) {
         remember("the input ACL lock is busy; retrying reconciliation later");
         continue;
@@ -1091,7 +1091,7 @@ namespace {
     if (initial->empty()) {
       return true;
     }
-    std::optional<hermes::session_broker::mutation_lock> lock;
+    std::optional<ares::session_broker::mutation_lock> lock;
     for (int attempt = 0; attempt < 300; ++attempt) {
       lock.emplace((options.lock_file + ".input").c_str());
       if (*lock) {
@@ -1432,7 +1432,7 @@ namespace {
     // arriving together could otherwise be given the same account. The lock
     // is cross-process (a socket-activated second instance is its own
     // process), which is why it is a file rather than a local variable.
-    std::optional<hermes::session_broker::mutation_lock> lock;
+    std::optional<ares::session_broker::mutation_lock> lock;
     if (request_mutates(*request)) {
       const auto deadline = std::chrono::steady_clock::now() + std::chrono::minutes(2);
       for (;;) {
@@ -1538,7 +1538,7 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  hermes::session_broker::worker_pool workers {64};
+  ares::session_broker::worker_pool workers {64};
   pid_t reconciliation = -1;
   auto next_input_refresh = std::chrono::steady_clock::now();
   for (;;) {
@@ -1546,7 +1546,7 @@ int main(int argc, char *argv[]) {
     const auto now = std::chrono::steady_clock::now();
     if (now >= next_input_refresh && !workers.contains(reconciliation)) {
       reconciliation = workers.spawn({listener}, [&]() {
-        hermes::session_broker::mutation_lock lock {options.lock_file.c_str()};
+        ares::session_broker::mutation_lock lock {options.lock_file.c_str()};
         if (lock) {
           if (const auto failure = refresh_input_access(options); failure) {
             std::fprintf(stderr, "input access reconciliation: %s\n", failure->c_str());

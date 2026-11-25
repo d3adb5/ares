@@ -1,6 +1,6 @@
 /**
  * @file src/platform/linux/session_attach.cpp
- * @brief Definitions for attaching a Hermes started before login to the session.
+ * @brief Definitions for attaching an Ares started before login to the session.
  */
 // standard includes
 #include <array>
@@ -47,9 +47,9 @@ namespace platf::session_attach {
 
     /**
      * The environment as the process was started with it, copied before main()
-     * runs and anything in Hermes changes it. /proc/self/environ would hold the
+     * runs and anything in Ares changes it. /proc/self/environ would hold the
      * same, but the packaged binary has file capabilities, so the kernel makes
-     * the process non-dumpable and its /proc entries belong to root: Hermes
+     * the process non-dumpable and its /proc entries belong to root: Ares
      * cannot open its own environ and would fall back to the live environment.
      */
     const std::vector<std::string> startup_environment = copy_environment();
@@ -254,7 +254,7 @@ namespace platf::session_attach {
   }
 
   std::unique_ptr<platf::deinit_t> start() {
-    // A Hermes someone started from a terminal or over SSH has the environment
+    // An Ares someone started from a terminal or over SSH has the environment
     // that person chose; replacing it with the desktop's would be a surprise.
     if (VDISPLAY::inLoginSession()) {
       return nullptr;

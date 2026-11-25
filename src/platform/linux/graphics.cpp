@@ -23,8 +23,8 @@ extern "C" {
 #define fourcc_mod_code(vendor, val) ((((uint64_t) vendor) << 56) | ((val) & 0x00ffffffffffffffULL))
 #define DRM_FORMAT_MOD_INVALID fourcc_mod_code(0, ((1ULL << 56) - 1))
 
-#if !defined(SUNSHINE_SHADERS_DIR)  // for testing this needs to be defined in cmake as we don't do an install
-  #define SUNSHINE_SHADERS_DIR SUNSHINE_ASSETS_DIR "/shaders/opengl"
+#if !defined(ARES_SHADERS_DIR)  // for testing this needs to be defined in cmake as we don't do an install
+  #define ARES_SHADERS_DIR ARES_ASSETS_DIR "/shaders/opengl"
 #endif
 
 using namespace std::literals;
@@ -353,7 +353,7 @@ namespace egl {
         return nullptr;
     }
 
-    // Platform init loads EGL after its capture-source checks, but Hermes can
+    // Platform init loads EGL after its capture-source checks, but Ares can
     // reach this through the virtual-display bootstrap even when those checks
     // failed (e.g. KMS capture without CAP_SYS_ADMIN). Load lazily instead of
     // calling a NULL glad pointer.
@@ -536,7 +536,7 @@ namespace egl {
       // No need to check for EGL_EXT_image_dma_buf_import_modifiers here:
       // make_display() refuses to return a display without it, and every
       // import_source() caller gets its display from there. The standalone
-      // hermes-egl-import-check tool does guard this, because it builds its
+      // ares-egl-import-check tool does guard this, because it builds its
       // own display and cannot make the same assumption - the difference is
       // deliberate, not an oversight here.
       if (surface.modifier != DRM_FORMAT_MOD_INVALID) {
@@ -813,11 +813,11 @@ namespace egl {
 
     {
       const char *sources[] {
-        SUNSHINE_SHADERS_DIR "/ConvertUV.frag",
-        SUNSHINE_SHADERS_DIR "/ConvertUV.vert",
-        SUNSHINE_SHADERS_DIR "/ConvertY.frag",
-        SUNSHINE_SHADERS_DIR "/Scene.vert",
-        SUNSHINE_SHADERS_DIR "/Scene.frag",
+        ARES_SHADERS_DIR "/ConvertUV.frag",
+        ARES_SHADERS_DIR "/ConvertUV.vert",
+        ARES_SHADERS_DIR "/ConvertY.frag",
+        ARES_SHADERS_DIR "/Scene.vert",
+        ARES_SHADERS_DIR "/Scene.frag",
       };
 
       GLenum shader_type[2] {

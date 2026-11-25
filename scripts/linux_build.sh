@@ -484,7 +484,7 @@ function run_step_deps() {
 
   # compile doxygen if version is too low
   if ! check_version "doxygen" "$doxygen_min" "$doxygen_max"; then
-    if [ "${SUNSHINE_COMPILE_DOXYGEN}" == "true" ]; then
+    if [ "${ARES_COMPILE_DOXYGEN}" == "true" ]; then
       echo "Compiling doxygen"
       doxygen_url="https://github.com/doxygen/doxygen/releases/download/Release_${_doxygen_min}/doxygen-${doxygen_min}.src.tar.gz"
       echo "doxygen url: ${doxygen_url}"
@@ -564,7 +564,7 @@ function run_step_cmake() {
 
   # Handle doxygen docs flag
   if ! check_version "doxygen" "$doxygen_min" "$doxygen_max"; then
-    if [ "${SUNSHINE_COMPILE_DOXYGEN}" != "true" ]; then
+    if [ "${ARES_COMPILE_DOXYGEN}" != "true" ]; then
       cmake_args+=("-DBUILD_DOCS=OFF")
     fi
   fi

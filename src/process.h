@@ -149,15 +149,15 @@ namespace proc {
     // Xwayland. off: plain gamescope with one Xwayland.
     std::string gamescope_steam_mode;
     // Isolated application sessions only. Replaces the default optional
-    // gamescope flags when not empty; Hermes still sets backend, card and mode.
+    // gamescope flags when not empty; Ares still sets backend, card and mode.
     std::string gamescope_args;
     // Isolated sessions only, auto/on/off. A private /dev without the host's
-    // input, USB, camera and sound devices; and no /dev/snd. auto: when Hermes
+    // input, USB, camera and sound devices; and no /dev/snd. auto: when Ares
     // can (capabilities), on: refuse to start without it.
     std::string isolate_devices;
     std::string isolate_sound;
     // Isolated sessions only, auto/on/off. Shut down a Steam client running
-    // outside Hermes before the session starts; auto: when cmd runs steam.
+    // outside Ares before the session starts; auto: when cmd runs steam.
     std::string stop_desktop_steam;
     int  scale_factor;
     std::chrono::seconds exit_timeout;
@@ -222,7 +222,7 @@ namespace proc {
 
     /**
      * Start an experimental compositor/app runtime bound to one independent
-     * Hermes-KMS DRM card. This does not start another Hermes server.
+     * Hermes-KMS DRM card. This does not start another Ares server.
      */
     int execute_isolated(
       const ctx_t &app,
@@ -264,7 +264,7 @@ namespace proc {
       std::string compositor;
       std::string seat;
       std::string display;
-      std::string account_user;  ///< Empty where the session runs as the Hermes user.
+      std::string account_user;  ///< Empty where the session runs as the Ares user.
       uint32_t account_uid {};
       std::string unit;  ///< The systemd unit, where the session has one.
       std::string audio_sink;  ///< Empty where the session shares the host's audio.

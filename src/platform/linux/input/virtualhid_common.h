@@ -42,11 +42,11 @@ namespace platf {
     /**
      * @brief Compute advertised protocol capabilities from backend availability and input policy.
      * @param backend Available libvirtualhid backend features.
-     * @return Only capabilities enabled in Hermes and supported by the backend.
+     * @return Only capabilities enabled in Ares and supported by the backend.
      */
     platform_caps::caps_t input_capabilities(const lvh::BackendCapabilities &backend);
 
-    lvh::DeviceProfile with_hermes_identity(lvh::DeviceProfile profile, const std::string &session_tag, const std::string &display_name);
+    lvh::DeviceProfile with_ares_identity(lvh::DeviceProfile profile, const std::string &session_tag, const std::string &display_name);
 
     void log_failure(const char *operation, const lvh::OperationStatus &result);
   }  // namespace virtualhid

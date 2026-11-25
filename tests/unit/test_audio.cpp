@@ -76,7 +76,7 @@ namespace {
 
 /**
  * The bug these guard, from a KDE/Wayland report: a session using the virtual
- * display exclusively came back to the wrong speakers. Hermes read the host's
+ * display exclusively came back to the wrong speakers. Ares read the host's
  * default sink 1.8 seconds *after* exclusive mode had already blanked the
  * monitors, so the sink it recorded was the fallback the sound server had moved
  * to, and it then restored the fallback 285 milliseconds before the monitors -

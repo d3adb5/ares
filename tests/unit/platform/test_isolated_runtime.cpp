@@ -26,7 +26,7 @@ namespace {
   class IsolatedRuntimeConcurrencyTest: public testing::Test {
   protected:
     void SetUp() override {
-      std::string pattern = (std::filesystem::temp_directory_path() / "hermes-registry-XXXXXX").string();
+      std::string pattern = (std::filesystem::temp_directory_path() / "ares-registry-XXXXXX").string();
       const char *root = mkdtemp(pattern.data());
       ASSERT_NE(root, nullptr);
       directory = root;

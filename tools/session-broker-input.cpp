@@ -20,7 +20,7 @@
 #include <sys/sysmacros.h>
 #include <unistd.h>
 
-namespace hermes::session_broker::input_access {
+namespace ares::session_broker::input_access {
   namespace {
     namespace fs = std::filesystem;
 
@@ -198,12 +198,12 @@ namespace hermes::session_broker::input_access {
   }
 
   bool seat_from_environment(const std::vector<std::string> &environment, std::string &seat) {
-    std::optional<std::string> xdg, hermes;
+    std::optional<std::string> xdg, ares;
     seat.clear();
     for (const auto &value : environment) {
       for (const auto &[prefix, slot] : {
              std::pair {std::string_view {"XDG_SEAT="}, &xdg},
-             std::pair {std::string_view {"ARES_SESSION_SEAT="}, &hermes}
+             std::pair {std::string_view {"ARES_SESSION_SEAT="}, &ares}
            }) {
         if (value.starts_with(prefix)) {
           if (*slot) {
@@ -216,10 +216,10 @@ namespace hermes::session_broker::input_access {
         }
       }
     }
-    if (xdg && hermes && *xdg != *hermes) {
+    if (xdg && ares && *xdg != *ares) {
       return false;
     }
-    seat = xdg.value_or(hermes.value_or(""));
+    seat = xdg.value_or(ares.value_or(""));
     return true;
   }
 
@@ -477,4 +477,4 @@ namespace hermes::session_broker::input_access {
     }
     return total;
   }
-}  // namespace hermes::session_broker::input_access
+}  // namespace ares::session_broker::input_access

@@ -108,7 +108,7 @@
   #include <unistd.h>
 #endif
 
-#define DEFAULT_APP_IMAGE_PATH SUNSHINE_ASSETS_DIR "/box.png"
+#define DEFAULT_APP_IMAGE_PATH ARES_ASSETS_DIR "/box.png"
 
 namespace proc {
   using namespace std::literals;
@@ -159,7 +159,7 @@ namespace proc {
 
   namespace {
     /// Scripts written for Hermes read an app's and client's values under its prefix. (ares-rebrand: keep)
-    void add_hermes_env_aliases(boost::process::v1::environment &env) {
+    void add_ares_env_aliases(boost::process::v1::environment &env) {
       std::vector<std::pair<std::string, std::string>> aliases;
       for (const auto &entry : env) {
         if (const auto name = entry.get_name(); name.starts_with("ARES_APP_") || name.starts_with("ARES_CLIENT_")) {
@@ -195,20 +195,20 @@ namespace proc {
       std::string seat_id;
       std::string seatd_socket;
       std::string runtime_dir;
-      // Where Hermes writes what the session only reads - a generated
+      // Where Ares writes what the session only reads - a generated
       // compositor config, chiefly. It is the same directory as runtime_dir
       // until the session gets a uid of its own, at which point the two have to
-      // part: runtime_dir becomes the session's, which Hermes cannot write, and
-      // this stays Hermes', which the session cannot write.
+      // part: runtime_dir becomes the session's, which Ares cannot write, and
+      // this stays Ares', which the session cannot write.
       std::string assets_dir;
       std::optional<platf::session_broker::account_t> account;
       std::string unit;
       // A detached desktop runs as the user's own transient systemd unit, and
-      // Hermes reaches it only through these two explicit sockets.
+      // Ares reaches it only through these two explicit sockets.
       bool user_unit {false};
       std::string kwin_wayland_socket;
       std::string kwin_pipewire_socket;
-      // Set for a Gamescope that streams to Hermes: no card, seat or connector.
+      // Set for a Gamescope that streams to Ares: no card, seat or connector.
       std::string gamescope_stream_socket;
       std::string audio_sink;
       std::string mic_source;  ///< Empty where the client's microphone is not streamed.
@@ -376,7 +376,7 @@ namespace proc {
     }
 
     /**
-     * @brief Shut down a Steam client running outside Hermes' sessions.
+     * @brief Shut down a Steam client running outside Ares' sessions.
      *
      * Steam is one instance per user and hands a second launch to the running
      * one. SIGTERM shuts it down cleanly (logs off, saves its config) in a few
@@ -564,7 +564,7 @@ namespace proc {
      * here, so this changes where the split happens, not what it produces. The
      * note above this block is what makes it safe: every value interpolated
      * into these commands is a generated identifier or a path under a directory
-     * Hermes named, and none of them carry whitespace.
+     * Ares named, and none of them carry whitespace.
      */
     std::vector<std::string> split_command(const std::string &command) {
       std::vector<std::string> arguments;
@@ -615,7 +615,7 @@ namespace proc {
       const auto file = name + ".conf";
       return {
         std::filesystem::path {platf::appdata()} / "session-compositors" / file,
-        std::filesystem::path {SUNSHINE_ASSETS_DIR} / "session-compositors" / file,
+        std::filesystem::path {ARES_ASSETS_DIR} / "session-compositors" / file,
       };
     }
 
@@ -691,7 +691,7 @@ namespace proc {
 
       BOOST_LOG(error) << "[IsolatedSession] No session compositor profile named \"" << name
                        << "\" under " << (std::filesystem::path {platf::appdata()} / "session-compositors")
-                       << " or " << (std::filesystem::path {SUNSHINE_ASSETS_DIR} / "session-compositors")
+                       << " or " << (std::filesystem::path {ARES_ASSETS_DIR} / "session-compositors")
                        << '.';
       return std::nullopt;
     }
@@ -899,7 +899,7 @@ namespace proc {
      * @brief The scanout option this Gamescope build accepts, if any.
      *
      * Asked once per binary and remembered until the file changes, so an
-     * update to Gamescope is noticed without restarting Hermes.
+     * update to Gamescope is noticed without restarting Ares.
      */
     std::optional<platf::gamescope::drm_selector_e> gamescope_drm_selector(const std::string &binary) {
       static std::mutex probe_mutex;
@@ -1030,7 +1030,7 @@ namespace proc {
     /**
      * @brief Start one command inside a session, wherever that session lives.
      *
-     * Both halves used to be the same call, because everything ran as Hermes
+     * Both halves used to be the same call, because everything ran as Ares
      * and everything was a child. A session with an account of its own is
      * neither, so what runs inside it goes through the broker as a unit bound
      * to the session's - which is also what makes it die with the session, the
@@ -1089,7 +1089,7 @@ namespace proc {
     /**
      * @brief Drop every pointer back at the host's own session.
      *
-     * The session's environment starts as a copy of the Hermes process's, which
+     * The session's environment starts as a copy of the Ares process's, which
      * is the desktop's, and a copy carries the addresses of everything that
      * desktop owns. The session bus is the one that bites: an application that
      * registers as a unique instance finds the host's copy of itself already on
@@ -1327,7 +1327,7 @@ namespace proc {
       env["ARES_SESSION_PROFILE"] = runtime.profile;
       env["ARES_DRM_DEVICE"] = runtime.drm_device_path;
       env["ARES_WAYLAND_DISPLAY"] = runtime.wayland_display;
-      add_hermes_env_aliases(env);
+      add_ares_env_aliases(env);
 
       if (!session.enable_hdr) {
         env["DXVK_HDR"] = "0";
@@ -1337,7 +1337,7 @@ namespace proc {
 
     /**
      * Run a program by absolute path, without a shell, and wait at most
-     * `timeout` for it. Its output goes to Hermes' own, which is the journal.
+     * `timeout` for it. Its output goes to Ares' own, which is the journal.
      */
     int run_program(const std::vector<std::string> &arguments, std::chrono::seconds timeout) {
       if (arguments.empty() || !arguments.front().starts_with('/')) {
@@ -1382,7 +1382,7 @@ namespace proc {
     }
 
     /**
-     * The session tool ships beside the Hermes executable, so a build tree
+     * The session tool ships beside the Ares executable, so a build tree
      * runs its own copy rather than whichever one is installed.
      */
     std::string find_detached_session_tool() {
@@ -1402,8 +1402,8 @@ namespace proc {
     }
 
     /**
-     * The unit Hermes itself runs in, so a detached desktop can stop when
-     * Hermes does. Empty when Hermes is not a service.
+     * The unit Ares itself runs in, so a detached desktop can stop when
+     * Ares does. Empty when Ares is not a service.
      */
     std::string own_service_unit() {
       std::ifstream cgroup {"/proc/self/cgroup"};
@@ -1466,7 +1466,7 @@ namespace proc {
      * @brief Have a detached desktop start one command.
      *
      * Its session supervisor starts it, so it gets the desktop's environment,
-     * private /dev and unit, which Hermes could only copy, and stops with the
+     * private /dev and unit, which Ares could only copy, and stops with the
      * desktop. The request is a file in the desktop's runtime directory: the
      * working directory and the arguments, each ended by a NUL.
      */
@@ -1940,7 +1940,7 @@ namespace proc {
       if (!runtime->gamescope_stream_socket.empty()) {
         platf::gamescope_stream::forget_session(runtime->gamescope_stream_socket);
       }
-#ifdef SUNSHINE_BUILD_KWIN_TRANSPORT
+#ifdef ARES_BUILD_KWIN_TRANSPORT
       if (runtime->user_unit && !runtime->kwin_wayland_socket.empty()) {
         // So do its pointer and keyboard.
         platf::forget_private_kwin_input(runtime->kwin_wayland_socket);
@@ -2008,7 +2008,7 @@ namespace proc {
     }
   }  // namespace
 
-  #ifdef SUNSHINE_TESTS
+  #ifdef ARES_TESTS
   // Exercise the production registry/RPC lock ordering without a compositor,
   // display card or account manager. The test owns this synthetic entry.
   void seed_isolated_runtime_for_test(uint32_t id, const std::string &client_uuid) {
@@ -2358,7 +2358,7 @@ namespace proc {
   std::unique_ptr<platf::deinit_t> init() {
 #ifndef _WIN32
     // Detached desktops are units of the user's manager, not children of this
-    // process, so a Hermes that crashed or was killed leaves them running with
+    // process, so an Ares that crashed or was killed leaves them running with
     // nothing to stream them. None of them can belong to this instance yet.
     if (const auto systemctl = find_program("systemctl"); !systemctl.empty()) {
       run_program({systemctl, "--user", "--quiet", "stop", "ares-detached-*.scope", "ares-detached-*.service", "hermes-detached-*.scope", "hermes-detached-*.service"}, 30s);  // ares-rebrand: keep
@@ -2504,7 +2504,7 @@ namespace proc {
     allow_client_commands = false;
     placebo = true;
 
-#if defined SUNSHINE_TRAY && SUNSHINE_TRAY >= 1
+#if defined ARES_TRAY && ARES_TRAY >= 1
     system_tray::update_tray_playing(_app_name);
 #endif
   }
@@ -2887,7 +2887,7 @@ namespace proc {
 
     // With a broker present the session gets a uid of its own, and the single
     // runtime directory has to become two: the session's, which systemd made
-    // for that uid and Hermes cannot write, and this one, which Hermes writes
+    // for that uid and Ares cannot write, and this one, which Ares writes
     // the generated compositor config into and the session only reads.
     // A detached Plasma desktop is the user's own, by definition, so it never
     // takes a helper account; every other isolated session still does.
@@ -2911,7 +2911,7 @@ namespace proc {
     if (launch_session->unique_id == STEAM_KEEPER && desktop_steam_pid()) {
       return 409;
     }
-    // Only a session of the Hermes user shares its Steam instance.
+    // Only a session of the Ares user shares its Steam instance.
     if (!runtime->account && launch_session->unique_id != STEAM_KEEPER &&
         (app.stop_desktop_steam == "on" || (app.stop_desktop_steam != "off" && runs_steam(app)))) {
       stop_desktop_steam();
@@ -3015,7 +3015,7 @@ namespace proc {
     // same uid, same home, same files, a private D-Bus and runtime directory.
     // It has no DRM device, so it can neither wake nor rearrange a physical
     // monitor, and no libinput, so the keyboard and mouse at the machine never
-    // reach it. Hermes captures it and drives its input over two explicit
+    // reach it. Ares captures it and drives its input over two explicit
     // sockets, and never falls back to the host desktop.
     if (runtime->profile == "desktop" && config::video.session_compositor == "plasma") {
       if (!app.prep_cmds.empty()) {
@@ -3036,7 +3036,7 @@ namespace proc {
         return 503;
       };
 
-  #ifndef SUNSHINE_BUILD_KWIN_TRANSPORT
+  #ifndef ARES_BUILD_KWIN_TRANSPORT
       return plasma_failed(
         "is not available: Ares was built without the KWin transport, which needs "
         "plasma-wayland-protocols 1.23 or newer"
@@ -3093,7 +3093,7 @@ namespace proc {
       // screencast. It knows no hardware, so nothing played in the desktop
       // can reach the host's outputs, whatever output an app asks for.
       runtime->kwin_pipewire_socket = runtime->audio_server->pipewire_remote();
-      // Runtime ids restart with Hermes, so an earlier instance may have left
+      // Runtime ids restart with Ares, so an earlier instance may have left
       // a unit of this name behind, and its status files with it.
       stop_user_unit(runtime->unit);
       for (const auto *stale : {"ready", "failure", "status"}) {
@@ -3101,10 +3101,10 @@ namespace proc {
         std::filesystem::remove(std::filesystem::path {runtime->runtime_dir} / stale, remove_ec);
       }
 
-      // Hermes starts the desktop itself, in a mount namespace with a private
+      // Ares starts the desktop itself, in a mount namespace with a private
       // /dev where it can (isolate-devices, as for isolated Gamescope
       // sessions): host input devices and sound cards are hidden, and the
-      // desktop gets only what Hermes gives it. systemd-run --scope then puts
+      // desktop gets only what Ares gives it. systemd-run --scope then puts
       // it in a transient unit of the user's manager and execs in place, so
       // the namespace stays and the desktop keeps a cgroup of its own. It
       // reaches that manager over the host's bus; env then sets the desktop's
@@ -3119,14 +3119,14 @@ namespace proc {
         "--property=TimeoutStopSec=15",
       };
       if (const auto owner = own_service_unit(); !owner.empty()) {
-        // Stopping Hermes stops every desktop it started. PartOf= would also
-        // restart one alongside Hermes, bringing up a desktop nobody asked for.
+        // Stopping Ares stops every desktop it started. PartOf= would also
+        // restart one alongside Ares, bringing up a desktop nobody asked for.
         command.push_back("--property=StopPropagatedFrom=" + owner);
       }
       command.insert(command.end(), {"--", "env"});
       // The user manager carries the host desktop's session variables once
       // Plasma has imported them; none of them may leak into this one. Nor
-      // may what Hermes sets on itself: AMD_DEBUG for its own encoder, and
+      // may what Ares sets on itself: AMD_DEBUG for its own encoder, and
       // the tray's QT_QPA_PLATFORM=minimal when it found no display.
       for (const auto *name : {"DISPLAY", "WAYLAND_DISPLAY", "WAYLAND_SOCKET", "XAUTHORITY", "DBUS_SESSION_BUS_ADDRESS", "SESSION_MANAGER", "XDG_SESSION_ID", "XDG_SEAT", "XDG_VTNR", "XDG_SESSION_DESKTOP", "XDG_CURRENT_DESKTOP", "DESKTOP_SESSION", "KDE_FULL_SESSION", "KDE_SESSION_UID", "KDE_SESSION_VERSION", "KDE_APPLICATIONS_AS_SCOPE", "AMD_DEBUG", "QT_QPA_PLATFORM"}) {
         command.push_back("--unset="s + name);
@@ -3195,11 +3195,11 @@ namespace proc {
       if (runtime->namespace_pid) {
         // The client's gamepads carry this tag. udev keeps devices so tagged
         // off every seat and closed to the user's processes (60-ares.rules);
-        // Hermes gives the desktop its own copies of their nodes instead.
+        // Ares gives the desktop its own copies of their nodes instead.
         // Without it, gamepads are refused rather than shown to the host.
         const auto tag = "ares-detached-" + runtime->runtime_id;
         // For 60-ares.rules, as for isolated Gamescope sessions: the
-        // desktop's /dev and Hermes' pid, so that the Steam Input
+        // desktop's /dev and Ares' pid, so that the Steam Input
         // pads a Steam in this desktop makes are kept off the host too.
         runtime->isolated_seat_flag = (std::filesystem::path {host_runtime_dir()} / "ares" / "isolated" / tag).string();
         std::error_code flag_ec;
@@ -3619,7 +3619,7 @@ namespace proc {
       }
 
       // Expanded against the assets directory, not the session's runtime
-      // directory: Hermes writes this file and the session only reads it, and
+      // directory: Ares writes this file and the session only reads it, and
       // once the session has a uid of its own those are two different places.
       // Profiles go on saying {runtime_dir} and never learn the difference.
       const auto config_path = expand_profile_template(
@@ -3682,10 +3682,10 @@ namespace proc {
         out.close();
         // The session reads this as another user once it has an account, so it
         // is readable rather than private. It is generated from a template that
-        // ships with Hermes and holds nothing the session may not see.
+        // ships with Ares and holds nothing the session may not see.
         if (runtime->account) {
           ::chmod(target.c_str(), S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
-          // A directory created here inherits Hermes' umask, which a service
+          // A directory created here inherits Ares' umask, which a service
           // may well have set to 0077 - and a config the session cannot
           // traverse to is the same as no config at all.
           // Every level, not just the last one. create_directories() can build
@@ -3724,8 +3724,8 @@ namespace proc {
                     << " on " << (gamescope_stream ? runtime->gamescope_stream_socket : runtime->drm_device_path)
                     << " for " << (gamescope_stream ? std::string {"its stream"} : runtime->display_name);
     if (runtime->account) {
-      // The session cannot be a child of Hermes, because it runs as a uid
-      // Hermes may not assume. The broker asks systemd for a transient unit
+      // The session cannot be a child of Ares, because it runs as a uid
+      // Ares may not assume. The broker asks systemd for a transient unit
       // instead - which is also what gives the session a cgroup, a lifetime and
       // a runtime directory that are its own rather than borrowed.
       const auto arguments = split_command(launch_command);
@@ -3792,7 +3792,7 @@ namespace proc {
       }
       if (devices->devices) {
         // Before any of the seat's devices, which come with the stream. For
-        // 60-ares.rules: the session's /dev and Hermes' pid, to
+        // 60-ares.rules: the session's /dev and Ares' pid, to
         // tell the Steam Input pads the session makes; for 74-: no ACL.
         runtime->isolated_seat_flag = (std::filesystem::path {host_runtime_dir()} / "ares" / "isolated" / runtime->seat_id).string();
         std::error_code flag_ec;
@@ -4530,7 +4530,7 @@ namespace proc {
 
     // In a standalone Gamescope session (e.g. SteamOS Game Mode), Gamescope is
     // itself the compositor and already provides an isolated, client-sized
-    // surface on DRM/KMS. Creating a Hermes virtual display there is both
+    // surface on DRM/KMS. Creating an Ares virtual display there is both
     // redundant and unactivatable (there's no desktop output-management to
     // adopt the connector), so we skip virtual-display creation and capture the
     // Gamescope output directly via the normal (non-virtual) capture path.
@@ -4559,7 +4559,7 @@ namespace proc {
 #ifndef _WIN32
     // A nested application launched into the host compositor cannot appear above
     // the desktop's screen locker. For unattended same-session streaming, an app
-    // may explicitly ask Hermes to unlock the host graphical session first. This
+    // may explicitly ask Ares to unlock the host graphical session first. This
     // is deliberately independent of virtual-display layout: that controls monitor
     // arrangement, while this controls the security state of the existing host
     // desktop. Failure is non-fatal so the stream can still present the lock
@@ -4863,7 +4863,7 @@ namespace proc {
 
     // Ares-branded env vars (mirror the APOLLO_* lineage contract). New
     // tooling (e.g. ares-gamescope-launch) reads these; APOLLO_*/SUNSHINE_*
-    // and the HERMES_* aliases remain for client/lineage compatibility.
+    // and the ARES_* aliases remain for client/lineage compatibility.
     _env["ARES_APP_ID"] = _app.id;
     _env["ARES_APP_NAME"] = _app.name;
     _env["ARES_APP_UUID"] = _app.uuid;
@@ -4882,7 +4882,7 @@ namespace proc {
     _env["ARES_CLIENT_ENABLE_SOPS"] = launch_session->enable_sops ? "true" : "false";
     _env["ARES_GAMESCOPE_BACKEND"] = config::video.gamescope_backend;
     _env["ARES_SESSION_ENVIRONMENT"] = session_env.describe();
-    add_hermes_env_aliases(_env);
+    add_ares_env_aliases(_env);
     if (!launch_session->enable_hdr) {
       _env["DXVK_HDR"] = "0";
       _env["PROTON_ENABLE_HDR"] = "0";
@@ -5130,7 +5130,7 @@ namespace proc {
 
     fg.disable();
 
-#if defined SUNSHINE_TRAY && SUNSHINE_TRAY >= 1
+#if defined ARES_TRAY && ARES_TRAY >= 1
     system_tray::update_tray_playing(_app.name);
 #endif
 
@@ -5171,7 +5171,7 @@ namespace proc {
       BOOST_LOG(info) << "Adjust this behavior in the Applications tab or apps.json if this is not what you want."sv;
       placebo = true;
 
-    #if defined SUNSHINE_TRAY && SUNSHINE_TRAY >= 1
+    #if defined ARES_TRAY && ARES_TRAY >= 1
       if (_process.native_exit_code() != 0) {
         system_tray::update_tray_launch_error(proc::proc.get_last_run_app_name(), _process.native_exit_code());
       }
@@ -5285,7 +5285,7 @@ namespace proc {
       exec_thread.detach();
     }
 
-#if defined SUNSHINE_TRAY && SUNSHINE_TRAY >= 1
+#if defined ARES_TRAY && ARES_TRAY >= 1
     system_tray::update_tray_pausing(proc::proc.get_last_run_app_name());
 #endif
   }
@@ -5379,7 +5379,7 @@ namespace proc {
         display_device::revert_configuration();
       }
 
-#if defined SUNSHINE_TRAY && SUNSHINE_TRAY >= 1
+#if defined ARES_TRAY && ARES_TRAY >= 1
       system_tray::update_tray_stopped(proc::proc.get_last_run_app_name());
 #endif
     }
@@ -5546,12 +5546,12 @@ namespace proc {
     }
 
     // check if image is in assets directory
-    auto full_image_path = std::filesystem::path(SUNSHINE_ASSETS_DIR) / app_image_path;
+    auto full_image_path = std::filesystem::path(ARES_ASSETS_DIR) / app_image_path;
     if (std::filesystem::exists(full_image_path)) {
       return full_image_path.string();
     } else if (app_image_path == "./assets/steam.png") {
       // handle old default steam image definition
-      return SUNSHINE_ASSETS_DIR "/steam.png";
+      return ARES_ASSETS_DIR "/steam.png";
     }
 
     // check if specified image exists
@@ -5901,9 +5901,9 @@ namespace proc {
   }
 
   /**
-   * v6: covers that tell Hermes' default apps apart. Desktop and Low Res
+   * v6: covers that tell Ares' default apps apart. Desktop and Low Res
    * Desktop, or Steam Big Picture and the Gamescope Steam Session, looked the
-   * same in a client's app list. Only an entry still exactly as Hermes
+   * same in a client's app list. Only an entry still exactly as Ares
    * shipped it - its name and the cover it came with - gets the new cover.
    */
   void migration_v6(nlohmann::json& fileTree) {
@@ -5934,7 +5934,7 @@ namespace proc {
   /**
    * v7: session-type became isolation-method, named after what each value runs;
    * "shared" never was a way to isolate, so it became the host-session flag.
-   * Hermes' own entries lose "Detached" from their names unless the user renamed them.
+   * Ares' own entries lose "Detached" from their names unless the user renamed them.
    */
   void migration_v7(nlohmann::json& fileTree) {
     static const int this_version = 7;
@@ -6080,7 +6080,7 @@ namespace proc {
           proc::ctx_t ctx;
           ctx.idx = std::to_string(i);
           ctx.uuid = app_node.at("uuid");
-          // Hermes' own detached entries exist only with independent sessions,
+          // Ares' own detached entries exist only with independent sessions,
           // which are what makes a desktop detached.
           if ((ctx.uuid == DETACHED_DESKTOP_UUID || ctx.uuid == DETACHED_STEAM_UUID) &&
               !config::video.isolated_sessions) {
@@ -6548,11 +6548,11 @@ namespace proc {
     refresh(file_name, false);
   }
 
-#ifdef SUNSHINE_TESTS
+#ifdef ARES_TESTS
   /**
    * @brief Load a session compositor profile from an explicit path and expand it.
    *
-   * Exists so a test can prove the profiles Hermes ships expand to the command
+   * Exists so a test can prove the profiles Ares ships expand to the command
    * and environment they document, against the real files rather than a copy of
    * them. Reading the file by path rather than by name keeps the test
    * independent of where a build happens to install its assets.

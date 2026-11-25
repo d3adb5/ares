@@ -302,7 +302,7 @@ namespace platf {
        *
        * Sinks are removed by module, not by name, and a session sink's module
        * index is not known here - it may have been loaded by an earlier run of
-       * Hermes that a client is now reconnecting to. Looking it up keeps
+       * Ares that a client is now reconnecting to. Looking it up keeps
        * removal honest across a restart.
        */
       std::uint32_t find_sink_module(const std::string &name) {

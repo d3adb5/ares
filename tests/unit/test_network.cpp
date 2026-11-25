@@ -65,7 +65,7 @@ TEST_P(HostCreateTest, SurvivesAPortThatIsAlreadyTaken) {
   ENetAddress second_addr {};
 
   // A port in the ephemeral range, so this does not collide with a real
-  // Hermes on the machine running the tests.
+  // Ares on the machine running the tests.
   constexpr std::uint16_t port = 47989 + 10 + 1000;
 
   auto first = net::host_create(af, first_addr, port);
@@ -255,7 +255,7 @@ TEST_P(HostCreateTest, AnExecutedHelperDoesNotKeepTheControlPortAlive) {
   ASSERT_EQ(helper.start(), 0);
   ASSERT_TRUE(helper.running());
 
-  // The helper is still alive, but releasing Hermes' host must free the port.
+  // The helper is still alive, but releasing Ares' host must free the port.
   host.reset();
   boost::system::error_code error;
   auto retry = net::host_create(GetParam(), address, port, &error);

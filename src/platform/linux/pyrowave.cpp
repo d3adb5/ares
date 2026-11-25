@@ -31,7 +31,7 @@ using namespace std::literals;
 
 namespace pyrowave {
   namespace {
-    // EGL_ANDROID_native_fence_sync. The glad loader Hermes ships was not
+    // EGL_ANDROID_native_fence_sync. The glad loader Ares ships was not
     // generated with it, so the one entry point it adds is looked up by hand.
     constexpr EGLenum sync_native_fence_android = 0x3144;
     using dup_native_fence_fd_fn = EGLint (*)(EGLDisplay, EGLSync);
@@ -83,7 +83,7 @@ namespace pyrowave {
                          << " cannot import DMA-BUFs and sync files, so frames cannot stay on the GPU."sv;
         return nullptr;
       }
-      // Hermes encodes from another process than the one rendering. The async
+      // Ares encodes from another process than the one rendering. The async
       // compute queue keeps the encode from waiting behind a busy game.
       pyrowave_device_set_queue_type(device.get(), VK_QUEUE_COMPUTE_BIT);
       return device;

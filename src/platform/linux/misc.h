@@ -78,6 +78,6 @@ namespace dyn {
 }  // namespace dyn
 
 namespace platf {
-  /** Ask the user manager to stop Hermes when Quit was selected inside its service. */
+  /** Ask the user manager to stop Ares when Quit was selected inside its service. */
   bool request_user_service_stop();
 }

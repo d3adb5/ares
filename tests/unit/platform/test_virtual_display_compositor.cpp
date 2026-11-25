@@ -76,7 +76,7 @@ TEST(CompositorDetection, NamingACompositorBeatsNamingItsFamily) {
 }
 
 TEST(CompositorDetection, LeavesGenuinelyUnknownSessionsUnknown) {
-  // "unknown" has to keep meaning "Hermes cannot advise this session", so a
+  // "unknown" has to keep meaning "Ares cannot advise this session", so a
   // desktop nobody has classified must not be absorbed into the wlroots case.
   EXPECT_EQ(VDISPLAY::compositorFromDesktopNames("Enlightenment"), VDISPLAY::compositor_e::unknown);
   EXPECT_EQ(VDISPLAY::compositorFromDesktopNames("XFCE:X-Generic"), VDISPLAY::compositor_e::unknown);

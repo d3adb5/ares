@@ -6,7 +6,7 @@
 #include <string_view>
 
 namespace platf {
-  inline bool is_hermes_user_service_cgroup(std::string_view entry) {
+  inline bool is_ares_user_service_cgroup(std::string_view entry) {
     // Accept unified and legacy systemd cgroup entries. A terminal can inherit
     // INVOCATION_ID from another unit, so that environment variable is not proof.
     const auto first = entry.find(':');

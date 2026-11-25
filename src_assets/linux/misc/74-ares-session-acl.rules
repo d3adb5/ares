@@ -1,7 +1,7 @@
 # After 73-seat-late.rules: uaccess clears ACLs on a seat with no active
 # session, which is every hermes-kms-N seat 60-ares.rules assigns. Apps in the
 # session (Steam reading gamepads) run as the Hermes-KMS session user.
-# A session with a private /dev gets its own copies of the nodes; Hermes flags
+# A session with a private /dev gets its own copies of the nodes; Ares flags
 # its seat so the host's nodes stay closed to the desktop.
 # hidraw too: libvirtualhid's controllers are UHID devices, and Steam drives
 # PlayStation and Switch pads through hidraw. 60-ares.rules passes the seat

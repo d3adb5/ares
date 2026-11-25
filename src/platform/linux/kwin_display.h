@@ -1,5 +1,5 @@
 /** @file kwin_display.h
- *  @brief Hermes capture adapter for an explicitly selected private KWin.
+ *  @brief Ares capture adapter for an explicitly selected private KWin.
  */
 #pragma once
 #include "src/platform/common.h"

@@ -1,16 +1,16 @@
 # linux specific compile definitions
 
-add_compile_definitions(SUNSHINE_PLATFORM="linux")
+add_compile_definitions(ARES_PLATFORM="linux")
 
 # AppImage
-if(${SUNSHINE_BUILD_APPIMAGE})
+if(${ARES_BUILD_APPIMAGE})
     # use relative assets path for AppImage
-    string(REPLACE "${CMAKE_INSTALL_PREFIX}" ".${CMAKE_INSTALL_PREFIX}" SUNSHINE_ASSETS_DIR_DEF ${SUNSHINE_ASSETS_DIR})
+    string(REPLACE "${CMAKE_INSTALL_PREFIX}" ".${CMAKE_INSTALL_PREFIX}" ARES_ASSETS_DIR_DEF ${ARES_ASSETS_DIR})
 endif()
 
 # cuda
 set(CUDA_FOUND OFF)
-if(${SUNSHINE_ENABLE_CUDA})
+if(${ARES_ENABLE_CUDA})
     include(CheckLanguage)
     check_language(CUDA)
 
@@ -22,13 +22,13 @@ if(${SUNSHINE_ENABLE_CUDA})
         # shell never sources. Look where the distros actually install it, then
         # let CheckLanguage judge again, so a toolkit that really is missing
         # still reports as missing.
-        FIND_CUDA_TOOLKIT(SUNSHINE_CUDA_COMPILER SUNSHINE_CUDA_HOST_COMPILER)
-        if(SUNSHINE_CUDA_COMPILER)
-            message(STATUS "Found a CUDA compiler outside PATH: ${SUNSHINE_CUDA_COMPILER}")
-            set(ENV{CUDACXX} "${SUNSHINE_CUDA_COMPILER}")
-            if(SUNSHINE_CUDA_HOST_COMPILER)
-                message(STATUS "CUDA host compiler: ${SUNSHINE_CUDA_HOST_COMPILER}")
-                set(ENV{CUDAHOSTCXX} "${SUNSHINE_CUDA_HOST_COMPILER}")
+        FIND_CUDA_TOOLKIT(ARES_CUDA_COMPILER ARES_CUDA_HOST_COMPILER)
+        if(ARES_CUDA_COMPILER)
+            message(STATUS "Found a CUDA compiler outside PATH: ${ARES_CUDA_COMPILER}")
+            set(ENV{CUDACXX} "${ARES_CUDA_COMPILER}")
+            if(ARES_CUDA_HOST_COMPILER)
+                message(STATUS "CUDA host compiler: ${ARES_CUDA_HOST_COMPILER}")
+                set(ENV{CUDAHOSTCXX} "${ARES_CUDA_HOST_COMPILER}")
             endif()
 
             # Drop the failed result, cached and local, or the check is skipped.
@@ -134,7 +134,7 @@ if(CUDA_FOUND)
             "${CMAKE_SOURCE_DIR}/src/platform/linux/cuda.cpp"
             "${CMAKE_SOURCE_DIR}/third-party/nvfbc/NvFBC.h")
 
-    add_compile_definitions(SUNSHINE_BUILD_CUDA)
+    add_compile_definitions(ARES_BUILD_CUDA)
 endif()
 
 # libdrm is required by KMS, Wayland, and the EVDI virtual-display backend.
@@ -152,7 +152,7 @@ endif()
 # the output, it just cannot notice the desktop layout changing mid-session.
 pkg_check_modules(LIBSYSTEMD libsystemd)
 if(LIBSYSTEMD_FOUND)
-    add_compile_definitions(SUNSHINE_BUILD_SDBUS)
+    add_compile_definitions(ARES_BUILD_SDBUS)
     include_directories(SYSTEM ${LIBSYSTEMD_INCLUDE_DIRS})
     list(APPEND PLATFORM_LIBRARIES ${LIBSYSTEMD_LIBRARIES})
     message(STATUS "libsystemd found; GNOME display-layout changes will be watched over D-Bus")
@@ -173,18 +173,18 @@ if(PYROWAVE_FOUND)
 endif()
 
 # drm
-if(${SUNSHINE_ENABLE_DRM})
+if(${ARES_ENABLE_DRM})
     find_package(LIBCAP REQUIRED)
 else()
     set(LIBCAP_FOUND OFF)
 endif()
 if(LIBDRM_FOUND AND LIBCAP_FOUND)
-    add_compile_definitions(SUNSHINE_BUILD_DRM)
+    add_compile_definitions(ARES_BUILD_DRM)
     include_directories(SYSTEM ${LIBCAP_INCLUDE_DIRS})
     list(APPEND PLATFORM_LIBRARIES ${LIBCAP_LIBRARIES})
     list(APPEND PLATFORM_TARGET_FILES
             "${CMAKE_SOURCE_DIR}/src/platform/linux/kmsgrab.cpp")
-    list(APPEND SUNSHINE_DEFINITIONS EGL_NO_X11=1)
+    list(APPEND ARES_DEFINITIONS EGL_NO_X11=1)
 endif()
 
 # The brokers' client halves are always built: they are a few hundred bytes of
@@ -202,13 +202,13 @@ list(APPEND PLATFORM_TARGET_FILES
 include(dependencies/libevdev_Sunshine)
 
 # vaapi
-if(${SUNSHINE_ENABLE_VAAPI})
+if(${ARES_ENABLE_VAAPI})
     find_package(Libva REQUIRED)
 else()
     set(LIBVA_FOUND OFF)
 endif()
 if(LIBVA_FOUND)
-    add_compile_definitions(SUNSHINE_BUILD_VAAPI)
+    add_compile_definitions(ARES_BUILD_VAAPI)
     include_directories(SYSTEM ${LIBVA_INCLUDE_DIR})
     list(APPEND PLATFORM_LIBRARIES ${LIBVA_LIBRARIES} ${LIBVA_DRM_LIBRARIES})
     list(APPEND PLATFORM_TARGET_FILES
@@ -217,15 +217,15 @@ if(LIBVA_FOUND)
 endif()
 
 # wayland
-if(${SUNSHINE_ENABLE_WAYLAND})
+if(${ARES_ENABLE_WAYLAND})
     find_package(Wayland REQUIRED)
 else()
     set(WAYLAND_FOUND OFF)
 endif()
 if(WAYLAND_FOUND)
-    add_compile_definitions(SUNSHINE_BUILD_WAYLAND)
+    add_compile_definitions(ARES_BUILD_WAYLAND)
 
-    if(NOT SUNSHINE_SYSTEM_WAYLAND_PROTOCOLS)
+    if(NOT ARES_SYSTEM_WAYLAND_PROTOCOLS)
         set(WAYLAND_PROTOCOLS_DIR "${CMAKE_SOURCE_DIR}/third-party/wayland-protocols")
     else()
         pkg_get_variable(WAYLAND_PROTOCOLS_DIR wayland-protocols pkgdatadir)
@@ -240,7 +240,7 @@ if(WAYLAND_FOUND)
     # checkout already vendored here; neither needs a fork.
     # ext-image-capture-source also declares a source that names a foreign
     # toplevel, so its generated code refers to that interface whether or not
-    # Hermes ever captures a window. Nothing here binds it; it is here to link.
+    # Ares ever captures a window. Nothing here binds it; it is here to link.
     GEN_WAYLAND("${WAYLAND_PROTOCOLS_DIR}" "staging/ext-foreign-toplevel-list" ext-foreign-toplevel-list-v1)
     GEN_WAYLAND("${WAYLAND_PROTOCOLS_DIR}" "staging/ext-image-capture-source" ext-image-capture-source-v1)
     GEN_WAYLAND("${WAYLAND_PROTOCOLS_DIR}" "staging/ext-image-copy-capture" ext-image-copy-capture-v1)
@@ -261,13 +261,13 @@ if(WAYLAND_FOUND)
 endif()
 
 # x11
-if(${SUNSHINE_ENABLE_X11})
+if(${ARES_ENABLE_X11})
     find_package(X11 REQUIRED)
 else()
     set(X11_FOUND OFF)
 endif()
 if(X11_FOUND)
-    add_compile_definitions(SUNSHINE_BUILD_X11)
+    add_compile_definitions(ARES_BUILD_X11)
     include_directories(SYSTEM ${X11_INCLUDE_DIR})
     list(APPEND PLATFORM_LIBRARIES ${X11_LIBRARIES} xcb)
     list(APPEND PLATFORM_TARGET_FILES
@@ -284,29 +284,29 @@ if(NOT ${CUDA_FOUND}
 endif()
 
 # tray icon
-if(${SUNSHINE_ENABLE_TRAY})
+if(${ARES_ENABLE_TRAY})
     # flatpak icons must be prefixed with the app id or they will not be included in the flatpak
-    if(${SUNSHINE_BUILD_FLATPAK})
-        set(SUNSHINE_TRAY_PREFIX "${PROJECT_FQDN}")
+    if(${ARES_BUILD_FLATPAK})
+        set(ARES_TRAY_PREFIX "${PROJECT_FQDN}")
     else()
         # Must match the RENAME used for the status icons in cmake/packaging/linux.cmake.
-        set(SUNSHINE_TRAY_PREFIX "ares")
+        set(ARES_TRAY_PREFIX "ares")
     endif()
-    list(APPEND SUNSHINE_DEFINITIONS SUNSHINE_TRAY_PREFIX="${SUNSHINE_TRAY_PREFIX}")
+    list(APPEND ARES_DEFINITIONS ARES_TRAY_PREFIX="${ARES_TRAY_PREFIX}")
 else()
-    set(SUNSHINE_TRAY 0)
+    set(ARES_TRAY 0)
     message(STATUS "Tray icon disabled")
 endif()
 
 # These need to be set before adding libvirtualhid so its Linux backend can
-# reuse Hermes' system or externally-built libevdev.
+# reuse Ares' system or externally-built libevdev.
 set(LIBEVDEV_CUSTOM_INCLUDE_DIR "${EVDEV_INCLUDE_DIR}")
 set(LIBEVDEV_CUSTOM_LIBRARY "${EVDEV_LIBRARY}")
 
-# Hermes' Linux input stack is backed exclusively by our libvirtualhid fork.
+# Ares' Linux input stack is backed exclusively by our libvirtualhid fork.
 include(FetchContent)
-set(_hermes_saved_build_tests "${BUILD_TESTS}")
-set(_hermes_saved_build_docs "${BUILD_DOCS}")
+set(_ares_saved_build_tests "${BUILD_TESTS}")
+set(_ares_saved_build_docs "${BUILD_DOCS}")
 set(BUILD_TESTS OFF)
 set(BUILD_DOCS OFF)
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -314,22 +314,22 @@ set(LIBVIRTUALHID_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(LIBVIRTUALHID_INSTALL OFF CACHE BOOL "" FORCE)
 set(LIBVIRTUALHID_ENABLE_PACKAGING OFF CACHE BOOL "" FORCE)
 
-FetchContent_Declare(hermes_libvirtualhid
+FetchContent_Declare(ares_libvirtualhid
         GIT_REPOSITORY https://github.com/MrOz59/libvirtualhid.git
         GIT_TAG 14ee6c4717d32b678c2983bfa6c54019b944d421
         GIT_SHALLOW FALSE)
-FetchContent_MakeAvailable(hermes_libvirtualhid)
-set(BUILD_TESTS "${_hermes_saved_build_tests}")
-set(BUILD_DOCS "${_hermes_saved_build_docs}")
-unset(_hermes_saved_build_tests)
-unset(_hermes_saved_build_docs)
+FetchContent_MakeAvailable(ares_libvirtualhid)
+set(BUILD_TESTS "${_ares_saved_build_tests}")
+set(BUILD_DOCS "${_ares_saved_build_docs}")
+unset(_ares_saved_build_tests)
+unset(_ares_saved_build_docs)
 
-list(APPEND SUNSHINE_EXTERNAL_LIBRARIES libvirtualhid::libvirtualhid)
+list(APPEND ARES_EXTERNAL_LIBRARIES libvirtualhid::libvirtualhid)
 file(GLOB_RECURSE LIBVIRTUALHID_INPUT_SOURCES
         ${CMAKE_SOURCE_DIR}/src/platform/linux/input/virtualhid*.h
         ${CMAKE_SOURCE_DIR}/src/platform/linux/input/virtualhid*.cpp)
 list(APPEND PLATFORM_TARGET_FILES ${LIBVIRTUALHID_INPUT_SOURCES})
-message(STATUS "Hermes Linux input backend: MrOz59/libvirtualhid")
+message(STATUS "Ares Linux input backend: MrOz59/libvirtualhid")
 
 # Build an externally-fetched libevdev before libvirtualhid consumes it.
 if(EXTERNAL_PROJECT_LIBEVDEV_USED)
@@ -337,11 +337,11 @@ if(EXTERNAL_PROJECT_LIBEVDEV_USED)
 endif()
 
 # AppImage and Flatpak
-if (${SUNSHINE_BUILD_APPIMAGE})
-    list(APPEND SUNSHINE_DEFINITIONS SUNSHINE_BUILD_APPIMAGE=1)
+if (${ARES_BUILD_APPIMAGE})
+    list(APPEND ARES_DEFINITIONS ARES_BUILD_APPIMAGE=1)
 endif ()
-if (${SUNSHINE_BUILD_FLATPAK})
-    list(APPEND SUNSHINE_DEFINITIONS SUNSHINE_BUILD_FLATPAK=1)
+if (${ARES_BUILD_FLATPAK})
+    list(APPEND ARES_DEFINITIONS ARES_BUILD_FLATPAK=1)
 endif ()
 
 list(APPEND PLATFORM_TARGET_FILES

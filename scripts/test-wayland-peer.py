@@ -2,7 +2,7 @@
 """Build and test the actual private Wayland helper without KDE or a GPU.
 
 --no-listener runs only the socketpair/failure tests for restricted sandboxes.
-This does not replace the packaged-Hermes KWin/Artemis acceptance test.
+This does not replace the packaged-Ares KWin/Artemis acceptance test.
 """
 import argparse
 import array

@@ -13,7 +13,7 @@
 #include <unistd.h>
 #include <unordered_set>
 
-namespace hermes::session_broker {
+namespace ares::session_broker {
   /**
    * @brief Keep slow account/systemd work out of the socket accept loop.
    *
@@ -91,4 +91,4 @@ namespace hermes::session_broker {
     std::size_t maximum_;
     std::unordered_set<pid_t> children_;
   };
-}  // namespace hermes::session_broker
+}  // namespace ares::session_broker

@@ -70,7 +70,7 @@ namespace video {
     // Explicit native detached endpoints; empty preserves existing capture.
     std::string kwin_wayland_socket;
     std::string kwin_pipewire_socket;
-    // Capture from a Gamescope running --backend hermes; no display behind it.
+    // Capture from a Gamescope running --backend ares; no display behind it.
     std::string gamescope_stream_socket;
   };
 
@@ -458,7 +458,7 @@ namespace video {
    * @brief What the last capture-path check found, for a client to show.
    */
   struct capture_readiness_t {
-    bool checked {false};  ///< Whether a check has run since Hermes started.
+    bool checked {false};  ///< Whether a check has run since Ares started.
     bool ok {false};  ///< Whether a frame went all the way through, or the display was only idle.
     bool frame_seen {false};  ///< Whether a real frame was captured and encoded.
     std::string capture;  ///< What was captured, and how.

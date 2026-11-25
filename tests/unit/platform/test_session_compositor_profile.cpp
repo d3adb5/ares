@@ -1,6 +1,6 @@
 /**
  * @file tests/unit/platform/test_session_compositor_profile.cpp
- * @brief Test the session compositor profiles Hermes ships.
+ * @brief Test the session compositor profiles Ares ships.
  *
  * A profile is the whole of what differs between compositors - "a different
  * compositor is a file, not a patch" - which means a typo in one of these files
@@ -33,7 +33,7 @@ namespace proc {
 
 namespace {
   const std::filesystem::path profile_dir {
-    std::filesystem::path {SUNSHINE_SOURCE_DIR} / "src_assets" / "linux" / "misc" / "session-compositors"
+    std::filesystem::path {ARES_SOURCE_DIR} / "src_assets" / "linux" / "misc" / "session-compositors"
   };
 
   // The values a session actually hands a profile: a Hermes-KMS card on its own
@@ -43,15 +43,15 @@ namespace {
     {"card_path", "/dev/dri/card4"},
     {"seat", "hermes-kms-1"},
     {"socket", "ares-session-1"},
-    {"log", "/run/user/1000/hermes/session-1/compositor.log"},
-    {"runtime_dir", "/run/user/1000/hermes/session-1"},
+    {"log", "/run/user/1000/ares/session-1/compositor.log"},
+    {"runtime_dir", "/run/user/1000/ares/session-1"},
     {"render_node", "/dev/dri/renderD128"},
     {"width", "1280"},
     {"height", "720"},
     {"refresh", "60"},
     {"connector", "Virtual-2"},
-    {"config", "/run/user/1000/hermes/session-1/labwc/autostart"},
-    {"config_dir", "/run/user/1000/hermes/session-1/labwc"},
+    {"config", "/run/user/1000/ares/session-1/labwc/autostart"},
+    {"config_dir", "/run/user/1000/ares/session-1/labwc"},
   };
 
   struct expansion_t {
@@ -122,11 +122,11 @@ TEST(SessionCompositorProfile, LabwcIsGivenTheDirectoryItsConfigWasWrittenInto) 
   // labwc reads a directory, not a file, so config-target names a file inside
   // one and {config_dir} is what reaches the command line. Getting this wrong
   // means labwc silently runs with default configuration and the wrong mode.
-  EXPECT_EQ(labwc.config_target, "/run/user/1000/hermes/session-1/labwc/autostart");
-  EXPECT_EQ(labwc.command, "labwc -C /run/user/1000/hermes/session-1/labwc");
+  EXPECT_EQ(labwc.config_target, "/run/user/1000/ares/session-1/labwc/autostart");
+  EXPECT_EQ(labwc.command, "labwc -C /run/user/1000/ares/session-1/labwc");
   EXPECT_EQ(
     std::filesystem::path {labwc.config_target}.parent_path().string(),
-    "/run/user/1000/hermes/session-1/labwc"
+    "/run/user/1000/ares/session-1/labwc"
   ) << "the directory handed to labwc must be the one the config was written into";
 }
 
@@ -173,5 +173,5 @@ TEST(SessionCompositorProfile, WestonStillTakesTheSocketItIsGiven) {
   EXPECT_NE(weston.command.find("--socket=ares-session-1"), std::string::npos);
   EXPECT_NE(weston.command.find("--drm-device=card4"), std::string::npos);
   EXPECT_NE(weston.command.find("--seat=hermes-kms-1"), std::string::npos);
-  EXPECT_EQ(weston.config_target, "/run/user/1000/hermes/session-1/weston.ini");
+  EXPECT_EQ(weston.config_target, "/run/user/1000/ares/session-1/weston.ini");
 }

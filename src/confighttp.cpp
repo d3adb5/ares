@@ -210,8 +210,8 @@ namespace confighttp {
    *
    * The Game Mode console has no keyboard to log in with, and a controller is
    * the wrong instrument for a password. It does not need one: it runs as the
-   * same user as Hermes, on the same machine, and that user can already read
-   * Hermes' credentials file, write its config and ptrace the process. A token
+   * same user as Ares, on the same machine, and that user can already read
+   * Ares' credentials file, write its config and ptrace the process. A token
    * readable only by that uid therefore grants nothing that was not already
    * available - it is a convenience over a boundary that does not exist, not a
    * hole in one that does.
@@ -359,7 +359,7 @@ namespace confighttp {
    * felt far away from its cause. Probing them here lets the home page say so
    * while nothing is at stake.
    *
-   * While a session is streaming Hermes holds these itself, so the probe would
+   * While a session is streaming Ares holds these itself, so the probe would
    * report every one as taken; the answer is empty then rather than wrong.
    */
   static nlohmann::json stream_ports_json() {
@@ -449,7 +449,7 @@ namespace confighttp {
 
   /**
    * What this session can and cannot do, feature by feature, with the reason
-   * and the fix: the assessment Hermes logs at startup, for the Web UI and
+   * and the fix: the assessment Ares logs at startup, for the Web UI and
    * the diagnostic report.
    */
   static nlohmann::json session_features_json() {
@@ -507,7 +507,7 @@ namespace confighttp {
            " is still loaded. Restart the PC to use the installed driver.";
   }
 
-  /** The driver is newer than this Hermes knows; empty otherwise. */
+  /** The driver is newer than this Ares knows; empty otherwise. */
   static std::string hermes_kms_newer_note(const VDISPLAY::HermesKmsStatus &status) {
     if (status.uapi_version <= status.newest_known_uapi_version) {
       return {};
@@ -569,7 +569,7 @@ namespace confighttp {
 
   /**
    * What it takes for this host to be reached before anyone logs in, for the
-   * home page: silent unless Hermes is set to start at boot.
+   * home page: silent unless Ares is set to start at boot.
    */
   static nlohmann::json prelogin_status_json() {
     const auto report = platf::prelogin::report();
@@ -853,7 +853,7 @@ namespace confighttp {
    * A missing asset used to be served as an empty 200: read_file() returns an
    * empty string and only says so at debug level, so the browser rendered a
    * blank page and the log held nothing to explain it. That is what a build or
-   * package with the wrong SUNSHINE_ASSETS_DIR looks like from the outside, and
+   * package with the wrong ARES_ASSETS_DIR looks like from the outside, and
    * it is indistinguishable from the UI itself being broken. Fail loudly with
    * the path we actually looked at instead.
    */
@@ -867,8 +867,8 @@ namespace confighttp {
     const std::string content = file_handler::read_file(path.c_str());
     if (content.empty()) {
       BOOST_LOG(error) << "Web UI asset missing or empty: ["sv << path << ']';
-      BOOST_LOG(error) << "Ares was built with assets in ["sv << SUNSHINE_ASSETS_DIR
-                       << "]; reinstall the package or rebuild with a matching SUNSHINE_ASSETS_DIR."sv;
+      BOOST_LOG(error) << "Ares was built with assets in ["sv << ARES_ASSETS_DIR
+                       << "]; reinstall the package or rebuild with a matching ARES_ASSETS_DIR."sv;
       response->write(
         SimpleWeb::StatusCode::server_error_internal_server_error,
         "Web UI assets are missing on the server. See the Ares log for the expected path."
@@ -1566,7 +1566,7 @@ namespace confighttp {
   nlohmann::json computed_config_json() {
     nlohmann::json output_tree;
     output_tree["status"] = true;
-    output_tree["platform"] = SUNSHINE_PLATFORM;
+    output_tree["platform"] = ARES_PLATFORM;
     output_tree["version"] = PROJECT_VERSION;
     output_tree["version_commit"] = PROJECT_VERSION_COMMIT;
     output_tree["vdisplayStatus"] = (int)proc::vDisplayDriverStatus;
@@ -1598,7 +1598,7 @@ namespace confighttp {
   }
 
   /**
-   * @brief Get the current configuration: the computed values Hermes is running
+   * @brief Get the current configuration: the computed values Ares is running
    *        with, overlaid with what the configuration file sets explicitly.
    * @param response The HTTP response object.
    * @param request The HTTP request object.
@@ -1621,7 +1621,7 @@ namespace confighttp {
    * @brief Return the static Hestia extension capabilities.
    *
    * This endpoint is deliberately read-only and unauthenticated so clients can
-   * detect Hermes before an extension authentication flow is available. It does
+   * detect Ares before an extension authentication flow is available. It does
    * not expose host state or permit any host-control operation.
    */
   void getHestiaCapabilities(resp_https_t response, req_https_t request) {
@@ -1644,7 +1644,7 @@ namespace confighttp {
       {"max_client_protocol", 1},
       // Same version the web UI and the log report (the VERSION file, plus
       // the commit suffix on non-release branches), so clients show the
-      // Hermes version the user actually installed.
+      // Ares version the user actually installed.
       {"server_version", PROJECT_VERSION},
       {"compatibility", {
         {"gamestream", true},
@@ -1659,7 +1659,7 @@ namespace confighttp {
           {"experimental", true},
           {"max_outputs", 8},
         }},
-        {"hermes_kms_isolated_sessions", {
+        {"isolated_sessions", {
           {"status", "prototype"},
           {"experimental", true},
           {"profiles", {"application", "desktop"}},
@@ -2230,7 +2230,7 @@ namespace confighttp {
     return runtime;
   }
 
-  // Aggregate "is the host ready to stream?" checks from signals Hermes already
+  // Aggregate "is the host ready to stream?" checks from signals Ares already
   // collects, so a client (or the user) can see at a glance what's ready and
   // what needs attention, instead of discovering problems mid-session.
   //
@@ -2279,7 +2279,7 @@ namespace confighttp {
       return std::string {value ? value : ""};
     };
     // Started before anyone logged in, or left behind by a session that has
-    // ended, Hermes has no desktop to talk to: the variables can be missing,
+    // ended, Ares has no desktop to talk to: the variables can be missing,
     // empty, or point at nothing. Say so, rather than blaming the session type
     // or a missing layout backend. Only when logind can tell; a deliberately
     // headless host keeps the checks below.
@@ -2310,7 +2310,7 @@ namespace confighttp {
     }
 
     // Hermes-KMS: whether the driver is there, whether it pairs with this
-    // Hermes, and what that means for streaming. Never a failure: without it
+    // Ares, and what that means for streaming. Never a failure: without it
     // a physical monitor still streams.
     if (config::video.virtual_display_backend == "hermes_kms") {
       const auto kms = VDISPLAY::getHermesKmsStatus();
@@ -2774,7 +2774,7 @@ namespace confighttp {
     /**
      * What is attached to and running on the machine, as an unprivileged
      * user can read it: USB devices, input devices, display outputs with
-     * their state, Hermes' own sessions, network links with their speed,
+     * their state, Ares' own sessions, network links with their speed,
      * sound cards, and the programs using the most memory and CPU time.
      */
     void machine_snapshot(std::ostream &out) {
@@ -3310,7 +3310,7 @@ namespace confighttp {
 
 #ifdef __linux__
   /**
-   * @brief Whether Hermes is running inside a container.
+   * @brief Whether Ares is running inside a container.
    *
    * Both runtimes leave a marker in the image and systemd sets $container for
    * anything it starts inside one. This is not a security boundary: it only
@@ -3520,7 +3520,7 @@ printf "evdi\\n" > /etc/modules-load.d/evdi.conf')EVDI";
       entry["running"] = session.running;
       entry["uptime_seconds"] = session.uptime_seconds;
       // Absent rather than empty where the session has none, so the UI can tell
-      // "runs as the Hermes user" from "runs as ares-s01" without comparing
+      // "runs as the Ares user" from "runs as ares-s01" without comparing
       // against a magic empty string.
       if (!session.account_user.empty()) {
         entry["account_user"] = session.account_user;
@@ -3558,7 +3558,7 @@ printf "evdi\\n" > /etc/modules-load.d/evdi.conf')EVDI";
    *
    * A console driven with a thumbstick polls; three round trips per poll to
    * assemble one screen is three times the work and three chances to render a
-   * half-updated view. What it needs is small and fits in one object: is Hermes
+   * half-updated view. What it needs is small and fits in one object: is Ares
    * up, does anybody need a PIN typed right now, how many devices are paired,
    * and is anything streaming.
    *
@@ -4279,7 +4279,7 @@ fi')CLIP";
     if (!fs::exists(WEB_DIR "index.html")) {
       BOOST_LOG(error) << "Web UI assets not found in ["sv << WEB_DIR << ']';
       BOOST_LOG(error) << "The configuration UI will not render. This binary was built with "sv
-                          "SUNSHINE_ASSETS_DIR=["sv << SUNSHINE_ASSETS_DIR << "]."sv;
+                          "ARES_ASSETS_DIR=["sv << ARES_ASSETS_DIR << "]."sv;
     }
 
     auto accept_and_run = [&](auto *server) {

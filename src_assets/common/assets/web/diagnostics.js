@@ -1,6 +1,6 @@
 // Request diagnostics for the Web UI.
 //
-// A request that never reaches the host produces nothing in the Hermes log — it
+// A request that never reaches the host produces nothing in the Ares log — it
 // never arrived — and `fetch` rejects with a bare TypeError whose message is
 // "Failed to fetch" and nothing else. That combination left the login and
 // create-password failures in issue #14 invisible from both ends at once: no
@@ -10,7 +10,7 @@
 // resolved to, how long it took, and what came back — so a report can be a
 // copy-paste of the console instead of a guess.
 
-const PREFIX = '[hermes]';
+const PREFIX = '[ares]';
 
 /**
  * Everything about the page that changes how a request behaves. Logged on

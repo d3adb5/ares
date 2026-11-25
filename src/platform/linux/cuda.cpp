@@ -28,15 +28,15 @@ extern "C" {
 #include "src/video.h"
 #include "wayland.h"
 
-#define SUNSHINE_STRINGVIEW_HELPER(x) x##sv
-#define SUNSHINE_STRINGVIEW(x) SUNSHINE_STRINGVIEW_HELPER(x)
+#define ARES_STRINGVIEW_HELPER(x) x##sv
+#define ARES_STRINGVIEW(x) ARES_STRINGVIEW_HELPER(x)
 
 #define CU_CHECK(x, y) \
-  if (check((x), SUNSHINE_STRINGVIEW(y ": "))) \
+  if (check((x), ARES_STRINGVIEW(y ": "))) \
   return -1
 
 #define CU_CHECK_IGNORE(x, y) \
-  check((x), SUNSHINE_STRINGVIEW(y ": "))
+  check((x), ARES_STRINGVIEW(y ": "))
 
 namespace fs = std::filesystem;
 
@@ -124,7 +124,7 @@ namespace cuda {
     return functions.alloc && functions.free ? &functions : nullptr;
   }
 
-  // FFmpeg's hwcontext_cuda opens device 0's primary context (Hermes passes no
+  // FFmpeg's hwcontext_cuda opens device 0's primary context (Ares passes no
   // device) with these flags, and refuses an active one that has others.
   constexpr unsigned int ffmpegPrimaryContextFlags = CU_CTX_SCHED_BLOCKING_SYNC;
 

@@ -68,7 +68,7 @@ namespace rtsp_stream {
     // cleared when ownership moves to stream::session_t.
     bool session_virtual_display_cleanup_pending = false;
     std::string display_name;
-    // Experimental Linux session isolation. One Hermes process may own many
+    // Experimental Linux session isolation. One Ares process may own many
     // independent compositor/app runtimes, one for each Moonlight session.
     bool isolated_session = false;
     uint32_t isolated_runtime_owner_id = 0;

@@ -13,11 +13,11 @@ export function parseVersionParts(version) {
   return match ? match.slice(1, 4).map(value => Number.parseInt(value, 10)) : null;
 }
 
-class HermesVersion {
+class AresVersion {
   constructor(release = null, version = null) {
     if (release) {
       this.release = release;
-      this.version = HermesVersion.releaseVersion(release);
+      this.version = AresVersion.releaseVersion(release);
       this.versionName = release.name;
       this.versionTag = release.tag_name;
     } else if (version) {
@@ -40,7 +40,7 @@ class HermesVersion {
       return tag;
     }
 
-    // Hermes publishes a rolling prerelease under the fixed `nightly` tag.
+    // Ares publishes a rolling prerelease under the fixed `nightly` tag.
     // Its semantic version is carried in the release name/body instead.
     const description = `${release?.name ?? ""}\n${release?.body ?? ""}`;
     return description.match(/(?:^|[^\d])v?(\d+\.\d+\.\d+)(?:[^\d]|$)/)?.[1] ?? null;
@@ -52,12 +52,12 @@ class HermesVersion {
 
   isGreater(otherVersion) {
     let otherVersionParts;
-    if (otherVersion instanceof HermesVersion) {
+    if (otherVersion instanceof AresVersion) {
       otherVersionParts = otherVersion.versionParts;
     } else if (typeof otherVersion === 'string') {
       otherVersionParts = this.parseVersion(otherVersion);
     } else {
-      throw new Error('Invalid argument: otherVersion must be a HermesVersion object or a version string');
+      throw new Error('Invalid argument: otherVersion must be a AresVersion object or a version string');
     }
 
     if (!this.versionParts || !otherVersionParts) {
@@ -77,9 +77,9 @@ class HermesVersion {
     if (this.isGreater(otherVersion)) {
       return false;
     }
-    const other = otherVersion instanceof HermesVersion ? otherVersion : new HermesVersion(null, otherVersion);
+    const other = otherVersion instanceof AresVersion ? otherVersion : new AresVersion(null, otherVersion);
     return !other.isGreater(this) && this.versionParts !== null && other.versionParts !== null;
   }
 }
 
-export default HermesVersion;
+export default AresVersion;

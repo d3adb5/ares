@@ -4,34 +4,34 @@ include("${CMAKE_SOURCE_DIR}/cmake/kwin_session.cmake")
 
 # The card broker reaches the Hermes-KMS driver's configfs group, which is
 # root's, so it is a program of its own rather than anything the streaming host
-# links: a few hundred lines over one socket, with none of Hermes' dependencies
+# links: a few hundred lines over one socket, with none of Ares' dependencies
 # and no reason to grow any.
-if(SUNSHINE_BUILD_CARD_BROKER)
+if(ARES_BUILD_CARD_BROKER)
     add_executable(ares-kms-card-broker "${CMAKE_SOURCE_DIR}/tools/ares-kms-card-broker.cpp")
     set_target_properties(ares-kms-card-broker PROPERTIES
             CXX_STANDARD 20
             CXX_STANDARD_REQUIRED ON)
-    target_compile_options(ares-kms-card-broker PRIVATE ${SUNSHINE_COMPILE_OPTIONS})
+    target_compile_options(ares-kms-card-broker PRIVATE ${ARES_COMPILE_OPTIONS})
 endif()
 
 # The session broker creates the Unix account a client's isolated session runs
 # as, which is the boundary the whole mode rests on. Like the card broker it is
 # a separate program on purpose: it runs as root, and the less it shares with
 # the streaming host the smaller the surface that root is reachable through.
-if(SUNSHINE_BUILD_SESSION_BROKER)
+if(ARES_BUILD_SESSION_BROKER)
     find_path(ARES_ACL_INCLUDE_DIR sys/acl.h REQUIRED)
     find_library(ARES_ACL_LIBRARY acl REQUIRED)
     add_library(ares-session-input STATIC "${CMAKE_SOURCE_DIR}/tools/session-broker-input.cpp")
     target_include_directories(ares-session-input PUBLIC "${ARES_ACL_INCLUDE_DIR}")
     target_link_libraries(ares-session-input PUBLIC "${ARES_ACL_LIBRARY}")
     set_target_properties(ares-session-input PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
-    target_compile_options(ares-session-input PRIVATE ${SUNSHINE_COMPILE_OPTIONS})
+    target_compile_options(ares-session-input PRIVATE ${ARES_COMPILE_OPTIONS})
     add_executable(ares-session-broker "${CMAKE_SOURCE_DIR}/tools/ares-session-broker.cpp")
     target_link_libraries(ares-session-broker PRIVATE ares-session-input)
     set_target_properties(ares-session-broker PROPERTIES
             CXX_STANDARD 20
             CXX_STANDARD_REQUIRED ON)
-    target_compile_options(ares-session-broker PRIVATE ${SUNSHINE_COMPILE_OPTIONS})
+    target_compile_options(ares-session-broker PRIVATE ${ARES_COMPILE_OPTIONS})
 endif()
 
 # The Game Mode console is a window, and the streaming host is a service: a
@@ -39,7 +39,7 @@ endif()
 # take a stream down with it. Qt and libcurl are already required by the build -
 # the tray links the first, the host links the second - so being a separate
 # program costs a binary and no dependency.
-if(SUNSHINE_BUILD_GAMEMODE_CONSOLE)
+if(ARES_BUILD_GAMEMODE_CONSOLE)
     # This project treats CMAKE_MODULE_PATH as one path and interpolates it -
     # `include(${CMAKE_MODULE_PATH}/packaging/common.cmake)` - while CMake
     # treats it as a list that any find_package may append to. Qt's config does
@@ -49,13 +49,13 @@ if(SUNSHINE_BUILD_GAMEMODE_CONSOLE)
     # change is scoped to that directory; this call is at top level and is not.
     # Restoring the variable is narrower than renaming it everywhere it is
     # misused, which is a separate cleanup.
-    set(_hermes_saved_module_path "${CMAKE_MODULE_PATH}")
+    set(_ares_saved_module_path "${CMAKE_MODULE_PATH}")
     find_package(Qt6 QUIET COMPONENTS Widgets Concurrent)
     if(NOT Qt6_FOUND)
         find_package(Qt5 QUIET COMPONENTS Widgets Concurrent)
     endif()
-    set(CMAKE_MODULE_PATH "${_hermes_saved_module_path}")
-    unset(_hermes_saved_module_path)
+    set(CMAKE_MODULE_PATH "${_ares_saved_module_path}")
+    unset(_ares_saved_module_path)
 
     if(Qt6_FOUND OR Qt5_FOUND)
         add_executable(ares-gamemode "${CMAKE_SOURCE_DIR}/tools/ares-gamemode.cpp")
@@ -63,7 +63,7 @@ if(SUNSHINE_BUILD_GAMEMODE_CONSOLE)
                 CXX_STANDARD 20
                 CXX_STANDARD_REQUIRED ON
                 POSITION_INDEPENDENT_CODE ON)
-        target_compile_options(ares-gamemode PRIVATE ${SUNSHINE_COMPILE_OPTIONS})
+        target_compile_options(ares-gamemode PRIVATE ${ARES_COMPILE_OPTIONS})
         target_include_directories(ares-gamemode SYSTEM PRIVATE ${CURL_INCLUDE_DIRS})
         target_link_directories(ares-gamemode PRIVATE ${CURL_LIBRARY_DIRS})
         if(Qt6_FOUND)
@@ -76,6 +76,6 @@ if(SUNSHINE_BUILD_GAMEMODE_CONSOLE)
                 ${CURL_LIBRARIES})
     else()
         message(STATUS "Qt not found; the Game Mode console will not be built")
-        set(SUNSHINE_BUILD_GAMEMODE_CONSOLE OFF)
+        set(ARES_BUILD_GAMEMODE_CONSOLE OFF)
     endif()
 endif()

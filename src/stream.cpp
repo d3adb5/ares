@@ -1911,7 +1911,7 @@ namespace stream {
    */
   static void report_stream_start_failure(const std::string &reason) {
     BOOST_LOG(error) << reason;
-#if defined SUNSHINE_TRAY && SUNSHINE_TRAY >= 1
+#if defined ARES_TRAY && ARES_TRAY >= 1
     system_tray::update_tray_session_error(reason);
 #endif
   }

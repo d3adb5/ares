@@ -3,7 +3,7 @@
  * @brief Test VDISPLAY::displayConnectorLit(), waitForConnectorEnabled() and removalStrandsGreeter()
  *        against fake sysfs DRM trees.
  *
- * Whether a host has a monitor decides whether Hermes stands up a virtual
+ * Whether a host has a monitor decides whether Ares stands up a virtual
  * display at startup and for every session, and getting it wrong in either
  * direction is felt: a "yes" on a monitorless box fails the stream, a "no" on
  * a desk with a monitor swaps the user's screen for a virtual one. Each tree
@@ -31,7 +31,7 @@ namespace {
     void SetUp() override {
       const auto *test = ::testing::UnitTest::GetInstance()->current_test_info();
       root = fs::temp_directory_path() /
-             ("hermes-drm-class-" + std::to_string(::getpid()) + "-" + test->name());
+             ("ares-drm-class-" + std::to_string(::getpid()) + "-" + test->name());
       fs::remove_all(root);
       fs::create_directories(root);
     }
@@ -106,7 +106,7 @@ TEST_F(FakeDrmClass, AWritebackConnectorIsNotAMonitor) {
 }
 
 TEST_F(FakeDrmClass, AVirtualDisplayAnotherProgramDrivesCountsAsLit) {
-  // An EVDI output lit while Hermes has none up belongs to someone else - a
+  // An EVDI output lit while Ares has none up belongs to someone else - a
   // DisplayLink dock is the usual one - and the compositor can capture it.
   card("card3");
   connector("card3-DVI-I-1", "connected", "enabled");

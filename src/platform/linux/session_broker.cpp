@@ -1,6 +1,6 @@
 /**
  * @file src/platform/linux/session_broker.cpp
- * @brief Client for the privileged Hermes session account broker.
+ * @brief Client for the privileged Ares session account broker.
  */
 #include "session_broker.h"
 
@@ -165,7 +165,7 @@ namespace platf::session_broker {
     std::string request = "START " + client_uuid + "\n";
     for (const auto &argument : arguments) {
       // A newline in an argument would end the line the broker is reading and
-      // turn the rest into a request of its own. Nothing Hermes builds contains
+      // turn the rest into a request of its own. Nothing Ares builds contains
       // one, so this is a refusal rather than an escape.
       if (argument.find('\n') != std::string::npos) {
         BOOST_LOG(error) << "[session-broker] Refusing to send an argument containing a newline.";

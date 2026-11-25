@@ -1541,22 +1541,22 @@ alias; new configurations should use the key above.
             already trusted with the host account.
 
             <b>With the session broker</b>, each paired client is given a Unix
-            account of its own - <code>hermes-s01</code> upwards, derived from a
+            account of its own - <code>ares-s01</code> upwards, derived from a
             slot and never from anything the client sent - and the session runs
             as that user in a transient systemd unit. The account has a private
             <code>0700</code> home under
-            <code>/var/lib/hermes/sessions</code>, kept across reconnections so
+            <code>/var/lib/ares/sessions</code>, kept across reconnections so
             saves and settings survive; a runtime directory, user manager and
             session bus of its own; no shell and no sudo; and membership in none
             of <code>wheel</code>, <code>video</code>, <code>input</code> or
             <code>render</code>. Its GPU access comes from its own card's
             per-card <code>access_uid</code>. It is in the
-            <code>hermes-session</code> group, which the shipped polkit rule
+            <code>ares-session</code> group, which the shipped polkit rule
             refuses every action to - without that rule a session on a local
             seat would count as "active and local" to polkit and be handed over
             a hundred passwordless actions, including powering the host off and
             mounting its disks. The session's log goes to the journal, under
-            <code>journalctl -u hermes-session-N</code>.
+            <code>journalctl -u ares-session-N</code>.
 
             If the broker is installed but will not provide an account - the
             Ares user is not in its allow file, or every configured slot is in
@@ -1616,7 +1616,7 @@ alias; new configurations should use the key above.
             packaged card broker is for: with it enabled, an exhausted pool is
             answered by a new card on a private seat rather than by a refusal.
             @code{}
-            echo hermes | sudo tee /etc/hermes/card-broker.allow
+            echo ares | sudo tee /etc/ares/card-broker.allow
             sudo systemctl enable --now ares-kms-card-broker.socket
             @endcode
             The broker runs as root because the driver's configfs group is
@@ -1630,7 +1630,7 @@ alias; new configurations should use the key above.
             broker as well. Without this, sessions are isolated by display and
             input but still run as the Ares user:
             @code{}
-            echo hermes | sudo tee /etc/hermes/session-broker.allow
+            echo ares | sudo tee /etc/ares/session-broker.allow
             sudo systemctl enable --now ares-session-broker.socket
             @endcode
             Both brokers are authorized the same way and neither uses polkit:
@@ -1638,7 +1638,7 @@ alias; new configurations should use the key above.
             <code>SO_PEERCRED</code>, so it cannot be claimed in a request, and
             it is checked against a file only root can write. The session broker
             additionally refuses to create an account at all while the
-            <code>hermes-session</code> group is missing, so an account cannot
+            <code>ares-session</code> group is missing, so an account cannot
             come to exist on a machine where the polkit rule that confines it is
             not yet installed. Accounts are never removed implicitly - a client
             that unpairs keeps its account and its home, because a save game
@@ -1646,7 +1646,7 @@ alias; new configurations should use the key above.
             file. Removing one is a deliberate act:
             @code{}
             sudo systemctl stop ares-session-broker.socket
-            sudo userdel --remove hermes-s01
+            sudo userdel --remove ares-s01
             @endcode</td>
     </tr>
 </table>
@@ -2341,7 +2341,7 @@ alias; new configurations should use the key above.
             Mutter's own <code>VERIFY</code> accepts it, and the layout found at
             the start is submitted again when the session ends. Before the
             monitors go dark Ares also writes a physical-only layout to
-            <code>$XDG_STATE_HOME/hermes/saved-mutter-layout</code> and replays
+            <code>$XDG_STATE_HOME/ares/saved-mutter-layout</code> and replays
             it at the next start, so a crash mid-session cannot leave a desktop
             with every screen off.}
         </td>

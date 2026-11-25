@@ -1,10 +1,10 @@
 /**
  * @file tests/unit/platform/test_session_attach.cpp
- * @brief Test when a Hermes started before login decides to join the session.
+ * @brief Test when an Ares started before login decides to join the session.
  *
- * The decision is made from two environments: the one Hermes was started with
+ * The decision is made from two environments: the one Ares was started with
  * and the one the systemd user manager holds. Getting it wrong either restarts
- * a Hermes that was fine, or leaves one that cannot reach the desktop.
+ * an Ares that was fine, or leaves one that cannot reach the desktop.
  */
 #include "../../tests_common.h"
 
@@ -49,11 +49,11 @@ namespace {
 
 }  // namespace
 
-TEST(SessionAttach, AHermesStartedBeforeLoginJoinsTheSession) {
+TEST(SessionAttach, AAresStartedBeforeLoginJoinsTheSession) {
   EXPECT_TRUE(attach_needed(before_login, plasma));
 }
 
-TEST(SessionAttach, AHermesStartedInsideTheSessionIsLeftAlone) {
+TEST(SessionAttach, AAresStartedInsideTheSessionIsLeftAlone) {
   EXPECT_FALSE(attach_needed(plasma, plasma));
 }
 
@@ -86,7 +86,7 @@ TEST(SessionAttach, VariablesThatSelectNoDisplayServerDoNotCount) {
 }
 
 TEST(SessionAttach, AVariableTheSessionDroppedIsNotAReasonToRestart) {
-  // An X11 session after a Wayland one: Hermes still carries WAYLAND_DISPLAY,
+  // An X11 session after a Wayland one: Ares still carries WAYLAND_DISPLAY,
   // and DISPLAY changing is what says so.
   auto own = plasma;
   auto x11 = plasma;
@@ -97,7 +97,7 @@ TEST(SessionAttach, AVariableTheSessionDroppedIsNotAReasonToRestart) {
   EXPECT_TRUE(attach_needed(own, x11));
 }
 
-TEST(SessionAttach, TheRestartKeepsWhatHermesHadAndTakesWhatTheSessionSays) {
+TEST(SessionAttach, TheRestartKeepsWhatAresHadAndTakesWhatTheSessionSays) {
   auto own = before_login;
   own["ARES_ONLY"] = "kept";
   own["HOME"] = "/home/user";
@@ -129,10 +129,10 @@ TEST(SessionAttach, TheKernelsCopyOfTheEnvironmentIsNulSeparated) {
   EXPECT_EQ(parsed.at("EMPTY"), "");
 }
 
-TEST(SessionAttach, WhatHermesSetForItselfDoesNotReachTheRestart) {
+TEST(SessionAttach, WhatAresSetForItselfDoesNotReachTheRestart) {
   // Before login the tray forces QT_QPA_PLATFORM=minimal on its own process.
   // A restart built from the live environment would hand that to every Qt
-  // tool Hermes runs afterwards.
+  // tool Ares runs afterwards.
   ASSERT_EQ(::setenv("ARES_TEST_SET_AFTER_START", "minimal", 1), 0);
 
   const auto initial = platf::session_attach::initial_environment();
@@ -142,7 +142,7 @@ TEST(SessionAttach, WhatHermesSetForItselfDoesNotReachTheRestart) {
   ::unsetenv("ARES_TEST_SET_AFTER_START");
 }
 
-TEST(SessionAttach, ANonDumpableHermesStillKnowsWhatItWasStartedWith) {
+TEST(SessionAttach, ANonDumpableAresStillKnowsWhatItWasStartedWith) {
   // The packaged binary has file capabilities, so the kernel starts it
   // non-dumpable and its /proc/self/environ belongs to root. Read from there,
   // the initial environment fell back to the live one, and the restart that
@@ -158,8 +158,8 @@ TEST(SessionAttach, ANonDumpableHermesStillKnowsWhatItWasStartedWith) {
   EXPECT_FALSE(initial.empty());
 }
 
-TEST(SessionAttach, APlainRestartKeepsWhatHermesSetForItselfOut) {
-  // A restart from the Web UI or the tray before login re-executes Hermes
+TEST(SessionAttach, APlainRestartKeepsWhatAresSetForItselfOut) {
+  // A restart from the Web UI or the tray before login re-executes Ares
   // without joining a session. Handed the live environment, the new process
   // would start with the tray's QT_QPA_PLATFORM=minimal as part of its
   // initial environment, keep it when it later joins the desktop, and every
@@ -184,7 +184,7 @@ namespace {
   protected:
     void SetUp() override {
       const auto *test = ::testing::UnitTest::GetInstance()->current_test_info();
-      root = fs::temp_directory_path() / ("hermes-rt-" + std::to_string(::getpid()) + "-" + test->name());
+      root = fs::temp_directory_path() / ("ares-rt-" + std::to_string(::getpid()) + "-" + test->name());
       fs::remove_all(root);
       fs::create_directories(root);
     }

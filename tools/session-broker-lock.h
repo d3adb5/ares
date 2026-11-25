@@ -10,7 +10,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-namespace hermes::session_broker {
+namespace ares::session_broker {
   /**
    * @brief Own an exclusive, nonblocking lock on a trusted regular file.
    *
@@ -64,4 +64,4 @@ namespace hermes::session_broker {
     int fd_ = -1;
     bool contended_ = false;
   };
-}  // namespace hermes::session_broker
+}  // namespace ares::session_broker

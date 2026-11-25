@@ -46,7 +46,7 @@ cached, as it would be right after the compositor wrote it.
   page-locked memory to one CUDA kernel that writes P010, the same shape as the
   SDR path, with no OpenGL context and no per-frame GL/CUDA synchronization.
   This has not yet been measured on NVIDIA hardware.
-- `display_hermes_ram_t::snapshot()` used to stamp the frame after fence waits,
+- `display_ares_ram_t::snapshot()` used to stamp the frame after fence waits,
   DMA-BUF mapping/synchronization, CPU copy and cursor composition, so the
   reported "Frame processing latency" above excludes those capture costs. It now
   stamps the frame once its fence has signalled, so the copy and cursor

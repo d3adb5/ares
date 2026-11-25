@@ -1,6 +1,6 @@
 /**
  * @file tests/unit/platform/test_encoder_probe_display.cpp
- * @brief Test the display Hermes validates encoders on when no screen is open.
+ * @brief Test the display Ares validates encoders on when no screen is open.
  *
  * It exists so that probing encoders at startup never creates a virtual
  * output, which would wake every monitor the compositor drives. Encoder

@@ -34,7 +34,7 @@ def reply(peer):
 
 def main():
     binary = str(Path(sys.argv[1]).resolve())
-    with tempfile.TemporaryDirectory(prefix="hermes-concurrency-") as directory:
+    with tempfile.TemporaryDirectory(prefix="ares-concurrency-") as directory:
         root = Path(directory)
         path, lock = root / "socket", root / "mutation.lock"
         (root / "allow").write_text(f"{os.getuid()}\n")

@@ -1,7 +1,7 @@
 # Native private KWin transport. Build without changing any installed desktop
 # files or selecting this backend for existing streams.
-function(hermes_add_kwin_transport)
-    if(NOT SUNSHINE_ENABLE_WAYLAND)
+function(ares_add_kwin_transport)
+    if(NOT ARES_ENABLE_WAYLAND)
         return()
     endif()
     pkg_check_modules(ARES_KWIN_WAYLAND QUIET IMPORTED_TARGET wayland-client>=1.20)
@@ -27,7 +27,7 @@ function(hermes_add_kwin_transport)
     endif()
     find_program(ares_wayland_scanner wayland-scanner REQUIRED)
     find_package(Threads REQUIRED)
-    set(generated "${CMAKE_BINARY_DIR}/generated-src/hermes-kwin")
+    set(generated "${CMAKE_BINARY_DIR}/generated-src/ares-kwin")
     file(MAKE_DIRECTORY "${generated}")
     set(protocol_sources)
     foreach(protocol IN ITEMS fake-input zkde-screencast-unstable-v1)
@@ -39,25 +39,25 @@ function(hermes_add_kwin_transport)
             VERBATIM)
         list(APPEND protocol_sources "${generated}/${protocol}.c" "${generated}/${protocol}.h")
     endforeach()
-    add_library(hermes-kwin-transport STATIC
+    add_library(ares-kwin-transport STATIC
         "${CMAKE_SOURCE_DIR}/src/platform/linux/kwin_session.cpp"
         "${CMAKE_SOURCE_DIR}/src/platform/linux/pipewire_session.cpp"
         ${protocol_sources})
-    set_target_properties(hermes-kwin-transport PROPERTIES
+    set_target_properties(ares-kwin-transport PROPERTIES
         CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON POSITION_INDEPENDENT_CODE ON)
-    target_include_directories(hermes-kwin-transport PRIVATE "${generated}")
-    target_include_directories(hermes-kwin-transport PRIVATE "${CMAKE_SOURCE_DIR}/src/platform/linux")
-    target_link_libraries(hermes-kwin-transport PUBLIC
+    target_include_directories(ares-kwin-transport PRIVATE "${generated}")
+    target_include_directories(ares-kwin-transport PRIVATE "${CMAKE_SOURCE_DIR}/src/platform/linux")
+    target_link_libraries(ares-kwin-transport PUBLIC
         PkgConfig::ARES_KWIN_WAYLAND PkgConfig::ARES_KWIN_PIPEWIRE Threads::Threads)
-    target_link_libraries(sunshine hermes-kwin-transport)
+    target_link_libraries(sunshine ares-kwin-transport)
     set(adapter
         "${CMAKE_SOURCE_DIR}/src/platform/linux/kwin_display.cpp"
         "${CMAKE_SOURCE_DIR}/src/platform/linux/input/kwin_input.cpp")
     target_sources(sunshine PRIVATE ${adapter})
     # The unit-test executable compiles the platform source list separately.
-    set(SUNSHINE_TARGET_FILES ${SUNSHINE_TARGET_FILES} ${adapter} PARENT_SCOPE)
-    set(SUNSHINE_EXTERNAL_LIBRARIES ${SUNSHINE_EXTERNAL_LIBRARIES} hermes-kwin-transport PARENT_SCOPE)
-    set(SUNSHINE_DEFINITIONS ${SUNSHINE_DEFINITIONS} SUNSHINE_BUILD_KWIN_TRANSPORT PARENT_SCOPE)
+    set(ARES_TARGET_FILES ${ARES_TARGET_FILES} ${adapter} PARENT_SCOPE)
+    set(ARES_EXTERNAL_LIBRARIES ${ARES_EXTERNAL_LIBRARIES} ares-kwin-transport PARENT_SCOPE)
+    set(ARES_DEFINITIONS ${ARES_DEFINITIONS} ARES_BUILD_KWIN_TRANSPORT PARENT_SCOPE)
 
 
     add_executable(ares-detached-session
@@ -71,7 +71,7 @@ function(hermes_add_kwin_transport)
     add_executable(ares-kwin-transport-check EXCLUDE_FROM_ALL
         "${CMAKE_SOURCE_DIR}/tools/ares-kwin-transport-check.cpp")
     target_include_directories(ares-kwin-transport-check PRIVATE "${CMAKE_SOURCE_DIR}/src/platform/linux")
-    target_link_libraries(ares-kwin-transport-check PRIVATE hermes-kwin-transport)
+    target_link_libraries(ares-kwin-transport-check PRIVATE ares-kwin-transport)
     set_target_properties(ares-kwin-transport-check PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
     add_executable(ares-session-frame-check EXCLUDE_FROM_ALL
         "${CMAKE_SOURCE_DIR}/tools/ares-session-frame-check.cpp")
@@ -80,4 +80,4 @@ function(hermes_add_kwin_transport)
     message(STATUS "Private KWin transport enabled (explicit socket endpoints, screencast v6)")
 endfunction()
 
-hermes_add_kwin_transport()
+ares_add_kwin_transport()

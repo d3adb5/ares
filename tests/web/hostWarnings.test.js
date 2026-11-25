@@ -175,7 +175,7 @@ describe('hostWarnings', () => {
       expect(hostWarnings({ ...healthyHost, preloginInfo: ready })).toEqual([])
     })
 
-    it('is not asked of a host that starts Hermes with the session', () => {
+    it('is not asked of a host that starts Ares with the session', () => {
       // The same requirements, unmet, on a host that never opted in.
       expect(hostWarnings({ ...healthyHost, preloginInfo: { ...blocked, enabled: false } })).toEqual([])
     })

@@ -7,7 +7,7 @@ way. Separate desktops and separate files per client are not the aim here.
 
 Most of the session work is d3adb5's, from
 [#57](https://github.com/d3adb5/ares/issues/57) and
-[d3adb5/hermes](https://github.com/d3adb5/hermes), cherry-picked with his
+[d3adb5/ares](https://github.com/d3adb5/ares), cherry-picked with his
 authorship. Input is the MrOz59/libvirtualhid stack from
 `experimental/libvirtualhid-input`, merged in.
 
@@ -41,12 +41,12 @@ Stock Gamescope cannot run these sessions:
 - its wlroots asks libseat for the seat, seatd always answers `seat0`, and
   libinput reads the host's keyboard and mouse.
 
-[MrOz59/gamescope](https://github.com/MrOz59/gamescope), branch `hermes`, is
+[MrOz59/gamescope](https://github.com/MrOz59/gamescope), branch `ares`, is
 upstream `master` plus `--prefer-drm`
 ([ValveSoftware/gamescope#2220](https://github.com/ValveSoftware/gamescope/pull/2220)),
 the libinput seat from `XDG_SEAT` and `wl_touch.frame` after passthrough touch
-(both from d3adb5). It installs into `/usr/lib/hermes-gamescope`, beside the
-distribution's Gamescope; a source build goes to `/opt/hermes-gamescope`.
+(both from d3adb5). It installs into `/usr/lib/ares-gamescope`, beside the
+distribution's Gamescope; a source build goes to `/opt/ares-gamescope`.
 
 Ares looks for Gamescope in those two prefixes first, then on `PATH`
 (`ARES_GAMESCOPE` names a binary outright). It runs `gamescope --help` once
@@ -114,7 +114,7 @@ a compositor against a different display.
 
 ## Validation needed
 
-The branch now runs the full Hermes/libvirtualhid compiler job and the focused
+The branch now runs the full Ares/libvirtualhid compiler job and the focused
 network/clipboard regression suite on push. The compiler job also runs
 `GamescopeSession.*`, `ClientMicRouterTest.*`, and a GPU-free
 `SessionAudioLiveTest.*` integration pass. The audio pass starts real private
@@ -147,7 +147,7 @@ it does not add authentication to its existing CBC packet format.
    `isolate-devices`.
 2. libvirtualhid controllers inside a private `/dev`: the mirror finds UHID
    devices by `HID_PHYS`; check event, js and hidraw nodes all appear.
-3. Gamescope from `/usr/lib/hermes-gamescope`: scanout on the session card,
+3. Gamescope from `/usr/lib/ares-gamescope`: scanout on the session card,
    rendering on the real GPU, and the WSI layer picked up from the prefix.
 4. Steam mode with `steam -gamepadui`: overlay, no stray cursor, first frame in
    time, the desktop's Steam stopped and its settings saved.

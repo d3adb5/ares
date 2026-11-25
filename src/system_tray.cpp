@@ -3,7 +3,7 @@
  * @brief Definitions for the system tray icon and notification system.
  */
 // macros
-#if defined SUNSHINE_TRAY && SUNSHINE_TRAY >= 1
+#if defined ARES_TRAY && ARES_TRAY >= 1
 
   #if defined(_WIN32)
     #define WIN32_LEAN_AND_MEAN
@@ -16,10 +16,10 @@
     #define TRAY_ICON_LOCKED WEB_DIR "images/apollo-locked.ico"
   #elif defined(__linux__) || defined(linux) || defined(__linux)
     // Use absolute paths for tray icons to ensure they work with all icon themes
-    #define TRAY_ICON "/usr/share/icons/hicolor/scalable/status/" SUNSHINE_TRAY_PREFIX "-tray.svg"
-    #define TRAY_ICON_PLAYING "/usr/share/icons/hicolor/scalable/status/" SUNSHINE_TRAY_PREFIX "-playing.svg"
-    #define TRAY_ICON_PAUSING "/usr/share/icons/hicolor/scalable/status/" SUNSHINE_TRAY_PREFIX "-pausing.svg"
-    #define TRAY_ICON_LOCKED "/usr/share/icons/hicolor/scalable/status/" SUNSHINE_TRAY_PREFIX "-locked.svg"
+    #define TRAY_ICON "/usr/share/icons/hicolor/scalable/status/" ARES_TRAY_PREFIX "-tray.svg"
+    #define TRAY_ICON_PLAYING "/usr/share/icons/hicolor/scalable/status/" ARES_TRAY_PREFIX "-playing.svg"
+    #define TRAY_ICON_PAUSING "/usr/share/icons/hicolor/scalable/status/" ARES_TRAY_PREFIX "-pausing.svg"
+    #define TRAY_ICON_LOCKED "/usr/share/icons/hicolor/scalable/status/" ARES_TRAY_PREFIX "-locked.svg"
   #elif defined(__APPLE__) || defined(__MACH__)
     #define TRAY_ICON WEB_DIR "images/logo-apollo-16.png"
     #define TRAY_ICON_PLAYING WEB_DIR "images/apollo-playing-16.png"

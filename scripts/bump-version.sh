@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# bump-version.sh — bump the Hermes version in one step.
+# bump-version.sh — bump the Ares version in one step.
 #
 # The top-level VERSION file is the single source of truth. This script
 # bumps it, mirrors the value into package.json and the PKGBUILD (pkgver,
@@ -108,7 +108,7 @@ git commit -m "Release v$new"
 echo "Committed: Release v$new"
 
 if [[ "$do_tag" -eq 1 ]]; then
-  git tag -a "v$new" -m "Hermes v$new"
+  git tag -a "v$new" -m "Ares v$new"
   echo "Tagged: v$new"
   echo
   echo "Next: git push origin HEAD && git push origin v$new"

@@ -10,7 +10,7 @@ function(sunshine_bundle_pyrowave_runtime target)
     # discarded unless it resolves under that distro's trusted library roots.
     # Native packages have a fixed prefix: use the absolute private directory,
     # without DESTDIR or the build-time SDK prefix. Keep portable bundles relative.
-    if(SUNSHINE_BUILD_APPIMAGE OR SUNSHINE_BUILD_FLATPAK)
+    if(ARES_BUILD_APPIMAGE OR ARES_BUILD_FLATPAK)
         file(RELATIVE_PATH PYROWAVE_RELATIVE_LIBDIR
                 "${CMAKE_INSTALL_FULL_BINDIR}" "${CMAKE_INSTALL_FULL_LIBDIR}/ares")
         set(PYROWAVE_INSTALL_RPATH "$ORIGIN/${PYROWAVE_RELATIVE_LIBDIR}")

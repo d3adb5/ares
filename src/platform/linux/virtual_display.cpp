@@ -50,7 +50,7 @@
 #include <sys/un.h>
 #include <sys/utsname.h>
 #include <unistd.h>
-#ifdef SUNSHINE_BUILD_SDBUS
+#ifdef ARES_BUILD_SDBUS
   #include <systemd/sd-bus.h>
   #include <systemd/sd-login.h>
 #endif
@@ -67,7 +67,7 @@
 #include "src/utility.h"
 #include "virtual_display.h"
 #include "window_placement.h"
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
   #include "wayland.h"
 #endif
 
@@ -80,9 +80,9 @@ namespace VDISPLAY {
     return "unix:path=/run/user/" + std::to_string(uid) + "/bus";
   }
 
-#ifdef SUNSHINE_BUILD_SDBUS
+#ifdef ARES_BUILD_SDBUS
   /**
-   * Open the desktop's user bus even when Hermes carries a file capability.
+   * Open the desktop's user bus even when Ares carries a file capability.
    *
    * libsystemd deliberately reads DBUS_SESSION_BUS_ADDRESS and XDG_RUNTIME_DIR
    * with secure_getenv(). Linux sets AT_SECURE for a file-capability binary, so
@@ -195,7 +195,7 @@ namespace VDISPLAY {
   }
 
   std::optional<bool> graphicalSessionPresent() {
-#ifdef SUNSHINE_BUILD_SDBUS
+#ifdef ARES_BUILD_SDBUS
     char *session_raw = nullptr;
     const int status = sd_uid_get_display(::getuid(), &session_raw);
     const std::unique_ptr<char, decltype(&std::free)> session {session_raw, &std::free};
@@ -223,7 +223,7 @@ namespace VDISPLAY {
   }
 
   bool inLoginSession() {
-#ifdef SUNSHINE_BUILD_SDBUS
+#ifdef ARES_BUILD_SDBUS
     char *session_raw = nullptr;
     const int status = sd_pid_get_session(0, &session_raw);
     std::free(session_raw);
@@ -234,7 +234,7 @@ namespace VDISPLAY {
   }
 
   std::optional<std::vector<std::string>> userManagerEnvironment() {
-#ifdef SUNSHINE_BUILD_SDBUS
+#ifdef ARES_BUILD_SDBUS
     sd_bus *bus = nullptr;
     if (open_user_bus(&bus) < 0 || !bus) {
       return std::nullopt;
@@ -271,8 +271,8 @@ namespace VDISPLAY {
   }
 
   bool unlockHostSessionIfLocked() {
-#ifdef SUNSHINE_BUILD_SDBUS
-    // Hermes normally runs as a systemd user service, so its own PID is not a
+#ifdef ARES_BUILD_SDBUS
+    // Ares normally runs as a systemd user service, so its own PID is not a
     // reliable way to identify the graphical login session. Ask sd-login for
     // this uid's display session instead; this is the same session loginctl
     // reports in the user's Display= field.
@@ -609,7 +609,7 @@ namespace VDISPLAY {
    *
    * Hyprland creates and destroys outputs over its own IPC, not over any
    * Wayland protocol, so this is the one part of the headless path that cannot
-   * be done with the wlr clients Hermes already has. The socket is used rather
+   * be done with the wlr clients Ares already has. The socket is used rather
    * than the `hyprctl` binary: hyprctl ships in a separate package a user can
    * be without, and shelling out would run against whatever PATH the service
    * inherited.
@@ -747,7 +747,7 @@ namespace VDISPLAY {
      * client's manager object and is erased when the client disconnects.
      * configure_virtual_output() destroys its connection on return, so the
      * next rule reload - a physical display powering off is enough, and so is
-     * a config reload - finds nothing of what Hermes applied and puts the
+     * a config reload - finds nothing of what Ares applied and puts the
      * headless output back on the catch-all rule: on a scaled desktop that
      * means a different mode, a different scale and an auto position, while
      * the stream keeps encoding the size it negotiated. A rule keyed by the
@@ -762,7 +762,7 @@ namespace VDISPLAY {
      *
      * The position stays `auto`. Adding the rule makes Hyprland lay out every
      * monitor again, and a physical monitor on an `auto` rule is then placed
-     * after any explicitly positioned one - pinning the position Hermes just
+     * after any explicitly positioned one - pinning the position Ares just
      * applied would shove the physical monitor to the right of the virtual
      * one. With `auto` on both, the virtual output lands after the physical
      * ones, which is where the wlr-output-management step put it anyway. A
@@ -1173,7 +1173,7 @@ namespace VDISPLAY {
       return numbered_node_index(path, "renderD") >= 0;
     }
 
-    static bool is_hermes_device(int fd) {
+    static bool is_ares_device(int fd) {
       if (fd < 0) {
         return false;
       }
@@ -1259,7 +1259,7 @@ namespace VDISPLAY {
         if (fd < 0) {
           continue;
         }
-        if (is_hermes_device(fd) && primary_card_index(fd) == card_index) {
+        if (is_ares_device(fd) && primary_card_index(fd) == card_index) {
           return fd;
         }
         ::close(fd);
@@ -1298,7 +1298,7 @@ namespace VDISPLAY {
       std::vector<device_t> devices;
       try {
         for (const auto &entry : fs::directory_iterator("/dev/dri")) {
-          // All Hermes control/capture ioctls are DRM_RENDER_ALLOW and work
+          // All Ares control/capture ioctls are DRM_RENDER_ALLOW and work
           // through an O_RDONLY fd. The driver intentionally grants only read
           // access so O_RDWR GPU probes (notably Chromium/Electron) skip its
           // capture-only render nodes. The broker deliberately does not need
@@ -1317,7 +1317,7 @@ namespace VDISPLAY {
           // Identify the driver through the DRM core before issuing any
           // driver-private ioctl. Private command numbers are not globally
           // unique across unrelated DRM drivers.
-          if (!is_hermes_device(candidate.fd)) {
+          if (!is_ares_device(candidate.fd)) {
             close_device(candidate);
             continue;
           }
@@ -1473,7 +1473,7 @@ namespace VDISPLAY {
           continue;
         }
 
-        if (!is_hermes_device(candidate.fd) ||
+        if (!is_ares_device(candidate.fd) ||
             ::ioctl(candidate.fd, ioctl_get_version, &candidate.version) != 0 ||
             cstr(candidate.version.driver_name) != "hermes-kms") {
           close_device(candidate);
@@ -1830,7 +1830,7 @@ namespace VDISPLAY {
 
     /**
      * Older Hermes-KMS packages load the module with initial_enabled=1. That
-     * exposes an unowned connector before Hermes starts and lets a compositor
+     * exposes an unowned connector before Ares starts and lets a compositor
      * replay a saved virtual-only layout at login. Disconnect that legacy
      * connector so virtual outputs remain tied to a live streaming session.
      */
@@ -2443,7 +2443,7 @@ namespace VDISPLAY {
    * for a greeter nobody saw, and one already kept is not released on a guess.
    */
   static std::optional<bool> greeter_holds_seat() {
-#ifdef SUNSHINE_BUILD_SDBUS
+#ifdef ARES_BUILD_SDBUS
     char *session_raw = nullptr;
     const int status = sd_seat_get_active("seat0", &session_raw, nullptr);
     const std::unique_ptr<char, decltype(&std::free)> session {session_raw, &std::free};
@@ -2565,7 +2565,7 @@ namespace VDISPLAY {
     } else {
       // Detached mode deliberately does not name any physical output and does
       // not change the virtual output's priority. KWin may read the physical
-      // geometry so Hermes can place the virtual desktop beside it, but the
+      // geometry so Ares can place the virtual desktop beside it, but the
       // transaction itself is scoped to the virtual connector.
       command += " output." + virtual_output + ".enable";
     }
@@ -2910,7 +2910,7 @@ namespace VDISPLAY {
 
     /**
      * Build a single kscreen-doctor invocation that re-enables every given
-     * output with the priority it had before Hermes touched the layout.
+     * output with the priority it had before Ares touched the layout.
      * Outputs whose priority was not recorded are appended after the known
      * ones so the session never ends up without a primary.
      */
@@ -2984,7 +2984,7 @@ namespace VDISPLAY {
         std::istringstream stream {line};
         std::string output;
         int priority = 0;
-        // A file written by an older Hermes holds a bare output name with no
+        // A file written by an older Ares holds a bare output name with no
         // priority; leave it at 0 so it is assigned the first free priority.
         if (!(stream >> output) || !safe_output_name(output)) {
           continue;
@@ -3115,7 +3115,7 @@ namespace VDISPLAY {
 
     /**
      * Loading old Hermes-KMS packages with initial_enabled=1 can make KWin
-     * disable every physical output before Hermes is running. Once the
+     * disable every physical output before Ares is running. Once the
      * unowned connector is disconnected, restore a usable local layout if
      * KWin has not already done so itself.
      */
@@ -3472,9 +3472,9 @@ namespace VDISPLAY {
     // exposes over D-Bus: setting outputName makes KWin resolve the UUID, bind
     // the device and store the binding.
     //
-    // A device can only be bound once it exists, and Hermes creates its touch
+    // A device can only be bound once it exists, and Ares creates its touch
     // and pen devices per client, after the display is activated. So the
-    // binding listens for KWin's deviceAdded and binds each Hermes device as
+    // binding listens for KWin's deviceAdded and binds each Ares device as
     // it appears, for as long as the display lives - a client that resumes
     // gets new devices without a new activation. Devices that already exist
     // are left alone: they belong to a session already running on its own
@@ -3483,7 +3483,7 @@ namespace VDISPLAY {
     // KWin writes the binding to kcminputrc, where it would outlive the
     // session, so the value the key held before is kept and put back when the
     // display goes away. As on GNOME, a binding left behind by a crash names
-    // an output that exists only while Hermes streams; with it gone, KWin
+    // an output that exists only while Ares streams; with it gone, KWin
     // falls back to the guess it would have made anyway.
     //
     // Concurrent sessions' devices share their names, so new devices follow
@@ -3535,7 +3535,7 @@ namespace VDISPLAY {
       return prefix + " '" + previous_uuid + "' 2>/dev/null";
     }
 
-    static bool is_hermes_input_device(const std::string &name, uint32_t vendor, uint32_t product) {
+    static bool is_ares_input_device(const std::string &name, uint32_t vendor, uint32_t product) {
       return vendor == VIRTUAL_INPUT_SETTINGS_VENDOR_ID && product == VIRTUAL_INPUT_SETTINGS_PRODUCT_ID &&
              std::any_of(bound_device_names.begin(), bound_device_names.end(), [&name](const char *bound) {
                return name == bound;
@@ -3550,7 +3550,7 @@ namespace VDISPLAY {
       return have("kreadconfig6") && have("kwriteconfig6");
     }
 
-#ifdef SUNSHINE_BUILD_SDBUS
+#ifdef ARES_BUILD_SDBUS
     static constexpr const char *kwin_service = "org.kde.KWin";
     static constexpr const char *input_device_manager_path = "/org/kde/KWin/InputDevice";
     static constexpr const char *input_device_interface = "org.kde.KWin.InputDevice";
@@ -3592,7 +3592,7 @@ namespace VDISPLAY {
       sd_bus_error_free(&error);
       const std::string device_name = name ? name : "";
       std::free(name);
-      if (!read || !is_hermes_input_device(device_name, vendor, product)) {
+      if (!read || !is_ares_input_device(device_name, vendor, product)) {
         return;
       }
 
@@ -3635,7 +3635,7 @@ namespace VDISPLAY {
     }
 
     /**
-     * Bind the Hermes devices KWin already knows about.
+     * Bind the Ares devices KWin already knows about.
      *
      * deviceAdded only reports what appears from now on, and a client whose
      * devices were created before its display was activated - a session that
@@ -3864,7 +3864,7 @@ namespace VDISPLAY {
     static void unmap_input_devices(const std::string & /* display_name */) {}
 #endif
 
-#ifdef SUNSHINE_BUILD_SDBUS
+#ifdef ARES_BUILD_SDBUS
     /**
      * Windows of these classes, put on a session's virtual output by a KWin
      * script, keyed by the display the session made.
@@ -3995,7 +3995,7 @@ namespace VDISPLAY {
   // present on GNOME) to avoid a libdbus build dependency.
   //
   // This backend is intentionally conservative: Mutter typically adopts the
-  // HERMES-1 connector after Hermes connects it for a stream, so the critical
+  // HERMES-1 connector after Ares connects it for a stream, so the critical
   // step is to *verify* that the virtual output is present and active in
   // Mutter's current state rather than to push a full ApplyMonitorsConfig
   // (which is all-or-nothing and risky to build blind).
@@ -4534,7 +4534,7 @@ namespace VDISPLAY {
     /**
      * Loading Hermes-KMS with initial_enabled=1 - as older packages wrote into
      * /etc/modprobe.d/hermes-kms.conf - exposes a connected virtual output
-     * before Hermes runs, and Mutter extends the desktop onto it. Once that
+     * before Ares runs, and Mutter extends the desktop onto it. Once that
      * unowned connector is disconnected, drop it from Mutter's layout if the
      * compositor has not done so itself.
      */
@@ -4568,7 +4568,7 @@ namespace VDISPLAY {
 
         BOOST_LOG(warning) << "[VDISPLAY/Mutter] Dropping boot-enabled virtual output " << virtual_connector
                            << " from Mutter's layout.";
-        // Temporary, like every other layout change Hermes makes: the user's
+        // Temporary, like every other layout change Ares makes: the user's
         // saved layout in ~/.config/monitors.xml stays theirs.
         run_apply(state, argument, apply_method::temporary);
         return;
@@ -4609,7 +4609,7 @@ namespace VDISPLAY {
         return mode_push::unavailable;
       }
 
-      // Hermes carries refresh rates in mHz, matching wlr-output-management;
+      // Ares carries refresh rates in mHz, matching wlr-output-management;
       // Mutter reports them in Hz. Compare in Hz.
       const auto refresh_delta = [refresh_mhz](double rate) {
         const double delta = rate - static_cast<double>(refresh_mhz) / 1000.0;
@@ -4713,13 +4713,13 @@ namespace VDISPLAY {
      * for.
      *
      * Mutter adopts a hotplugged connector on its own, but asynchronously and at
-     * whichever mode it prefers — not necessarily the one Hermes requested. Two
+     * whichever mode it prefers — not necessarily the one Ares requested. Two
      * things go wrong if we only look once and only look for presence:
      *
      *   - checked immediately after SET_OUTPUT, the connector is not in Mutter's
-     *     state yet, and Hermes concludes the compositor refused it;
+     *     state yet, and Ares concludes the compositor refused it;
      *   - once it does appear, Mutter may be scanning out its own preferred mode
-     *     while Hermes captures at the requested size, so the encoder publishes
+     *     while Ares captures at the requested size, so the encoder publishes
      *     frames the compositor never rendered and the client sees black.
      *
      * So wait for the connector, then push the exact mode instead of hoping.
@@ -4927,7 +4927,7 @@ namespace VDISPLAY {
     }
 
     /**
-     * Persist the layout to fall back to if Hermes dies while the physical
+     * Persist the layout to fall back to if Ares dies while the physical
      * monitors are off. It deliberately excludes the virtual connector: after a
      * crash the connector is usually gone, and a config naming a monitor Mutter
      * cannot find is rejected outright - which would leave the screens dark for
@@ -5314,7 +5314,7 @@ namespace VDISPLAY {
     //
     // The deterministic control is the per-device "output" key: a list of at
     // least three strings compared against the monitor's EDID vendor, product
-    // and serial (meta-input-mapper.c, match_config). Hermes owns the vendor
+    // and serial (meta-input-mapper.c, match_config). Ares owns the vendor
     // and product ids of its virtual devices, so it can write the key for
     // exactly its own and leave every real device alone.
     //
@@ -5323,7 +5323,7 @@ namespace VDISPLAY {
     // it would have done anyway. That is why there is no recovery file here,
     // unlike the layout.
     //
-    // The binding is per vendor:product, and every Hermes device carries the
+    // The binding is per vendor:product, and every Ares device carries the
     // same pair, so it is one binding for the host rather than one per session.
     // With concurrent sessions it therefore points at whichever output was
     // activated last. That is a limit of how GNOME addresses devices, not a
@@ -5538,7 +5538,7 @@ namespace VDISPLAY {
     /// stale geometry and reinitialises.
     static std::atomic<uint64_t> layout_generation {1};
 
-#ifdef SUNSHINE_BUILD_SDBUS
+#ifdef ARES_BUILD_SDBUS
     struct watcher_t {
       sd_bus *bus {nullptr};
       sd_bus_slot *slot {nullptr};
@@ -6114,7 +6114,7 @@ namespace VDISPLAY {
     facts.wayland = window_system == window_system_e::WAYLAND;
     facts.x11 = window_system == window_system_e::X11;
 
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
     if (facts.wayland) {
       const auto protocols = wl::probe_protocols();
       facts.output_management = protocols.output_management;
@@ -6163,13 +6163,13 @@ namespace VDISPLAY {
                                      window_system == window_system_e::WAYLAND ? "wayland" : "unknown";
     bool exclusive_layout_supported = window_system == window_system_e::X11;
     std::string output_layout_backend = exclusive_layout_supported ? "xrandr" : "unavailable";
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
     if (window_system == window_system_e::WAYLAND && kscreen::available()) {
       exclusive_layout_supported = true;
       output_layout_backend = "kscreen-doctor";
     }
 #endif
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
     if (window_system == window_system_e::WAYLAND) {
       if (!exclusive_layout_supported && wl::output_management_supported()) {
         exclusive_layout_supported = true;
@@ -6815,7 +6815,7 @@ namespace VDISPLAY {
         }
       }
 
-      // Cards outlive the process that asked for one. This Hermes owns none
+      // Cards outlive the process that asked for one. This Ares owns none
       // yet, so anything still standing in its name is from a run that died.
       if (card_broker::available()) {
         card_broker::sweep();
@@ -7732,8 +7732,8 @@ namespace VDISPLAY {
     pen = mutter::device_settings_target(mutter::pen_settings);
   }
 
-  bool isHermesKWinInputDevice(const std::string &name, uint32_t vendor, uint32_t product) {
-    return kscreen::is_hermes_input_device(name, vendor, product);
+  bool isAresKWinInputDevice(const std::string &name, uint32_t vendor, uint32_t product) {
+    return kscreen::is_ares_input_device(name, vendor, product);
   }
 
   std::string buildKWinInputBindingReadCommand(const std::string &device_name) {
@@ -7833,7 +7833,7 @@ namespace VDISPLAY {
    * KWin through kscreen-doctor, Mutter through ApplyMonitorsConfig, everything
    * else through wlr-output-management.
    *
-   * @param refresh_mhz Refresh rate in mHz, as Hermes carries it internally.
+   * @param refresh_mhz Refresh rate in mHz, as Ares carries it internally.
    *                    Only the KWin path converts, because only kscreen-doctor
    *                    speaks whole Hz.
    * @return true when the compositor ends up driving the requested mode.
@@ -7859,7 +7859,7 @@ namespace VDISPLAY {
     if (mutter::available()) {
       return mutter::apply_output_mode(connector, width, height, refresh_mhz, deadline_ms);
     }
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
     const bool applied = wl::configure_virtual_output(connector, width, height, refresh_mhz, false);
     if (applied && !getHyprlandOutputName(displayName).empty()) {
       if (virtual_display_layout(displayName) == virtual_display_layout_e::mirror) {
@@ -7909,7 +7909,7 @@ namespace VDISPLAY {
       return false;
     }
 
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
     if (window_system == window_system_e::WAYLAND) {
       int width = 0;
       int height = 0;
@@ -7984,7 +7984,7 @@ namespace VDISPLAY {
     }
 #endif
 
-    // A Hermes that outlives the session it was attached to - the user logged
+    // An Ares that outlives the session it was attached to - the user logged
     // out and the greeter is back - still carries that session's display
     // variables, and every layout backend it would reach through them is gone.
     // That is the same position as never having had a session.
@@ -8135,7 +8135,7 @@ namespace VDISPLAY {
       return enabled;
     }
 
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
     if (window_system == window_system_e::WAYLAND) {
       int width = 0;
       int height = 0;
@@ -8199,7 +8199,7 @@ namespace VDISPLAY {
       return;
     }
 
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
     if (window_system == window_system_e::WAYLAND) {
       if (!wl::restore_virtual_output_layout()) {
         BOOST_LOG(warning) << "[VDISPLAY] Failed to restore the Wayland display layout.";
@@ -8376,8 +8376,8 @@ namespace VDISPLAY {
         // The name deliberately does not start with "seat". systemd-logind
         // only registers seats whose names do, and a seat it registers is one
         // a multi-seat display manager offers a login on: naming these
-        // seathermes<N> made SDDM start a greeter on each, which tore down the
-        // host's own desktop session. These seats are for compositors Hermes
+        // seatares<N> made SDDM start a greeter on each, which tore down the
+        // host's own desktop session. These seats are for compositors Ares
         // starts, not for anyone to log in to.
         return "hermes-kms-" + std::to_string(vdinfo.session_index);
       }

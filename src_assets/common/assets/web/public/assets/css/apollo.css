@@ -4,7 +4,7 @@
 }
 
 /*
- * Hermes theme.
+ * Ares theme.
  * Bootstrap loads first; this file loads last, so overriding the Bootstrap
  * CSS custom properties here re-skins the whole UI (buttons, links, badges,
  * focus rings, navbar) without touching the layout. Anyone used to

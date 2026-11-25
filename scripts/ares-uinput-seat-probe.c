@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Create two minimal uinput keyboards with distinct Hermes session phys tags.
+// Create two minimal uinput keyboards with distinct Ares session phys tags.
 #define _POSIX_C_SOURCE 200809L
 
 #include <errno.h>
@@ -35,7 +35,7 @@ static int create_keyboard(const char *phys) {
     return -1;
   }
 
-  snprintf(setup.name, sizeof(setup.name), "Hermes seat probe %s", phys);
+  snprintf(setup.name, sizeof(setup.name), "Ares seat probe %s", phys);
   if (ioctl(fd, UI_SET_EVBIT, EV_KEY) < 0 ||
       ioctl(fd, UI_SET_KEYBIT, KEY_A) < 0 ||
       ioctl(fd, UI_SET_PHYS, phys) < 0 ||

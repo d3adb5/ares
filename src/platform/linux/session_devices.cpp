@@ -283,7 +283,7 @@ namespace platf::session_devices {
         return fs::path {"/sys"} / devpath.substr(1);
       }
 
-      // What Hermes stamped the device with: its seat.
+      // What Ares stamped the device with: its seat.
       std::string phys() const {
         if (subsystem == "hidraw") {
           return uevent_value(sysfs().parent_path().parent_path() / "uevent", "HID_PHYS");
@@ -291,9 +291,9 @@ namespace platf::session_devices {
         return read_line(sysfs().parent_path() / "phys");
       }
 
-      // The event and joystick nodes of a gamepad Hermes made through uhid, which
+      // The event and joystick nodes of a gamepad Ares made through uhid, which
       // a kernel HID driver (hid-nintendo, hid-playstation) runs; its hidraw node
-      // is not one. Hermes' keyboard, mice, touch and pen are uinput devices.
+      // is not one. Ares' keyboard, mice, touch and pen are uinput devices.
       bool hid_gamepad_input() const {
         return subsystem == "input" && devpath.starts_with("/devices/virtual/misc/uhid/");
       }
@@ -313,7 +313,7 @@ namespace platf::session_devices {
       return ::stat((proc / "root" / "dev").c_str(), &st) ? 0 : st.st_dev;
     }
 
-    // Whether only processes seeing the session's /dev hold uinput, Hermes aside:
+    // Whether only processes seeing the session's /dev hold uinput, Ares aside:
     // a uinput device does not record who made it, and a Steam outside the
     // session (its virtual pads pass on the host's controllers) must not count.
     bool only_session_holds_uinput(dev_t dev) {
@@ -342,7 +342,7 @@ namespace platf::session_devices {
     }
 
     // Capabilities are per thread: raise CAP_MKNOD around the call only.
-    int mknod_as_hermes(int dirfd, const char *path, dev_t dev) {
+    int mknod_as_ares(int dirfd, const char *path, dev_t dev) {
       cap_t caps = cap_get_proc();
       cap_value_t mknod_cap = CAP_MKNOD;
       cap_set_flag(caps, CAP_EFFECTIVE, 1, &mknod_cap, CAP_SET);
@@ -381,7 +381,7 @@ namespace platf::session_devices {
       }
 
       void add(const device_t &device) {
-        if (mknod_as_hermes(dev_fd, device.devname.c_str(), makedev(device.major, device.minor))) {
+        if (mknod_as_ares(dev_fd, device.devname.c_str(), makedev(device.major, device.minor))) {
           BOOST_LOG(warning) << "Couldn't give session seat ["sv << seat << "] /dev/"sv << device.devname << ": "sv << std::strerror(errno);
           return;
         }

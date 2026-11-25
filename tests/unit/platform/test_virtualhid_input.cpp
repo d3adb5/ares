@@ -143,7 +143,7 @@ namespace {
     EXPECT_EQ(raw.keyboard->submit_count(), 3U);
   }
 
-  TEST_F(VirtualHidInputTest, GamepadSelectionAndStatePreserveHermesContracts) {
+  TEST_F(VirtualHidInputTest, GamepadSelectionAndStatePreserveAresContracts) {
     platf::input_raw_t raw {"hermes-kms-1", fake_runtime()};
     const std::array names {"generic", "x360", "xone", "xseries", "ds4", "ds5", "switch"};
     const std::array kinds {lvh::GamepadProfileKind::generic, lvh::GamepadProfileKind::xbox_360, lvh::GamepadProfileKind::xbox_one, lvh::GamepadProfileKind::xbox_series, lvh::GamepadProfileKind::dualshock4, lvh::GamepadProfileKind::dualsense, lvh::GamepadProfileKind::switch_pro};

@@ -30,13 +30,13 @@ namespace platf::session_devices {
     bool sound {};
   };
 
-  /// Whether Hermes holds what isolation needs: CAP_SYS_ADMIN and CAP_MKNOD.
+  /// Whether Ares holds what isolation needs: CAP_SYS_ADMIN and CAP_MKNOD.
   bool available();
 
   /**
    * @brief Work done in a session's process between fork and exec.
    *
-   * Prepared in Hermes; the child only makes system calls with it.
+   * Prepared in Ares; the child only makes system calls with it.
    */
   class plan_t {
   public:
@@ -66,7 +66,7 @@ namespace platf::session_devices {
   /**
    * @brief Keeps a session's /dev holding its devices while they come and go.
    *
-   * Hermes creates copies of the nodes of seat's devices and of Valve virtual
+   * Ares creates copies of the nodes of seat's devices and of Valve virtual
    * pads made by the session's processes, from kernel uevents, so they are
    * there before udev announces them. With hide_hid_gamepads, a HID gamepad
    * gets only its hidraw node: Steam reads it there, games see Steam's pad.
@@ -81,7 +81,7 @@ namespace platf::session_devices {
 
   /**
    * The seat flag's line for 60-ares.rules: the device number of the /dev process pid sees,
-   * and Hermes' pid. Steam's runtime containers share that /dev, not the mount namespace.
+   * and Ares' pid. Steam's runtime containers share that /dev, not the mount namespace.
    */
   std::string seat_flag(pid_t pid);
 }  // namespace platf::session_devices

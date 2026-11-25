@@ -1,5 +1,5 @@
 # Building
-Hermes binaries are built using [CMake](https://cmake.org) and requires `cmake` > 3.25.
+Ares binaries are built using [CMake](https://cmake.org) and requires `cmake` > 3.25.
 
 ## Building Locally
 
@@ -17,9 +17,9 @@ It is recommended to use one of the following compilers:
 #### Linux
 Dependencies vary depending on the distribution. The lists CI actually installs are the most reliable reference:
 the `Install Dependencies` steps of the `build-deb` (Ubuntu) and `build-rpm` (Fedora) jobs in
-[.github/workflows/build.yml](https://github.com/MrOz59/Hermes/blob/main/.github/workflows/build.yml), and the
-`depends`/`makedepends` arrays in the [PKGBUILD](https://github.com/MrOz59/Hermes/blob/main/PKGBUILD) for Arch.
-[scripts/linux_build.sh](https://github.com/MrOz59/Hermes/blob/main/scripts/linux_build.sh) is the inherited upstream
+[.github/workflows/build.yml](https://github.com/d3adb5/ares/blob/master/.github/workflows/build.yml), and the
+`depends`/`makedepends` arrays in the [PKGBUILD](https://github.com/d3adb5/ares/blob/master/PKGBUILD) for Arch.
+[scripts/linux_build.sh](https://github.com/d3adb5/ares/blob/master/scripts/linux_build.sh) is the inherited upstream
 helper for Debian- and Fedora-based distributions. Please submit a PR if you would like to extend it to other
 distributions.
 
@@ -27,7 +27,7 @@ distributions.
 without it everything else still builds and works.
 
 ##### CUDA Toolkit
-Hermes requires CUDA Toolkit for NVFBC capture. There are two caveats to CUDA:
+Ares requires CUDA Toolkit for NVFBC capture. There are two caveats to CUDA:
 
 1. The version installed depends on the version of GCC.
 2. The version of CUDA you use will determine compatibility with various GPU generations.
@@ -143,8 +143,8 @@ visible to CMake.
 Ensure [git](https://git-scm.com) is installed on your system, then clone the repository using the following command:
 
 ```bash
-git clone https://github.com/MrOz59/Hermes.git --recurse-submodules
-cd Hermes
+git clone https://github.com/d3adb5/ares.git --recurse-submodules
+cd ares
 mkdir build
 ```
 
@@ -157,7 +157,7 @@ ninja -C build
 
 > [!TIP]
 > Available build options can be found in
-> [options.cmake](https://github.com/MrOz59/Hermes/blob/main/cmake/prep/options.cmake).
+> [options.cmake](https://github.com/d3adb5/ares/blob/master/cmake/prep/options.cmake).
 
 ### Package
 

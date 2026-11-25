@@ -53,7 +53,7 @@ export default {
 </script>
 
 <style>
-/* Hermes navbar: violet background with light text (was Apollo's yellow). */
+/* Ares navbar: violet background with light text (was Apollo's yellow). */
 .navbar-background {
   background: linear-gradient(90deg, #2e1065 0%, #4c1d95 100%);
 }

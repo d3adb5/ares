@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stage a Hermes install tree for a distribution package.
+# Stage an Ares install tree for a distribution package.
 #
 # The .deb and .rpm used to be assembled by hand, file by file, and quietly
 # shipped without the menu entries, the icons and (on Fedora) the systemd unit
@@ -37,7 +37,7 @@ required=(
   usr/lib/systemd/user/ares.service
   usr/share/applications/io.github.d3adb5.Ares.desktop
   usr/share/applications/io.github.d3adb5.Ares.terminal.desktop
-  usr/share/icons/hicolor/scalable/apps/hermes.svg
+  usr/share/icons/hicolor/scalable/apps/ares.svg
   usr/share/metainfo/io.github.d3adb5.Ares.metainfo.xml
   usr/share/ares/apps.json
   usr/share/ares/web/index.html
@@ -60,7 +60,7 @@ fi
 for path in \
   usr/bin/ares-gamemode \
   usr/share/applications/io.github.d3adb5.Ares.GameMode.desktop \
-  usr/share/icons/hicolor/scalable/status/hermes-tray.svg
+  usr/share/icons/hicolor/scalable/status/ares-tray.svg
 do
   [ -e "$root/$path" ] || printf 'stage-install: note: %s was not built\n' "$path" >&2
 done

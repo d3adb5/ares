@@ -92,7 +92,7 @@ namespace VDISPLAY {
     bool device_present;  ///< A hermes-kms DRM card node was found and opened.
     int card_index;  ///< DRM card index of the Hermes-KMS device, or -1.
     uint32_t uapi_version;  ///< UAPI version reported by the device, or 0.
-    uint32_t required_uapi_version;  ///< Minimum UAPI version Hermes needs.
+    uint32_t required_uapi_version;  ///< Minimum UAPI version Ares needs.
     bool experimental_multi_output_enabled;
     bool multi_output_capable;
     bool experimental_isolated_sessions_enabled;
@@ -112,8 +112,8 @@ namespace VDISPLAY {
     /// installed_version is a different release from the loaded driver, so the
     /// driver in use is not the one installed until the module is reloaded.
     bool reload_needed {false};
-    /// The newest UAPI this Hermes knows. A driver above it is newer than this
-    /// release of Hermes, which usually works but has not been tried with it.
+    /// The newest UAPI this Ares knows. A driver above it is newer than this
+    /// release of Ares, which usually works but has not been tried with it.
     uint32_t newest_known_uapi_version {0};
   };
 
@@ -257,7 +257,7 @@ namespace VDISPLAY {
    * @param guid The GUID for the virtual display.
    * @param session_owner_uid When set, a Hermes-KMS card the broker creates
    *        for this display belongs to this uid (an isolated session's
-   *        account) rather than to Hermes itself.
+   *        account) rather than to Ares itself.
    * @param layout Where the compositor should place the output. Honoured by
    *        the KScreen (KWin) and Mutter (GNOME) activation paths; other
    *        backends keep their own behaviour. The two compositors clone
@@ -323,7 +323,7 @@ namespace VDISPLAY {
   /**
    * @brief The Wayland compositor driving this session.
    *
-   * Hermes' virtual-display strategy differs per compositor in kind, not in
+   * Ares' virtual-display strategy differs per compositor in kind, not in
    * detail: KWin is configured through kscreen-doctor, Mutter only through
    * org.gnome.Mutter.DisplayConfig, and Hyprland accepts the output through
    * wlr-output-management and then cannot composite onto it. Treating
@@ -331,14 +331,14 @@ namespace VDISPLAY {
    * black stream, so the session is classified once and dispatched on.
    *
    * The wlroots family is named rather than left unknown because "unknown" is
-   * the answer for a session Hermes cannot advise at all, while sway, wayfire,
+   * the answer for a session Ares cannot advise at all, while sway, wayfire,
    * river and labwc are a case it *can* advise: they take the plain
    * wlr-output-management path with no per-compositor workaround. Reporting
    * them as unknown means the diagnostics cannot tell a user their session is
    * expected to work from one where nobody knows.
    */
   enum class compositor_e {
-    unknown,   ///< X11, no session, or a compositor Hermes cannot name.
+    unknown,   ///< X11, no session, or a compositor Ares cannot name.
     kwin,      ///< KDE Plasma.
     mutter,    ///< GNOME.
     hyprland,  ///< Hyprland - aquamarine, not wlroots, and it does not behave like it.
@@ -350,7 +350,7 @@ namespace VDISPLAY {
   std::string compositorName(compositor_e compositor);
 
   /**
-   * @brief A thing Hermes does that a session either supports or does not.
+   * @brief A thing Ares does that a session either supports or does not.
    *
    * These are the promises a user reads on the box, and each one rests on a
    * different mechanism: driving a mode is wlr-output-management or
@@ -406,7 +406,7 @@ namespace VDISPLAY {
     // daemon started before any window system - must not inherit X11's answers.
     // Reporting such a session as a working X11 one is the failure mode a
     // diagnostic can least afford.
-    bool wayland {false};  ///< A Wayland session Hermes will capture from.
+    bool wayland {false};  ///< A Wayland session Ares will capture from.
     bool x11 {false};  ///< An X11 session, which has its own xrandr layout path.
     bool output_management {false};  ///< zwlr_output_manager_v1 is advertised.
     bool screencopy {false};  ///< zwlr_screencopy_manager_v1 is advertised.
@@ -420,7 +420,7 @@ namespace VDISPLAY {
     bool drm_seat_isolation {false};  ///< Session DRM cards carry a private ID_SEAT.
     bool isolated_sessions_requested {false};  ///< The user turned isolation on.
     bool gamescope_stream {false};  ///< Isolated sessions run on the Gamescope stream: no Hermes-KMS card.
-    /// Hyprland's control socket is reachable, so Hermes can create a headless
+    /// Hyprland's control socket is reachable, so Ares can create a headless
     /// output. Recorded separately from the compositor because a service
     /// started outside the session sees Hyprland running and still cannot
     /// reach it - and that is a fixable configuration, not a missing feature.
@@ -434,7 +434,7 @@ namespace VDISPLAY {
   /**
    * @brief Turn observations into a per-feature verdict with remediation.
    *
-   * Pure: it reads @p facts and nothing else, so it is the whole of Hermes'
+   * Pure: it reads @p facts and nothing else, so it is the whole of Ares'
    * advice and can be tested for every session shape without one existing.
    */
   std::vector<FeatureReport> assessSession(const SessionFacts &facts);
@@ -453,11 +453,11 @@ namespace VDISPLAY {
   /**
    * @brief Whether Hermes-KMS session cards carry a private DRM seat.
    *
-   * Isolation has two halves and they are installed separately: Hermes' own
+   * Isolation has two halves and they are installed separately: Ares' own
    * udev rules place a session's input devices on a private seat, while the
    * driver's `72-ares-kms-session-seats.rules` does the same for its DRM
    * cards. With only the first installed a session still starts, still gets its
-   * own input, and shares the host compositor's screen - and every check Hermes
+   * own input, and shares the host compositor's screen - and every check Ares
    * performs today passes. This is the missing check: a card with no ID_SEAT is
    * on seat0, where the host compositor claims it.
    */
@@ -486,7 +486,7 @@ namespace VDISPLAY {
   );
 
   /**
-   * @brief Whether Hermes runs inside a graphical session (Wayland or X11).
+   * @brief Whether Ares runs inside a graphical session (Wayland or X11).
    *
    * False when it was started before anyone logged in - by a lingering user
    * manager at boot - or under a session that publishes no display variables,
@@ -498,7 +498,7 @@ namespace VDISPLAY {
    * @brief Run a shell command and collect its standard output, waiting no
    *        longer than @p timeout for it.
    *
-   * For the desktop's own tools, which Hermes calls while holding locks a
+   * For the desktop's own tools, which Ares calls while holding locks a
    * session cannot start without: one that never answers must cost a feature,
    * not the host.
    *
@@ -534,7 +534,7 @@ namespace VDISPLAY {
   std::optional<bool> graphicalSessionPresent();
 
   /**
-   * @brief Whether Hermes itself runs inside a login session - started from a
+   * @brief Whether Ares itself runs inside a login session - started from a
    *        terminal or over SSH - rather than as a service of the user manager.
    */
   bool inLoginSession();
@@ -544,7 +544,7 @@ namespace VDISPLAY {
    *        starts, as "NAME=value" strings.
    *
    * A desktop publishes its display variables there at login, so this is what
-   * a Hermes started before that login would have been given had it started
+   * an Ares started before that login would have been given had it started
    * after it. std::nullopt when the manager could not be asked.
    */
   std::optional<std::vector<std::string>> userManagerEnvironment();
@@ -637,10 +637,10 @@ namespace VDISPLAY {
    *
    * Mutter adopts a hotplugged virtual connector on its own, but at whichever
    * mode it prefers. If that is not the mode the streaming client asked for,
-   * the compositor scans out one resolution while Hermes captures another and
+   * the compositor scans out one resolution while Ares captures another and
    * the client receives a black image. This selects the advertised mode that
    * matches @p width x @p height with the closest refresh rate (@p refresh_mhz
-   * is in mHz, as Hermes carries it internally; Mutter reports Hz), keeping every
+   * is in mHz, as Ares carries it internally; Mutter reports Hz), keeping every
    * other logical monitor as Mutter has it, and appending a logical monitor at
    * the current right edge when Mutter adopted the connector without placing it
    * (Mutter rejects layouts with gaps between logical monitors).
@@ -731,7 +731,7 @@ namespace VDISPLAY {
    *
    * GNOME binds a touchscreen or tablet to a monitor through a key whose path
    * it derives from the device's vendor and product. These must be the ids
-   * libvirtualhid gives Hermes' virtual devices, or the binding addresses a device
+   * libvirtualhid gives Ares' virtual devices, or the binding addresses a device
    * that does not exist - which fails silently, since nothing errors and touch
    * input simply goes on being placed by guesswork.
    * `platf::VIRTUAL_INPUT_VENDOR_ID` is checked against these at compile time.
@@ -757,11 +757,11 @@ namespace VDISPLAY {
   );
 
   /**
-   * @brief The relocatable-schema targets whose `output` key binds Hermes' own
+   * @brief The relocatable-schema targets whose `output` key binds Ares' own
    *        touch and pen devices, as `<schema>:<path>`.
    *
    * Mutter derives the path from the device's vendor and product ids, so these
-   * only reach Hermes' devices while they match the ids libvirtualhid is given.
+   * only reach Ares' devices while they match the ids libvirtualhid is given.
    */
   void mutterInputDeviceSettingsTargets(std::string &touch, std::string &pen);
 
@@ -769,16 +769,16 @@ namespace VDISPLAY {
    * @brief The standard systemd user-bus address for @p uid.
    *
    * Kept independent of the process environment because libsystemd suppresses
-   * environment-based bus discovery when Hermes' file capability sets
+   * environment-based bus discovery when Ares' file capability sets
    * AT_SECURE.
    */
   std::string systemdUserBusAddress(uint32_t uid);
 
   /**
-   * @brief Unlock the active graphical login session for the Hermes user when locked.
+   * @brief Unlock the active graphical login session for the Ares user when locked.
    *
    * Uses systemd-logind directly over D-Bus. The graphical session is selected
-   * with sd-login rather than from Hermes' own PID because Hermes normally runs
+   * with sd-login rather than from Ares' own PID because Ares normally runs
    * as a systemd user service outside the desktop session's process tree.
    *
    * @return true when the session was already unlocked or an unlock request was
@@ -788,7 +788,7 @@ namespace VDISPLAY {
   bool unlockHostSessionIfLocked();
 
   /**
-   * @brief The names Hermes gives its per-client touch and pen devices.
+   * @brief The names Ares gives its per-client touch and pen devices.
    *
    * KWin keeps a device's settings, the output it is bound to among them, in a
    * kcminputrc group named after the device's vendor, product and name. The
@@ -799,12 +799,12 @@ namespace VDISPLAY {
   constexpr const char *VIRTUAL_PEN_DEVICE_NAME = "Pen passthrough";
 
   /**
-   * @brief Whether a device KWin reports is one of Hermes' touch or pen devices.
+   * @brief Whether a device KWin reports is one of Ares' touch or pen devices.
    *
    * Name, vendor and product together, so that neither a real touchscreen nor
    * another program's device that happens to share a name is ever rebound.
    */
-  bool isHermesKWinInputDevice(const std::string &name, uint32_t vendor, uint32_t product);
+  bool isAresKWinInputDevice(const std::string &name, uint32_t vendor, uint32_t product);
 
   /**
    * @brief The kreadconfig6 command that prints the output UUID a KWin input

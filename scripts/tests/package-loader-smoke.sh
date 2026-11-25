@@ -19,7 +19,7 @@ done
 
 # A real exec is essential: invoking ld.so/ldd directly bypasses file caps.
 # Link the probe to the installed codec and use the very same capabilities.
-work=$(mktemp -d /tmp/hermes-package-loader.XXXXXX)
+work=$(mktemp -d /tmp/ares-package-loader.XXXXXX)
 trap 'rm -rf "$work"' EXIT
 chmod 755 "$work"
 cat > "$work/probe.c" <<'C'
@@ -35,10 +35,10 @@ C
 cc "$work/probe.c" -Wl,--no-as-needed -L"$libdir" -l:libpyrowave-shared.so.0 \
   -Wl,-rpath,"$libdir" -o "$work/probe"
 setcap cap_sys_admin,cap_mknod,cap_sys_chroot+p "$work/probe"
-useradd --create-home --shell /bin/sh hermes-loader-test
-runuser -u hermes-loader-test -- env -i PATH=/usr/bin:/bin "$work/probe"
-runuser -u hermes-loader-test -- env -i PATH=/usr/bin:/bin \
-  HOME=/home/hermes-loader-test timeout 20 "$binary" --help > "$work/help.txt" 2>&1
+useradd --create-home --shell /bin/sh ares-loader-test
+runuser -u ares-loader-test -- env -i PATH=/usr/bin:/bin "$work/probe"
+runuser -u ares-loader-test -- env -i PATH=/usr/bin:/bin \
+  HOME=/home/ares-loader-test timeout 20 "$binary" --help > "$work/help.txt" 2>&1
 cat "$work/help.txt"
 grep -qi 'usage' "$work/help.txt"
-echo 'Installed Hermes starts with capabilities as a non-root user.'
+echo 'Installed Ares starts with capabilities as a non-root user.'

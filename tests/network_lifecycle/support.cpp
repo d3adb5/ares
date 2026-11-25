@@ -1,5 +1,5 @@
 // Only the standalone network target supplies these process globals. The
-// complete Hermes test executable already links their production definitions.
+// complete Ares test executable already links their production definitions.
 #ifdef ARES_NETWORK_LIFECYCLE_TESTS
   #include <src/config.h>
   #include <src/logging.h>

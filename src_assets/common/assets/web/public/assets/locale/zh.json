@@ -286,7 +286,7 @@
     "global_state_cmd": "暂停/恢复命令",
     "global_state_cmd_desc": "任何应用暂停(所有客户端断开连接)或恢复(第一个客户端连接)时执行的命令列表。\n前置命令在恢复时执行，后置命令在暂停时执行。\n请确保在命令准备工作的后置命令中清理任何命令产生的副作用，当会话终止时，暂停命令将不会被执行。",
     "headless_mode": "无头模式",
-    "headless_mode_desc": "启用后Hermes将支持无显示器模式，所有App都将在虚拟显示器中启动。",
+    "headless_mode_desc": "启用后Ares将支持无显示器模式，所有App都将在虚拟显示器中启动。",
     "hevc_mode": "HEVC 支持",
     "hevc_mode_0": "Ares 将根据编码器能力通告对 HEVC 的支持（推荐）",
     "hevc_mode_1": "Ares 将不会通告对 HEVC 的支持",
@@ -564,7 +564,7 @@
   },
   "troubleshooting": {
     "dd_reset": "重置持久显示设备设置",
-    "dd_reset_desc": "如果Hermes 被卡住试图恢复更改的显示设备设置，您可以重置设置并手动恢复显示状态。",
+    "dd_reset_desc": "如果Ares 被卡住试图恢复更改的显示设备设置，您可以重置设置并手动恢复显示状态。",
     "dd_reset_error": "重置持久性时发生错误！",
     "dd_reset_success": "成功重置持久性！",
     "force_close": "强制结束运行",

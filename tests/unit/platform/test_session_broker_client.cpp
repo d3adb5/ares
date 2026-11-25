@@ -24,7 +24,7 @@ namespace {
   class SessionBrokerClientTest: public testing::Test {
   protected:
     void SetUp() override {
-      std::string pattern = (std::filesystem::temp_directory_path() / "hermes-rpc-XXXXXX").string();
+      std::string pattern = (std::filesystem::temp_directory_path() / "ares-rpc-XXXXXX").string();
       const auto *directory = ::mkdtemp(pattern.data());
       ASSERT_NE(directory, nullptr);
       root = directory;

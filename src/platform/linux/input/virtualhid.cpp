@@ -40,7 +40,7 @@ namespace platf::virtualhid {
     return lvh::Runtime::create(std::move(options));
   }
 
-  lvh::DeviceProfile with_hermes_identity(lvh::DeviceProfile profile, const std::string &session_tag, const std::string &display_name) {
+  lvh::DeviceProfile with_ares_identity(lvh::DeviceProfile profile, const std::string &session_tag, const std::string &display_name) {
     profile.vendor_id = VIRTUAL_INPUT_VENDOR_ID;
     profile.product_id = VIRTUAL_INPUT_PRODUCT_ID;
     profile.version = 0x111;
@@ -67,7 +67,7 @@ namespace platf {
     }
 
     lvh::CreateMouseOptions mouse_options;
-    mouse_options.profile = virtualhid::with_hermes_identity(
+    mouse_options.profile = virtualhid::with_ares_identity(
       lvh::profiles::mouse(),
       session_tag,
       session_tag.empty() ? "Mouse passthrough" : "Ares Session Mouse"
@@ -81,13 +81,13 @@ namespace platf {
     }
 
     lvh::CreateKeyboardOptions keyboard_options;
-    keyboard_options.profile = virtualhid::with_hermes_identity(
+    keyboard_options.profile = virtualhid::with_ares_identity(
       lvh::profiles::keyboard(),
       session_tag,
       session_tag.empty() ? "Keyboard passthrough" : "Ares Session Keyboard"
     );
     keyboard_options.stable_id = session_tag + "-keyboard";
-    // Hermes owns repeat timing so the backend must only emit explicit events.
+    // Ares owns repeat timing so the backend must only emit explicit events.
     keyboard_options.auto_repeat_interval_ms = 0;
     auto created_keyboard = runtime->create_keyboard(keyboard_options);
     if (created_keyboard) {

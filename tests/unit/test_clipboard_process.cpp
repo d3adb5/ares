@@ -100,7 +100,7 @@ TEST(ClipboardProcessTest, FailedWriterDoesNotRaiseSigpipeOrChangeTheSignalMask)
 
 TEST(ClipboardProcessTest, ReportsAnExecutableThatCannotBeStarted) {
   const char *arguments[] = {"does-not-exist", nullptr};
-  platf::clipboard::pipe_t helper("/hermes-test/does-not-exist", arguments, true);
+  platf::clipboard::pipe_t helper("/ares-test/does-not-exist", arguments, true);
   EXPECT_FALSE(helper.write("clipboard text"));
 }
 

@@ -59,7 +59,7 @@ TEST_P(DownloadFileTest, Run) {
   ASSERT_TRUE(http::download_file(url, path, CURL_SSLVERSION_TLSv1_0));
 }
 
-#ifdef SUNSHINE_BUILD_FLATPAK
+#ifdef ARES_BUILD_FLATPAK
 // requires running `npm run serve` prior to running the tests
 constexpr const char *URL_1 = "http://0.0.0.0:3000/hello.txt";
 constexpr const char *URL_2 = "http://0.0.0.0:3000/hello-redirect.txt";
@@ -83,7 +83,7 @@ INSTANTIATE_TEST_SUITE_P(
 // thing that is broken.
 struct UserCredsTest: testing::Test {
   void SetUp() override {
-    dir = std::filesystem::temp_directory_path() / "hermes-user-creds-test";
+    dir = std::filesystem::temp_directory_path() / "ares-user-creds-test";
     std::filesystem::remove_all(dir);
     std::filesystem::create_directories(dir);
     file = (dir / "ares_state.json").string();

@@ -31,7 +31,7 @@ namespace platf::session_broker {
    * @brief Whether a broker socket is there to talk to.
    *
    * False on every host that has not installed and enabled the broker, which is
-   * the normal case. A caller that finds none runs the session as the Hermes
+   * the normal case. A caller that finds none runs the session as the Ares
    * user, the way it did before accounts existed - less isolated, but working.
    */
   bool available();
@@ -40,7 +40,7 @@ namespace platf::session_broker {
    * @brief The client's account, created if this is the first time it asked.
    *
    * Idempotent: a client that comes back gets the account it had, which is what
-   * makes its files still be there. Fails when the Hermes user is not in the
+   * makes its files still be there. Fails when the Ares user is not in the
    * broker's allow file, or when every configured slot is in use. Account and
    * lifetime mutations have a bounded three-minute budget, including queues;
    * read-only queries retain their short deadline.
@@ -55,8 +55,8 @@ namespace platf::session_broker {
   /**
    * @brief Start `arguments` as the client's account, and return the unit name.
    *
-   * The session becomes a transient systemd unit rather than a child of Hermes:
-   * it needs a uid Hermes cannot assume, and a unit is also what gives it a
+   * The session becomes a transient systemd unit rather than a child of Ares:
+   * it needs a uid Ares cannot assume, and a unit is also what gives it a
    * cgroup, a lifetime and a sandbox of its own. `arguments[0]` must be an
    * absolute path - the broker resolves nothing and no shell is involved on
    * either side, so nothing here needs quoting. `environment` is a list of
@@ -67,7 +67,7 @@ namespace platf::session_broker {
    * the session once it is up; an empty scope is the session itself. A scoped
    * unit is bound to the session's, so stopping the session stops it too - the
    * way terminating the process group did when all of this was a child of
-   * Hermes.
+   * Ares.
    */
   std::optional<std::string> start(
     const std::string &client_uuid,
@@ -79,10 +79,10 @@ namespace platf::session_broker {
   /**
    * @brief The name of the Wayland socket the session's compositor created.
    *
-   * Hermes cannot list the session's runtime directory once it belongs to
+   * Ares cannot list the session's runtime directory once it belongs to
    * another user, so the broker lists it and returns only the name. A name is
    * all that is needed: whatever connects to the socket is launched into the
-   * session rather than run by Hermes. Nothing yet is not an error - a
+   * session rather than run by Ares. Nothing yet is not an error - a
    * compositor that has not finished starting has not made one - so this is
    * meant to be polled.
    */
@@ -91,7 +91,7 @@ namespace platf::session_broker {
   /**
    * @brief Whether the client's session is running right now.
    *
-   * A session started this way is a systemd unit, not a child of Hermes, so
+   * A session started this way is a systemd unit, not a child of Ares, so
    * there is no process handle on this side to ask. systemd is the only thing
    * that knows, and the broker is how this side reaches it.
    */

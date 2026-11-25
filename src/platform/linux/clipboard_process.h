@@ -29,7 +29,7 @@ namespace platf::clipboard {
         return;
       }
       // Keep the pipe out of stdin/stdout/stderr, including when one of the
-      // standard descriptors was closed before Hermes started.
+      // standard descriptors was closed before Ares started.
       for (int &fd : descriptors) {
         if (fd < 3) {
           const int replacement = fcntl(fd, F_DUPFD_CLOEXEC, 3);
@@ -109,7 +109,7 @@ namespace platf::clipboard {
       if (!stream) {
         return false;
       }
-      // A missing/crashing helper must not terminate Hermes with SIGPIPE.
+      // A missing/crashing helper must not terminate Ares with SIGPIPE.
       // Keep the mask through fclose(), which can flush buffered bytes.
       sigset_t mask;
       sigemptyset(&mask);

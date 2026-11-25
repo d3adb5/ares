@@ -10,7 +10,7 @@ back over the new credentials:
 
 ```bash
 systemctl --user stop ares
-hermes --creds {new-username} {new-password}
+ares --creds {new-username} {new-password}
 systemctl --user start ares
 ```
 
@@ -35,7 +35,7 @@ One trick might be to change Steam settings and check or uncheck the configurati
 controllers and leave only support for Generic controllers.
 
 Also, if you have many controllers already directly connected to the host, it might help to disable them so that the
-Hermes-provided controller (connected to the guest) is the "first" one. In Linux this can be achieved on USB
+Ares-provided controller (connected to the guest) is the "first" one. In Linux this can be achieved on USB
 devices by finding the device in `/sys/bus/usb/devices/` and writing `0` to the `authorized` file.
 
 ### Network performance test
@@ -185,7 +185,7 @@ driver has to match the Ares build — see the pairing table in the
 If screencasting fails with KMS, you may need to run the following to force unprivileged screencasting.
 
 ```bash
-sudo setcap -r $(readlink -f $(which hermes))
+sudo setcap -r $(readlink -f $(which ares))
 ```
 
 ### KMS streaming fails on Nvidia GPUs

@@ -2,7 +2,7 @@
  * @file tests/unit/platform/test_virtual_display_assessment.cpp
  * @brief Test the per-feature session assessment in src/platform/linux/virtual_display.*.
  *
- * Hermes' advice to a user is this function's output. Every session shape it
+ * Ares' advice to a user is this function's output. Every session shape it
  * has to advise - COSMIC without wlr-screencopy, Hyprland with a virtual
  * display it cannot composite onto, an isolation setup whose DRM half was never
  * installed - is a machine somebody would otherwise have to own to check.
@@ -30,7 +30,7 @@ namespace {
     return it == reports.end() ? VDISPLAY::FeatureReport {} : *it;
   }
 
-  /** A KDE session with everything Hermes wants, as the baseline to vary from. */
+  /** A KDE session with everything Ares wants, as the baseline to vary from. */
   VDISPLAY::SessionFacts workingKwinSession() {
     VDISPLAY::SessionFacts facts;
     facts.compositor = VDISPLAY::compositor_e::kwin;
@@ -251,10 +251,10 @@ TEST(SessionAssessment, CaptureFallsBackToACpuCopyWithoutDmabuf) {
 }
 
 /**
- * Print what Hermes makes of the session actually running, without asserting
+ * Print what Ares makes of the session actually running, without asserting
  * anything about it. Disabled because the answer is a property of the machine,
  * not of the code - but the probing half of this layer has no other way to be
- * exercised, and "what does Hermes think my session can do" is the first
+ * exercised, and "what does Ares think my session can do" is the first
  * question asked when someone reports a black stream.
  *
  *   ./build-test/tests/test_sunshine \
@@ -264,7 +264,7 @@ TEST(SessionAssessment, CaptureFallsBackToACpuCopyWithoutDmabuf) {
  * have WAYLAND_DISPLAY stripped.
  */
 TEST(SessionAssessment, DISABLED_LiveSession) {
-  // platf::init() is what sets the window system Hermes will use; without it
+  // platf::init() is what sets the window system Ares will use; without it
   // the probe reports no session at all, which is how the "not Wayland means
   // X11" bug was found in the first place.
   auto platform = platf::init();

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Validate that Hermes' uinput phys tags become distinct udev/libinput seats in
+# Validate that Ares' uinput phys tags become distinct udev/libinput seats in
 # a disposable virtme-ng guest. No host udev rule is changed.
-# Pass the Hermes test executable as the first argument to also test the full
+# Pass the Ares test executable as the first argument to also test the full
 # libvirtualhid adapter with Xbox, DualSense and Switch controllers:
 #   scripts/vm-isolated-input-test.sh /absolute/path/to/build/tests/test_sunshine
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TEST_ROOT="$(mktemp -d /tmp/hermes-input-seats.XXXXXX)"
+TEST_ROOT="$(mktemp -d /tmp/ares-input-seats.XXXXXX)"
 RULE_PATH="/run/udev/rules.d/60-ares.rules"
 PROBE_PID=""
 RULE_INSTALLED=0
@@ -102,7 +102,7 @@ printf '%s\n' \
 
 if [ "$#" -gt 0 ]; then
 	TEST_BINARY="$(realpath "$1")"
-	[ -x "$TEST_BINARY" ] || fail "Hermes test executable not found: $TEST_BINARY"
+	[ -x "$TEST_BINARY" ] || fail "Ares test executable not found: $TEST_BINARY"
 	modprobe uhid
 	for module in hid_playstation hid_nintendo hid_sony; do
 		modprobe "$module" || printf 'note: optional kernel driver %s is unavailable\n' "$module"

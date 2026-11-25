@@ -2,9 +2,9 @@
  * @file tests/unit/platform/test_prelogin.cpp
  * @brief Test the setup and the checks for reaching a host before login.
  *
- * `ares --prelogin enable` rewrites the unit Hermes starts from, and the
+ * `ares --prelogin enable` rewrites the unit Ares starts from, and the
  * checks decide whether a host is told it will be reachable after a reboot
- * with nobody at it. A wrong unit keeps Hermes from starting; a wrong "ready"
+ * with nobody at it. A wrong unit keeps Ares from starting; a wrong "ready"
  * is found out with the machine already out of reach.
  */
 #include "../../tests_common.h"
@@ -113,7 +113,7 @@ TEST(PreloginUnit, OtherDependenciesOnTheSameLineSurvive) {
 }
 
 TEST(PreloginUnit, AUnitWithNoRestartPolicyGetsOne) {
-  // Hermes leaves with the compositor at logout and has to come back for the
+  // Ares leaves with the compositor at logout and has to come back for the
   // login screen.
   const auto unit = from_boot_unit("[Unit]\nDescription=x\n[Service]\nExecStart=/usr/bin/ares\n", "/x");
 
@@ -138,7 +138,7 @@ TEST(PreloginUnit, TheFlatpakStartAndStopCommandsCarryOver) {
 TEST(PreloginUnit, WhatItWroteIsRecognisedAndWhatSomeoneElseWroteIsNot) {
   EXPECT_TRUE(is_generated_unit(from_boot_unit(packaged_unit, "/usr/lib/systemd/user/ares.service")));
   EXPECT_FALSE(is_generated_unit(packaged_unit));
-  EXPECT_FALSE(is_generated_unit("# my own override\n[Service]\nExecStart=/home/me/hermes\n"));
+  EXPECT_FALSE(is_generated_unit("# my own override\n[Service]\nExecStart=/home/me/ares\n"));
 }
 
 TEST(PreloginUnit, GeneratingFromItsOwnOutputChangesNothingButTheHeader) {
@@ -152,7 +152,7 @@ TEST(PreloginUnit, AUnitIsJudgedByWhatItWaitsForNotByWhoWroteIt) {
   EXPECT_TRUE(unit_waits_for_session(packaged_unit));
   EXPECT_FALSE(unit_waits_for_session(from_boot_unit(packaged_unit, "/x")));
   // Someone's own override that starts at boot is as good as the generated one.
-  EXPECT_FALSE(unit_waits_for_session("[Service]\nExecStart=/home/me/hermes\n[Install]\nWantedBy=default.target\n"));
+  EXPECT_FALSE(unit_waits_for_session("[Service]\nExecStart=/home/me/ares\n[Install]\nWantedBy=default.target\n"));
   // A target named only in a comment is not a dependency.
   EXPECT_FALSE(unit_waits_for_session("# no longer After=graphical-session.target\n[Service]\nExecStart=/usr/bin/ares\n"));
   EXPECT_TRUE(unit_waits_for_session("[Install]\nWantedBy=xdg-desktop-autostart.target\n"));
@@ -262,7 +262,7 @@ TEST(PreloginChecks, AGreeterNobodyHasRunIsNotCalledReady) {
 }
 
 TEST(PreloginChecks, PlasmaLoginManagersGreeterIsReady) {
-  // #61: plasmalogin was reported as "has not been run with Hermes", though
+  // #61: plasmalogin was reported as "has not been run with Ares", though
   // its KWin greeter draws on a Hermes-KMS virtual display started before login.
   auto facts = ready_host();
   facts.display_manager = "plasmalogin";

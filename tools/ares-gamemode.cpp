@@ -1,11 +1,11 @@
 /**
  * @file tools/ares-gamemode.cpp
- * @brief The console Hermes shows when there is no keyboard and no desktop.
+ * @brief The console Ares shows when there is no keyboard and no desktop.
  *
  * SteamOS and CachyOS Game Mode are a compositor, a controller and Steam. There
  * is no desktop to open a browser on, no keyboard to type a password into, and
  * leaving for Desktop Mode is exactly the thing an appliance is supposed to
- * never ask. Everything Hermes needs from its owner in that state is small -
+ * never ask. Everything Ares needs from its owner in that state is small -
  * type four digits to pair a device, restart the service, see whether it is up -
  * and none of it justifies a keyboard.
  *
@@ -62,11 +62,11 @@ namespace {
   constexpr int POLL_INTERVAL_MS = 2000;
 
   /**
-   * @brief Where Hermes publishes the token a local process may authenticate with.
+   * @brief Where Ares publishes the token a local process may authenticate with.
    *
    * The runtime directory is tmpfs and mode 0700, so the file is readable by
    * this user and gone at reboot. Its absence is the normal way to discover
-   * that Hermes is not running, which is why a missing token is reported as
+   * that Ares is not running, which is why a missing token is reported as
    * "not running" rather than as a permission problem.
    */
   std::optional<std::string> read_local_api_token() {
@@ -87,14 +87,14 @@ namespace {
   }
 
   /**
-   * @brief The user unit that runs Hermes on this machine.
+   * @brief The user unit that runs Ares on this machine.
    *
    * The CMake build installs sunshine.service; the Arch packaging renames it
    * to ares.service so it can sit beside an apollo/sunshine install. A
    * restart has to name the unit that is actually there, so the usual unit
    * directories are checked and the first candidate found wins.
    */
-  std::string hermes_unit_name() {
+  std::string ares_unit_name() {
     std::vector<std::filesystem::path> directories;
     if (const char *xdg = std::getenv("XDG_CONFIG_HOME"); xdg && *xdg) {
       directories.emplace_back(std::string {xdg} + "/systemd/user");
@@ -124,7 +124,7 @@ namespace {
    * @brief The port the web UI is on, which is the configured port plus one.
    *
    * Read out of the config file rather than assumed, because somebody who moved
-   * Hermes off 47989 to run two hosts on one machine would otherwise be handed
+   * Ares off 47989 to run two hosts on one machine would otherwise be handed
    * a console talking to the wrong one. A file that is missing or says nothing
    * about the port means the default is in force.
    */
@@ -167,14 +167,14 @@ namespace {
   }
 
   /**
-   * @brief One request to the local Hermes, authenticated with a token.
+   * @brief One request to the local Ares, authenticated with a token.
    *
-   * The token is an argument, not a member: Hermes publishes a new one every
+   * The token is an argument, not a member: Ares publishes a new one every
    * time it starts, so a token held for the console's whole life goes stale
    * the moment anybody presses "Restart Ares". Taking it per request lets
    * the caller re-read the file when it needs to.
    *
-   * TLS verification is off because the only peer is this machine's own Hermes
+   * TLS verification is off because the only peer is this machine's own Ares
    * behind a certificate it signed itself, and the token - not the certificate -
    * is what establishes who is asking. Anything positioned to intercept
    * loopback is already this user or root, and both can simply read the token
@@ -586,9 +586,9 @@ namespace {
       message_label_->setText("Restarting...");
       // The service is the user manager's, and so is this console: no
       // privilege is involved and nothing has to be asked of polkit. The unit
-      // is named as installed - hermes on Arch, sunshine everywhere else -
+      // is named as installed - ares on Arch, sunshine everywhere else -
       // because a restart of a unit that does not exist is a silent nothing.
-      QProcess::startDetached("systemctl", {"--user", "restart", QString::fromStdString(hermes_unit_name())});
+      QProcess::startDetached("systemctl", {"--user", "restart", QString::fromStdString(ares_unit_name())});
       QTimer::singleShot(2500, this, [this] {
         refresh();
       });
@@ -615,7 +615,7 @@ namespace {
     /**
      * @brief The GUI thread must never block on the network.
      *
-     * A stale token or a stopped Hermes turns every request into a
+     * A stale token or a stopped Ares turns every request into a
      * seconds-long timeout, and on the GUI thread that is a console that
      * stops drawing. Requests run through QtConcurrent's pool instead; the
      * Api holds nothing but a URL, so a copy is all the worker needs, and the
@@ -629,7 +629,7 @@ namespace {
         return;
       }
 
-      // The token is re-read here rather than held from startup: Hermes
+      // The token is re-read here rather than held from startup: Ares
       // publishes a new one every time it starts, and the whole reason this
       // screen has a "Restart Ares" button is that restarting is normal.
       // Reading it fresh keeps that button from permanently 401-ing the very
@@ -637,7 +637,7 @@ namespace {
       const std::string token = read_local_api_token().value_or(std::string {});
       status_watcher_.setFuture(QtConcurrent::run([api = api_, token]() {
         ApiResult result = api.get("/api/gamemode/status", token);
-        // The restart race in the other direction: Hermes came up again
+        // The restart race in the other direction: Ares came up again
         // between the read above and this request. One retry with the token
         // as it is now covers it.
         if (result.status == 401) {
@@ -759,7 +759,7 @@ namespace {
     std::string pending_name_;
   };
 
-  /** The screen shown when there is no Hermes to talk to at all. */
+  /** The screen shown when there is no Ares to talk to at all. */
   class NotRunning: public QWidget {
   public:
     NotRunning() {
@@ -785,10 +785,10 @@ namespace {
 
       auto *start = make_button("Start Ares");
       connect(start, &QPushButton::clicked, this, [this] {
-        // The unit is named as installed - hermes on Arch, sunshine elsewhere
+        // The unit is named as installed - ares on Arch, sunshine elsewhere
         // - because a restart of a unit that does not exist is a silent
         // nothing.
-        QProcess::startDetached("systemctl", {"--user", "restart", QString::fromStdString(hermes_unit_name())});
+        QProcess::startDetached("systemctl", {"--user", "restart", QString::fromStdString(ares_unit_name())});
         // Relaunching is the honest way back: the token has to be read at
         // startup, and re-reading it here would mean rebuilding the whole
         // console around a token that may still not exist.

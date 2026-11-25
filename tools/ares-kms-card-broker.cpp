@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
  * @file tools/ares-kms-card-broker.cpp
- * @brief Create and remove Hermes-KMS cards for an unprivileged Hermes.
+ * @brief Create and remove Hermes-KMS cards for an unprivileged Ares.
  *
  * Hermes-KMS gained runtime card creation through configfs, which lives under
- * /sys/kernel/config and is therefore root's. Hermes runs as the user whose
+ * /sys/kernel/config and is therefore root's. Ares runs as the user whose
  * desktop it streams, so it cannot write there and must ask something that
  * can. This is that something: a small root service reachable over one unix
  * socket, speaking a line protocol with four requests and no state of its own.
  *
  *     CREATE                -> OK <name> <card> <render_node>
- *     CREATE <uid>          -> card owned by that Hermes session account
+ *     CREATE <uid>          -> card owned by that Ares session account
  *     REMOVE <name>         -> OK
  *     LIST                  -> OK <name>...
  *     SWEEP                 -> OK <removed-count>
@@ -21,8 +21,8 @@
  * request can only ever remove a card the same uid created, and never a
  * statically configured one - while its access_uid is the uid the card
  * actually belongs to: the caller's own for a bare CREATE, or, for
- * `CREATE <uid>`, a Hermes session account's. That form is what an isolated
- * session needs: the session's compositor runs as hermes-sNN, and the
+ * `CREATE <uid>`, an Ares session account's. That form is what an isolated
+ * session needs: the session's compositor runs as ares-sNN, and the
  * driver's udev rules hand the card's device nodes to its access_uid, so a
  * card created with the host user's uid is one the session can never open.
  * The gate is the ares-session group: an account outside it cannot be
@@ -221,7 +221,7 @@ namespace {
   }
 
   /**
-   * @brief Whether `uid` is a Hermes session account.
+   * @brief Whether `uid` is an Ares session account.
    *
    * The gate on `CREATE <uid>`: the account must exist and be in the
    * ares-session group, either as its primary group or as a member. An
@@ -346,7 +346,7 @@ namespace {
 
     if (request == "CREATE" || request.starts_with("CREATE ")) {
       // A bare CREATE is the caller's own card, the way it has always been.
-      // `CREATE <uid>` hands the card to a Hermes session account instead,
+      // `CREATE <uid>` hands the card to an Ares session account instead,
       // which is what an isolated session needs: its compositor runs as that
       // account, and the card's device nodes go to its access_uid.
       uid_t access_uid = uid;

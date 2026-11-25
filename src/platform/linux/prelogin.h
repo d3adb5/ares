@@ -1,14 +1,14 @@
 /**
  * @file src/platform/linux/prelogin.h
- * @brief Set up and check what it takes for Hermes to be reachable before login.
+ * @brief Set up and check what it takes for Ares to be reachable before login.
  *
  * A host that boots with no monitor and no autologin has nobody to log in at
- * it. Hermes can run from boot and stream the login screen instead, but that
- * rests on several things outside Hermes - its unit starting with the user
+ * it. Ares can run from boot and stream the login screen instead, but that
+ * rests on several things outside Ares - its unit starting with the user
  * manager, that manager running at boot, a greeter that lights a new output by
  * itself, and devices it can open with no session of its own. This is the one
  * place that knows the list: `ares --prelogin` sets up the part that is
- * Hermes' to set up, and the same checks feed the log and the Web UI.
+ * Ares' to set up, and the same checks feed the log and the Web UI.
  */
 #pragma once
 
@@ -36,7 +36,7 @@ namespace platf::prelogin {
   };
 
   struct report_t {
-    bool enabled {false};  ///< Hermes' unit is set to start at boot.
+    bool enabled {false};  ///< Ares' unit is set to start at boot.
     bool ready {false};  ///< Every requirement is known to be in place.
     std::vector<check_t> checks;
   };
@@ -70,7 +70,7 @@ namespace platf::prelogin {
    * to the graphical session goes, and the unit is installed under
    * default.target. The service section is kept as packaged, whatever the
    * packaging made of its start command; a restart policy is added if it had
-   * none, since Hermes leaves with the compositor at logout and has to come
+   * none, since Ares leaves with the compositor at logout and has to come
    * back for the login screen.
    *
    * @param packaged_unit The unit file's text.
@@ -108,7 +108,7 @@ namespace platf::prelogin {
 
   /**
    * @brief Say at startup what stands between this host and being reachable
-   *        before login. Silent unless Hermes is set to start at boot.
+   *        before login. Silent unless Ares is set to start at boot.
    */
   void log_report();
 
@@ -116,7 +116,7 @@ namespace platf::prelogin {
    * @brief `ares --prelogin status|enable|disable`.
    *
    * Runs before logging starts and prints to the terminal: starting the log
-   * rotates the log file, and this is a command to run while Hermes is up.
+   * rotates the log file, and this is a command to run while Ares is up.
    *
    * @return 0 on success - for `status`, when everything is in place - 1 when
    *         something is missing or failed, 2 for a usage error.

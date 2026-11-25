@@ -77,7 +77,7 @@ export function hostWarnings(config) {
     });
   }
 
-  // A host set to start Hermes at boot is one somebody means to reach with
+  // A host set to start Ares at boot is one somebody means to reach with
   // nobody at it. Said only then: on every other host these are requirements
   // of a mode it does not use.
   const preloginBlockers = asArray(preloginInfo.checks)

@@ -30,7 +30,7 @@ namespace {
         const auto *value = std::getenv(name);
         environment[name] = value ? std::optional<std::string> {value} : std::nullopt;
       }
-      std::string pattern = (fs::temp_directory_path() / "hermes-audio-XXXXXX").string();
+      std::string pattern = (fs::temp_directory_path() / "ares-audio-XXXXXX").string();
       const char *directory = mkdtemp(pattern.data());
       ASSERT_NE(directory, nullptr);
       root = directory;

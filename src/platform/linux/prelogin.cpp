@@ -36,8 +36,8 @@ namespace platf::prelogin {
   namespace {
 
     constexpr auto generated_marker = "# ares-prelogin: generated"sv;
-    // What Hermes wrote before; a file carrying it is as much ours to replace.
-    constexpr auto hermes_generated_marker = "# hermes-prelogin: generated"sv;
+    // What Ares wrote before; a file carrying it is as much ours to replace.
+    constexpr auto ares_generated_marker = "# hermes-prelogin: generated"sv;
 
     /** Targets that only exist once somebody has logged in. */
     constexpr std::array session_targets {
@@ -367,7 +367,7 @@ namespace platf::prelogin {
 
   bool is_generated_unit(std::string_view unit) {
     for (const auto line : lines_of(unit)) {
-      if (trim(line) == generated_marker || trim(line) == hermes_generated_marker) {
+      if (trim(line) == generated_marker || trim(line) == ares_generated_marker) {
         return true;
       }
     }
@@ -533,7 +533,7 @@ namespace platf::prelogin {
       }
     } else if (facts.display_manager == "plasmalogin") {
       // Plasma Login Manager's greeter is KWin on Wayland. Seen on CachyOS:
-      // Hermes started before login, made a Hermes-KMS virtual display, and
+      // Ares started before login, made a Hermes-KMS virtual display, and
       // the greeter drew the login screen on it.
       ready &= add("greeter", state_e::ready, "Login screen", "Plasma Login Manager's greeter runs on KWin Wayland, which lights a new output by itself.");
     } else if (facts.display_manager == "gdm") {

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(hermes_network_lifecycle LANGUAGES C CXX)
+project(ares_network_lifecycle LANGUAGES C CXX)
 
 # A focused target using the production networking code. No display server,
 # capture/encoder SDK, or GPU is needed to exercise socket ownership.

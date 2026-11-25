@@ -15,7 +15,7 @@
  */
 #include "../../tests_common.h"
 
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
 
   #include <algorithm>
   #include <chrono>
@@ -301,7 +301,7 @@ TEST(WaylandRenderNodeProbe, AcceptsAGpuThatCanAllocate) {
 TEST_F(WaylandCaptureTest, ProbeAgreesWithWhatWasBound) {
   // probe_protocols() is what the readiness report answers from, and it opens
   // its own connection rather than reading the one above. The two disagreeing
-  // would mean the web UI describes a session Hermes does not capture.
+  // would mean the web UI describes a session Ares does not capture.
   const auto probed = wl::probe_protocols();
   ASSERT_TRUE(probed.connected);
 
@@ -312,4 +312,4 @@ TEST_F(WaylandCaptureTest, ProbeAgreesWithWhatWasBound) {
   EXPECT_EQ(probed.xdg_output, session->interface[wl::interface_t::XDG_OUTPUT]);
 }
 
-#endif  // SUNSHINE_BUILD_WAYLAND
+#endif  // ARES_BUILD_WAYLAND

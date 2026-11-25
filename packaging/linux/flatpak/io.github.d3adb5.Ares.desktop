@@ -2,7 +2,7 @@
 Categories=RemoteAccess;Network;
 Comment=@PROJECT_DESCRIPTION@
 Exec=sunshine.sh
-Icon=@SUNSHINE_DESKTOP_ICON@
+Icon=@ARES_DESKTOP_ICON@
 Keywords=gamestream;stream;moonlight;remote play;
 Name=@PROJECT_NAME@
 Type=Application

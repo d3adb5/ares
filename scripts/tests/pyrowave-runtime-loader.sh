@@ -16,7 +16,7 @@ run_unprivileged() {
   fi
 }
 repo=$(cd "$(dirname "$0")/../.." && pwd)
-work=$(mktemp -d /tmp/hermes-runtime-loader.XXXXXX)
+work=$(mktemp -d /tmp/ares-runtime-loader.XXXXXX)
 trap 'rm -rf "$work"' EXIT
 chmod 755 "$work"
 # Cache types differ between Ubuntu's CMake versions. Exercise every type
@@ -71,16 +71,16 @@ CMAKE
 for libdir in lib lib64 lib/x86_64-linux-gnu; do
   prefix="$work/install-${libdir//\//-}"
   cmake -S "$work/source" -B "$work/build-${libdir//\//-}" \
-    -DHERMES_SOURCE="$repo" -DSDK="$work/sdk" \
+    -DARES_SOURCE="$repo" -DSDK="$work/sdk" \
     -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR="$libdir"
   [[ $(bash "$repo/scripts/cmake-install-libdir.sh" "$work/build-${libdir//\//-}/CMakeCache.txt") == "$libdir" ]]
   cmake --build "$work/build-${libdir//\//-}"
   DESTDIR="$work/stage" cmake --install "$work/build-${libdir//\//-}"
   # DESTDIR must not enter the runtime path. Move to the configured prefix.
   mv "$work/stage$prefix" "$prefix"
-  test -f "$prefix/$libdir/hermes/libpyrowave-shared.so.0"
+  test -f "$prefix/$libdir/ares/libpyrowave-shared.so.0"
   runpath=$(readelf -d "$prefix/bin/sunshine" | sed -n 's/.*(RUNPATH).*\[\(.*\)\].*/\1/p')
-  [[ $runpath == "$prefix/$libdir/hermes" ]]
+  [[ $runpath == "$prefix/$libdir/ares" ]]
   run_unprivileged "$prefix/bin/sunshine" 0
   if $layout_only; then continue; fi
   setcap cap_sys_admin,cap_mknod,cap_sys_chroot+p "$prefix/bin/sunshine"
@@ -88,8 +88,8 @@ for libdir in lib lib64 lib/x86_64-linux-gnu; do
 
   # Negative control: the original ORIGIN rule loads normally, but is rejected
   # with file capabilities outside the loader's trusted system directories.
-  cc "$work/source/main.c" -L"$prefix/$libdir/hermes" -lpyrowave-shared \
-    -Wl,-rpath,"\$ORIGIN/../$libdir/hermes" -o "$prefix/bin/old-origin"
+  cc "$work/source/main.c" -L"$prefix/$libdir/ares" -lpyrowave-shared \
+    -Wl,-rpath,"\$ORIGIN/../$libdir/ares" -o "$prefix/bin/old-origin"
   runuser -u nobody -- env -i PATH=/usr/bin:/bin "$prefix/bin/old-origin" 0
   setcap cap_sys_admin,cap_mknod,cap_sys_chroot+p "$prefix/bin/old-origin"
   status=0
@@ -101,7 +101,7 @@ for libdir in lib lib64 lib/x86_64-linux-gnu; do
 done
 
 # Portable bundles must still work after their prefix moves (without caps).
-cmake -S "$work/source" -B "$work/portable-build" -DHERMES_SOURCE="$repo" \
+cmake -S "$work/source" -B "$work/portable-build" -DARES_SOURCE="$repo" \
   -DSDK="$work/sdk" -DCMAKE_INSTALL_PREFIX="$work/portable" \
   -DCMAKE_INSTALL_LIBDIR=lib -DSUNSHINE_BUILD_APPIMAGE=ON
 cmake --build "$work/portable-build"

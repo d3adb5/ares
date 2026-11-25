@@ -264,7 +264,7 @@ expect 'a second session registers its own seat' $'START '"$CLIENT_B"$'\nARG /us
 expect 'a scoped app cannot cross to another seat' $'START '"$CLIENT_B"$'\nARG /usr/bin/true\nSCOPE wrong\nENV XDG_SEAT=hermes-kms-1\nEND\n' 'ERR input*'
 
 UID_B="$(id -u ares-s02)"
-INPUT_TEST_ROOT="$(mktemp -d /tmp/hermes-broker-input.XXXXXX)"
+INPUT_TEST_ROOT="$(mktemp -d /tmp/ares-broker-input.XXXXXX)"
 chmod 755 "$INPUT_TEST_ROOT"
 cc -O2 -Wall -Wextra "$REPO/scripts/ares-uinput-seat-probe.c" -o "$INPUT_TEST_ROOT/probe"
 cc -O2 -Wall -Wextra -Werror "$REPO/scripts/ares-uhid-seat-probe.c" -o "$INPUT_TEST_ROOT/hid-probe"

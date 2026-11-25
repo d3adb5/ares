@@ -1150,7 +1150,7 @@ namespace wl {
     } else if (shm_info.supported) {
       // Retrying will not grow a code path that was never written, so this is
       // counted as a failure rather than left to spin: the compositor offered
-      // only the shared-memory buffer, and Hermes has no capture for it.
+      // only the shared-memory buffer, and Ares has no capture for it.
       note_gbm_failure();
       if (should_log_gbm_failure()) {
         BOOST_LOG(error) << "The compositor offers screencopy only as a shared-memory buffer, "sv
@@ -1858,7 +1858,7 @@ namespace wl {
     }
     protocols.connected = true;
 
-    // A probe must not require bindings for protocols Hermes does not
+    // A probe must not require bindings for protocols Ares does not
     // implement, so the two ext-* globals are matched by name. They are staging
     // protocols whose names are part of their wire identity and cannot change
     // without a new global, which is exactly what makes the string safe here.

@@ -1,10 +1,10 @@
 # linux specific packaging
 
-install(DIRECTORY "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/assets/"
-        DESTINATION "${SUNSHINE_ASSETS_DIR}")
+install(DIRECTORY "${ARES_SOURCE_ASSETS_DIR}/linux/assets/"
+        DESTINATION "${ARES_ASSETS_DIR}")
 
 # copy assets (excluding shaders) to build directory, for running without install
-file(COPY "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/assets/"
+file(COPY "${ARES_SOURCE_ASSETS_DIR}/linux/assets/"
         DESTINATION "${CMAKE_BINARY_DIR}/assets"
         PATTERN "shaders" EXCLUDE)
 # use symbolic link for shaders directory
@@ -16,21 +16,21 @@ endif()
 # Do not replace an existing directory symlink: CMake versions that remove
 # its contents while replacing it can delete the source shaders on reconfigure.
 if(NOT IS_SYMLINK "${CMAKE_BINARY_DIR}/assets/shaders")
-    file(CREATE_LINK "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/assets/shaders"
+    file(CREATE_LINK "${ARES_SOURCE_ASSETS_DIR}/linux/assets/shaders"
             "${CMAKE_BINARY_DIR}/assets/shaders" COPY_ON_ERROR SYMBOLIC)
 endif()
 
-install(PROGRAMS "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/ares-gamescope-launch"
+install(PROGRAMS "${ARES_SOURCE_ASSETS_DIR}/linux/misc/ares-gamescope-launch"
         DESTINATION "bin")
-install(PROGRAMS "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/ares-monitor-recovery"
+install(PROGRAMS "${ARES_SOURCE_ASSETS_DIR}/linux/misc/ares-monitor-recovery"
         DESTINATION "bin")
 
-if(SUNSHINE_BUILD_CARD_BROKER)
+if(ARES_BUILD_CARD_BROKER)
     install(TARGETS ares-kms-card-broker DESTINATION "bin")
     # The allow file is the administrator's, so it ships as an example rather
     # than as a configuration file a package upgrade would argue with.
-    install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/card-broker.allow"
-            DESTINATION "${SUNSHINE_ASSETS_DIR}"
+    install(FILES "${ARES_SOURCE_ASSETS_DIR}/linux/misc/card-broker.allow"
+            DESTINATION "${ARES_ASSETS_DIR}"
             RENAME "card-broker.allow.example")
 endif()
 
@@ -38,12 +38,12 @@ if(TARGET ares-detached-session)
     install(TARGETS ares-detached-session DESTINATION "bin")
 endif()
 
-if(SUNSHINE_BUILD_SESSION_BROKER)
+if(ARES_BUILD_SESSION_BROKER)
     install(TARGETS ares-session-broker DESTINATION "bin")
     # Same reasoning as the card broker's: shipping this as a live config file
     # would let a package update widen who may ask for accounts.
-    install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/session-broker.allow"
-            DESTINATION "${SUNSHINE_ASSETS_DIR}"
+    install(FILES "${ARES_SOURCE_ASSETS_DIR}/linux/misc/session-broker.allow"
+            DESTINATION "${ARES_ASSETS_DIR}"
             RENAME "session-broker.allow.example")
 endif()
 
@@ -52,87 +52,87 @@ endif()
 # local seat is "active and local" to polkit, a category a stock desktop grants
 # well over a hundred passwordless actions. Both files install together on
 # purpose - the group must exist before the rule that references it is live.
-# Session compositor profiles. weston is the one Hermes ships and tests; the
+# Session compositor profiles. weston is the one Ares ships and tests; the
 # example alongside it documents the format for anyone swapping in another.
 # A profile of the same name under ~/.config/ares/session-compositors/ wins,
 # so trying one out never needs root.
-install(DIRECTORY "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/session-compositors/"
-        DESTINATION "${SUNSHINE_ASSETS_DIR}/session-compositors")
+install(DIRECTORY "${ARES_SOURCE_ASSETS_DIR}/linux/misc/session-compositors/"
+        DESTINATION "${ARES_ASSETS_DIR}/session-compositors")
 
-if(${SUNSHINE_BUILD_APPIMAGE} OR ${SUNSHINE_BUILD_FLATPAK})
-    install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/60-ares.rules"
-            "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/74-ares-session-acl.rules"
-            "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/99-ares-session-input.rules"
-            DESTINATION "${SUNSHINE_ASSETS_DIR}/udev/rules.d")
-    install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/60-ares.conf"
-            DESTINATION "${SUNSHINE_ASSETS_DIR}/modules-load.d")
-    install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/10-ares-session-deny.rules"
-            DESTINATION "${SUNSHINE_ASSETS_DIR}/polkit-1/rules.d")
-    install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/ares-sysusers.conf"
-            DESTINATION "${SUNSHINE_ASSETS_DIR}/sysusers.d" RENAME "ares.conf")
+if(${ARES_BUILD_APPIMAGE} OR ${ARES_BUILD_FLATPAK})
+    install(FILES "${ARES_SOURCE_ASSETS_DIR}/linux/misc/60-ares.rules"
+            "${ARES_SOURCE_ASSETS_DIR}/linux/misc/74-ares-session-acl.rules"
+            "${ARES_SOURCE_ASSETS_DIR}/linux/misc/99-ares-session-input.rules"
+            DESTINATION "${ARES_ASSETS_DIR}/udev/rules.d")
+    install(FILES "${ARES_SOURCE_ASSETS_DIR}/linux/misc/60-ares.conf"
+            DESTINATION "${ARES_ASSETS_DIR}/modules-load.d")
+    install(FILES "${ARES_SOURCE_ASSETS_DIR}/linux/misc/10-ares-session-deny.rules"
+            DESTINATION "${ARES_ASSETS_DIR}/polkit-1/rules.d")
+    install(FILES "${ARES_SOURCE_ASSETS_DIR}/linux/misc/ares-sysusers.conf"
+            DESTINATION "${ARES_ASSETS_DIR}/sysusers.d" RENAME "ares.conf")
     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/sunshine.service"
-            DESTINATION "${SUNSHINE_ASSETS_DIR}/systemd/user")
-    if(SUNSHINE_BUILD_CARD_BROKER)
-        install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/ares-kms-card-broker.socket"
-                "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/ares-kms-card-broker.service"
-                DESTINATION "${SUNSHINE_ASSETS_DIR}/systemd/system")
+            DESTINATION "${ARES_ASSETS_DIR}/systemd/user")
+    if(ARES_BUILD_CARD_BROKER)
+        install(FILES "${ARES_SOURCE_ASSETS_DIR}/linux/misc/ares-kms-card-broker.socket"
+                "${ARES_SOURCE_ASSETS_DIR}/linux/misc/ares-kms-card-broker.service"
+                DESTINATION "${ARES_ASSETS_DIR}/systemd/system")
     endif()
-    if(SUNSHINE_BUILD_SESSION_BROKER)
-        install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/ares-session-broker.socket"
-                "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/ares-session-broker.service"
-                DESTINATION "${SUNSHINE_ASSETS_DIR}/systemd/system")
+    if(ARES_BUILD_SESSION_BROKER)
+        install(FILES "${ARES_SOURCE_ASSETS_DIR}/linux/misc/ares-session-broker.socket"
+                "${ARES_SOURCE_ASSETS_DIR}/linux/misc/ares-session-broker.service"
+                DESTINATION "${ARES_ASSETS_DIR}/systemd/system")
     endif()
 else()
     find_package(Systemd)
     find_package(Udev)
 
     if(UDEV_FOUND)
-        install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/60-ares.rules"
-                "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/74-ares-session-acl.rules"
-                "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/99-ares-session-input.rules"
+        install(FILES "${ARES_SOURCE_ASSETS_DIR}/linux/misc/60-ares.rules"
+                "${ARES_SOURCE_ASSETS_DIR}/linux/misc/74-ares-session-acl.rules"
+                "${ARES_SOURCE_ASSETS_DIR}/linux/misc/99-ares-session-input.rules"
                 DESTINATION "${UDEV_RULES_INSTALL_DIR}")
     endif()
     # polkit has no pkg-config variable for its rules directory; unlike the
     # actions directory it is always <datadir>/polkit-1/rules.d.
-    install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/10-ares-session-deny.rules"
+    install(FILES "${ARES_SOURCE_ASSETS_DIR}/linux/misc/10-ares-session-deny.rules"
             DESTINATION "${CMAKE_INSTALL_DATADIR}/polkit-1/rules.d")
 
     if(SYSTEMD_FOUND)
         if(SYSTEMD_SYSUSERS_DIR)
-            install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/ares-sysusers.conf"
+            install(FILES "${ARES_SOURCE_ASSETS_DIR}/linux/misc/ares-sysusers.conf"
                     DESTINATION "${SYSTEMD_SYSUSERS_DIR}" RENAME "ares.conf")
         endif()
         install(FILES "${CMAKE_CURRENT_BINARY_DIR}/sunshine.service"
                 DESTINATION "${SYSTEMD_USER_UNIT_INSTALL_DIR}")
         # No EVDI module config: isolated sessions need no virtual display, and a modprobe.d file makes every
         # install rebuild the initramfs. A host-session virtual display on EVDI is set up by hand (notes/).
-        install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/60-ares.conf"
+        install(FILES "${ARES_SOURCE_ASSETS_DIR}/linux/misc/60-ares.conf"
                 DESTINATION "${SYSTEMD_MODULES_LOAD_DIR}")
         # A system unit, unlike sunshine.service: it runs as root because
         # configfs is root's, and is socket-activated so it is not running
         # while nobody is asking for a card.
-        if(SUNSHINE_BUILD_CARD_BROKER)
-            install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/ares-kms-card-broker.socket"
-                    "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/ares-kms-card-broker.service"
+        if(ARES_BUILD_CARD_BROKER)
+            install(FILES "${ARES_SOURCE_ASSETS_DIR}/linux/misc/ares-kms-card-broker.socket"
+                    "${ARES_SOURCE_ASSETS_DIR}/linux/misc/ares-kms-card-broker.service"
                     DESTINATION "${SYSTEMD_SYSTEM_UNIT_INSTALL_DIR}")
         endif()
         # Also root, also socket-activated, and for the same reason: the
         # account databases are root's.
-        if(SUNSHINE_BUILD_SESSION_BROKER)
-            install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/ares-session-broker.socket"
-                    "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/ares-session-broker.service"
+        if(ARES_BUILD_SESSION_BROKER)
+            install(FILES "${ARES_SOURCE_ASSETS_DIR}/linux/misc/ares-session-broker.socket"
+                    "${ARES_SOURCE_ASSETS_DIR}/linux/misc/ares-session-broker.service"
                     DESTINATION "${SYSTEMD_SYSTEM_UNIT_INSTALL_DIR}")
         endif()
     endif()
 endif()
 
 # Post install
-set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/postinst")
-set(CPACK_RPM_POST_INSTALL_SCRIPT_FILE "${SUNSHINE_SOURCE_ASSETS_DIR}/linux/misc/postinst")
+set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${ARES_SOURCE_ASSETS_DIR}/linux/misc/postinst")
+set(CPACK_RPM_POST_INSTALL_SCRIPT_FILE "${ARES_SOURCE_ASSETS_DIR}/linux/misc/postinst")
 
 # Apply setcap for RPM
 # https://github.com/coreos/rpm-ostree/discussions/5036#discussioncomment-10291071
-set(CPACK_RPM_USER_FILELIST "%caps(cap_sys_admin,cap_mknod,cap_sys_chroot+p) ${SUNSHINE_EXECUTABLE_PATH}")
+set(CPACK_RPM_USER_FILELIST "%caps(cap_sys_admin,cap_mknod,cap_sys_chroot+p) ${ARES_EXECUTABLE_PATH}")
 
 # Dependencies
 set(CPACK_DEB_COMPONENT_INSTALL ON)
@@ -212,7 +212,7 @@ endif()
 # This should automatically figure out dependencies, doesn't work with the current config
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS OFF)
 
-if(SUNSHINE_BUILD_SESSION_BROKER)
+if(ARES_BUILD_SESSION_BROKER)
     string(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS ", libacl1")
     string(APPEND CPACK_RPM_PACKAGE_REQUIRES ", libacl")
 endif()
@@ -220,7 +220,7 @@ endif()
 # application icon
 # Installed as ares.svg rather than apollo.svg so the package does not claim a
 # path already owned by the apollo package.
-if(NOT ${SUNSHINE_BUILD_FLATPAK})
+if(NOT ${ARES_BUILD_FLATPAK})
     install(FILES "${CMAKE_SOURCE_DIR}/apollo.svg"
             DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/apps"
             RENAME "ares.svg")
@@ -231,18 +231,18 @@ else()
 endif()
 
 # tray icon
-if(${SUNSHINE_TRAY} STREQUAL 1)
-    if(NOT ${SUNSHINE_BUILD_FLATPAK})
+if(${ARES_TRAY} STREQUAL 1)
+    if(NOT ${ARES_BUILD_FLATPAK})
         install(FILES "${CMAKE_SOURCE_DIR}/apollo.svg"
                 DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/status"
                 RENAME "ares-tray.svg")
-        install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/common/assets/web/public/images/apollo-playing.svg"
+        install(FILES "${ARES_SOURCE_ASSETS_DIR}/common/assets/web/public/images/apollo-playing.svg"
                 DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/status"
                 RENAME "ares-playing.svg")
-        install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/common/assets/web/public/images/apollo-pausing.svg"
+        install(FILES "${ARES_SOURCE_ASSETS_DIR}/common/assets/web/public/images/apollo-pausing.svg"
                 DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/status"
                 RENAME "ares-pausing.svg")
-        install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/common/assets/web/public/images/apollo-locked.svg"
+        install(FILES "${ARES_SOURCE_ASSETS_DIR}/common/assets/web/public/images/apollo-locked.svg"
                 DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/status"
                 RENAME "ares-locked.svg")
     else()
@@ -250,13 +250,13 @@ if(${SUNSHINE_TRAY} STREQUAL 1)
         install(FILES "${CMAKE_SOURCE_DIR}/apollo.svg"
                 DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/status"
                 RENAME "${PROJECT_FQDN}-tray.svg")
-        install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/common/assets/web/public/images/apollo-playing.svg"
+        install(FILES "${ARES_SOURCE_ASSETS_DIR}/common/assets/web/public/images/apollo-playing.svg"
                 DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/status"
                 RENAME "${PROJECT_FQDN}-playing.svg")
-        install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/common/assets/web/public/images/apollo-pausing.svg"
+        install(FILES "${ARES_SOURCE_ASSETS_DIR}/common/assets/web/public/images/apollo-pausing.svg"
                 DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/status"
                 RENAME "${PROJECT_FQDN}-pausing.svg")
-        install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/common/assets/web/public/images/apollo-locked.svg"
+        install(FILES "${ARES_SOURCE_ASSETS_DIR}/common/assets/web/public/images/apollo-locked.svg"
                 DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/status"
                 RENAME "${PROJECT_FQDN}-locked.svg")
     endif()
@@ -274,13 +274,13 @@ endif()
 # desktop file
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_FQDN}.desktop"
         DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications")
-if(NOT ${SUNSHINE_BUILD_APPIMAGE} AND NOT ${SUNSHINE_BUILD_FLATPAK})
+if(NOT ${ARES_BUILD_APPIMAGE} AND NOT ${ARES_BUILD_FLATPAK})
     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_FQDN}.terminal.desktop"
             DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications")
     # Shipped as a visible entry rather than NoDisplay, because being findable
     # in an application list is the whole path by which it reaches Steam: a
     # non-Steam shortcut is added by browsing for it once from Desktop Mode.
-    if(SUNSHINE_BUILD_GAMEMODE_CONSOLE)
+    if(ARES_BUILD_GAMEMODE_CONSOLE)
         install(TARGETS ares-gamemode DESTINATION "bin")
         install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_FQDN}.GameMode.desktop"
                 DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications")

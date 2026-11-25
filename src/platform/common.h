@@ -849,7 +849,7 @@ namespace platf {
    * the tag is not empty (the session has a private /dev that receives them).
    */
   input_t input_gamescope_stream(const std::string &socket, const std::string &session_tag = {});
-#ifdef SUNSHINE_BUILD_KWIN_TRANSPORT
+#ifdef ARES_BUILD_KWIN_TRANSPORT
   /**
    * Input for a private KWin desktop. Keyboard, mouse and touch go through
    * KWin; gamepads are virtual devices tagged session_tag, and only exist when
@@ -905,7 +905,7 @@ namespace platf {
    *
    * Such a device reports where on its own surface it was touched, so the
    * compositor has to decide which output that surface stands for. KWin and
-   * Mutter bind it to a single output, and the coordinates Hermes sends are
+   * Mutter bind it to a single output, and the coordinates Ares sends are
    * then relative to the streamed output alone. Everywhere else the device
    * spans the whole desktop and the streamed output's offset within it is
    * part of the coordinate.
@@ -1024,9 +1024,9 @@ namespace platf {
   clipboard_available();
 
   /**
-   * @brief The kind of session/compositor environment Hermes is running in.
+   * @brief The kind of session/compositor environment Ares is running in.
    *
-   * This drives how Hermes handles virtual displays and Gamescope:
+   * This drives how Ares handles virtual displays and Gamescope:
    *  - DESKTOP environments own a compositor (KWin/GNOME/wlroots) that can be
    *    asked to adopt a virtual display via output management.
    *  - GAMESCOPE_SESSION (e.g. SteamOS Game Mode) is itself the compositor on

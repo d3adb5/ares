@@ -42,7 +42,7 @@
 #include <sys/resource.h>
 #include <sys/syscall.h>
 #include <sys/wait.h>
-#ifdef SUNSHINE_BUILD_SDBUS
+#ifdef ARES_BUILD_SDBUS
   #include <systemd/sd-bus.h>
 #endif
 #include <unistd.h>
@@ -63,16 +63,16 @@
 #include "vaapi.h"
 #include "virtual_display.h"
 
-#ifdef SUNSHINE_BUILD_KWIN_TRANSPORT
+#ifdef ARES_BUILD_KWIN_TRANSPORT
   #include "kwin_display.h"
 #endif
 
 #include <linux/rtnetlink.h>
 
 #ifdef __GNUC__
-  #define SUNSHINE_GNUC_EXTENSION __extension__
+  #define ARES_GNUC_EXTENSION __extension__
 #else
-  #define SUNSHINE_GNUC_EXTENSION
+  #define ARES_GNUC_EXTENSION
 #endif
 
 using namespace std::literals;
@@ -110,7 +110,7 @@ namespace dyn {
     for (auto &func : funcs) {
       TUPLE_2D_REF(fn, name, func);
 
-      *fn = SUNSHINE_GNUC_EXTENSION(apiproc) dlsym(handle, name);
+      *fn = ARES_GNUC_EXTENSION(apiproc) dlsym(handle, name);
 
       if (!*fn && strict) {
         BOOST_LOG(error) << "Couldn't find function: "sv << name;
@@ -127,7 +127,7 @@ namespace platf {
 
   bool touch_binds_to_output() {
     // KWin picks an output for every touchscreen and tablet (its own guess
-    // when nothing is configured, the streamed output once Hermes binds it),
+    // when nothing is configured, the streamed output once Ares binds it),
     // and Mutter does the same through MetaInputMapper. wlroots compositors
     // leave an unmapped device spanning the whole layout, and X11 has no
     // per-output mapping at all, so there the desktop is the surface.
@@ -488,7 +488,7 @@ std::string get_local_ip_for_gateway() {
     }
     const bool critical = priority == thread_priority_e::critical;
     const auto tid = static_cast<std::uint64_t>(::syscall(SYS_gettid));
-#ifdef SUNSHINE_BUILD_SDBUS
+#ifdef ARES_BUILD_SDBUS
     const bool realtime = mode == "realtime";
     if (realtime) {
       // rtkit grants real time only to a thread that resets on fork and has a bound on its uninterrupted run.
@@ -551,9 +551,9 @@ std::string get_local_ip_for_gateway() {
     }
 
     // Re-exec ourselves with the same arguments, and with the environment
-    // Hermes was started with rather than the one it has changed since: what
+    // Ares was started with rather than the one it has changed since: what
     // a restart of the unit would give it. If a graphical session started
-    // after Hermes did, this is also where Hermes joins it.
+    // after Ares did, this is also where Ares joins it.
     const auto environment = session_attach::restart_environment();
     if (!environment.empty()) {
       std::vector<char *> envp;
@@ -602,7 +602,7 @@ std::string get_local_ip_for_gateway() {
     std::string entry;
     bool managed = false;
     while (std::getline(cgroups, entry)) {
-      if (is_hermes_user_service_cgroup(entry)) {
+      if (is_ares_user_service_cgroup(entry)) {
         managed = true;
         break;
       }
@@ -1073,16 +1073,16 @@ std::string get_local_ip_for_gateway() {
 
   namespace source {
     enum source_e : std::size_t {
-#ifdef SUNSHINE_BUILD_CUDA
+#ifdef ARES_BUILD_CUDA
       NVFBC,  ///< NvFBC
 #endif
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
       WAYLAND,  ///< Wayland
 #endif
-#ifdef SUNSHINE_BUILD_DRM
+#ifdef ARES_BUILD_DRM
       KMS,  ///< KMS
 #endif
-#ifdef SUNSHINE_BUILD_X11
+#ifdef ARES_BUILD_X11
       X11,  ///< X11
 #endif
       MAX_FLAGS  ///< The maximum number of flags
@@ -1091,7 +1091,7 @@ std::string get_local_ip_for_gateway() {
 
   static std::bitset<source::MAX_FLAGS> sources;
 
-#ifdef SUNSHINE_BUILD_CUDA
+#ifdef ARES_BUILD_CUDA
   std::vector<std::string> nvfbc_display_names();
   std::shared_ptr<display_t> nvfbc_display(mem_type_e hwdevice_type, const std::string &display_name, const video::config_t &config);
 
@@ -1100,7 +1100,7 @@ std::string get_local_ip_for_gateway() {
   }
 #endif
 
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
   std::vector<std::string> wl_display_names();
   std::shared_ptr<display_t> wl_display(mem_type_e hwdevice_type, const std::string &display_name, const video::config_t &config);
 
@@ -1109,7 +1109,7 @@ std::string get_local_ip_for_gateway() {
   }
 #endif
 
-#ifdef SUNSHINE_BUILD_DRM
+#ifdef ARES_BUILD_DRM
   std::vector<std::string> kms_display_names(mem_type_e hwdevice_type);
   std::shared_ptr<display_t> kms_display(mem_type_e hwdevice_type, const std::string &display_name, const video::config_t &config);
 
@@ -1133,7 +1133,7 @@ std::string get_local_ip_for_gateway() {
   }
 #endif
 
-#ifdef SUNSHINE_BUILD_X11
+#ifdef ARES_BUILD_X11
   std::vector<std::string> x11_display_names();
   std::shared_ptr<display_t> x11_display(mem_type_e hwdevice_type, const std::string &display_name, const video::config_t &config);
 
@@ -1143,7 +1143,7 @@ std::string get_local_ip_for_gateway() {
 #endif
 
   std::vector<std::string> display_names(mem_type_e hwdevice_type) {
-#ifdef SUNSHINE_BUILD_DRM
+#ifdef ARES_BUILD_DRM
     // An EVDI display is a real DRM output, but its name is intentionally not
     // part of the generic monitor-index list. Keep the stable virtual name so
     // a capture reinitialization cannot switch the stream back to a physical
@@ -1154,23 +1154,23 @@ std::string get_local_ip_for_gateway() {
     }
 #endif
 
-#ifdef SUNSHINE_BUILD_CUDA
+#ifdef ARES_BUILD_CUDA
     // display using NvFBC only supports mem_type_e::cuda
     if (sources[source::NVFBC] && hwdevice_type == mem_type_e::cuda) {
       return nvfbc_display_names();
     }
 #endif
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
     if (sources[source::WAYLAND]) {
       return wl_display_names();
     }
 #endif
-#ifdef SUNSHINE_BUILD_DRM
+#ifdef ARES_BUILD_DRM
     if (sources[source::KMS]) {
       return kms_display_names(hwdevice_type);
     }
 #endif
-#ifdef SUNSHINE_BUILD_X11
+#ifdef ARES_BUILD_X11
     if (sources[source::X11]) {
       return x11_display_names();
     }
@@ -1196,7 +1196,7 @@ std::string get_local_ip_for_gateway() {
         BOOST_LOG(error) << "Incomplete private KWin endpoint; refusing host capture";
         return nullptr;
       }
-#ifdef SUNSHINE_BUILD_KWIN_TRANSPORT
+#ifdef ARES_BUILD_KWIN_TRANSPORT
       return kwin_display(hwdevice_type, config);
 #else
       BOOST_LOG(error) << "Private KWin capture support was not built; refusing host capture";
@@ -1204,7 +1204,7 @@ std::string get_local_ip_for_gateway() {
 #endif
     }
 
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
     // A Hyprland headless output has no DRM device behind it, so the KMS
     // backend has nothing to open. Route it explicitly rather than letting it
     // fall through to the generic Wayland branch: with capture=kms configured,
@@ -1215,7 +1215,7 @@ std::string get_local_ip_for_gateway() {
       return wl_display(hwdevice_type, display_name, config);
     }
 #endif
-#ifdef SUNSHINE_BUILD_DRM
+#ifdef ARES_BUILD_DRM
     if (VDISPLAY::isHermesKmsDisplay(display_name)) {
       BOOST_LOG(info) << "Screencasting Hermes-KMS virtual display with KMS"sv;
       return kms_display(hwdevice_type, display_name, config);
@@ -1226,25 +1226,25 @@ std::string get_local_ip_for_gateway() {
     }
 #endif
 
-#ifdef SUNSHINE_BUILD_CUDA
+#ifdef ARES_BUILD_CUDA
     if (sources[source::NVFBC] && hwdevice_type == mem_type_e::cuda) {
       BOOST_LOG(info) << "Screencasting with NvFBC"sv;
       return nvfbc_display(hwdevice_type, display_name, config);
     }
 #endif
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
     if (sources[source::WAYLAND]) {
       BOOST_LOG(info) << "Screencasting with Wayland's protocol"sv;
       return wl_display(hwdevice_type, display_name, config);
     }
 #endif
-#ifdef SUNSHINE_BUILD_DRM
+#ifdef ARES_BUILD_DRM
     if (sources[source::KMS]) {
       BOOST_LOG(info) << "Screencasting with KMS"sv;
       return kms_display(hwdevice_type, display_name, config);
     }
 #endif
-#ifdef SUNSHINE_BUILD_X11
+#ifdef ARES_BUILD_X11
     if (sources[source::X11]) {
       BOOST_LOG(info) << "Screencasting with X11"sv;
       return x11_display(hwdevice_type, display_name, config);
@@ -1272,12 +1272,12 @@ std::string get_local_ip_for_gateway() {
     gbm::init();
 
     window_system = window_system_e::NONE;
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
     if (std::getenv("WAYLAND_DISPLAY")) {
       window_system = window_system_e::WAYLAND;
     }
 #endif
-#if defined(SUNSHINE_BUILD_X11) || defined(SUNSHINE_BUILD_CUDA)
+#if defined(ARES_BUILD_X11) || defined(ARES_BUILD_CUDA)
     if (std::getenv("DISPLAY") && window_system != window_system_e::WAYLAND) {
       if (std::getenv("WAYLAND_DISPLAY")) {
         BOOST_LOG(warning) << "Wayland detected, yet sunshine will use X11 for screencasting, screencasting will only work on XWayland applications"sv;
@@ -1287,28 +1287,28 @@ std::string get_local_ip_for_gateway() {
     }
 #endif
 
-#ifdef SUNSHINE_BUILD_CUDA
+#ifdef ARES_BUILD_CUDA
     if ((config::video.capture.empty() && sources.none()) || config::video.capture == "nvfbc") {
       if (verify_nvfbc()) {
         sources[source::NVFBC] = true;
       }
     }
 #endif
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
     if ((config::video.capture.empty() && sources.none()) || config::video.capture == "wlr") {
       if (verify_wl()) {
         sources[source::WAYLAND] = true;
       }
     }
 #endif
-#ifdef SUNSHINE_BUILD_DRM
+#ifdef ARES_BUILD_DRM
     if ((config::video.capture.empty() && sources.none()) || config::video.capture == "kms") {
       if (verify_kms()) {
         sources[source::KMS] = true;
       }
     }
 #endif
-#ifdef SUNSHINE_BUILD_X11
+#ifdef ARES_BUILD_X11
     // We enumerate this capture backend regardless of other suitable sources,
     // since it may be needed as a NvFBC fallback for software encoding on X11.
     if (config::video.capture.empty() || config::video.capture == "x11") {

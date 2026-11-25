@@ -6,7 +6,7 @@ set(CPACK_BUNDLE_PLIST "${APPLE_PLIST_FILE}")
 set(CPACK_BUNDLE_ICON "${PROJECT_SOURCE_DIR}/sunshine.icns")
 # set(CPACK_BUNDLE_STARTUP_COMMAND "${INSTALL_RUNTIME_DIR}/sunshine")
 
-if(SUNSHINE_PACKAGE_MACOS)  # todo
+if(ARES_PACKAGE_MACOS)  # todo
     set(MAC_PREFIX "${CMAKE_PROJECT_NAME}.app/Contents")
     set(INSTALL_RUNTIME_DIR "${MAC_PREFIX}/MacOS")
 
@@ -14,12 +14,12 @@ if(SUNSHINE_PACKAGE_MACOS)  # todo
             BUNDLE DESTINATION . COMPONENT Runtime
             RUNTIME DESTINATION ${INSTALL_RUNTIME_DIR} COMPONENT Runtime)
 else()
-    install(FILES "${SUNSHINE_SOURCE_ASSETS_DIR}/macos/misc/uninstall_pkg.sh"
-            DESTINATION "${SUNSHINE_ASSETS_DIR}")
+    install(FILES "${ARES_SOURCE_ASSETS_DIR}/macos/misc/uninstall_pkg.sh"
+            DESTINATION "${ARES_ASSETS_DIR}")
 endif()
 
-install(DIRECTORY "${SUNSHINE_SOURCE_ASSETS_DIR}/macos/assets/"
-        DESTINATION "${SUNSHINE_ASSETS_DIR}")
+install(DIRECTORY "${ARES_SOURCE_ASSETS_DIR}/macos/assets/"
+        DESTINATION "${ARES_ASSETS_DIR}")
 # copy assets to build directory, for running without install
-file(COPY "${SUNSHINE_SOURCE_ASSETS_DIR}/macos/assets/"
+file(COPY "${ARES_SOURCE_ASSETS_DIR}/macos/assets/"
         DESTINATION "${CMAKE_BINARY_DIR}/assets")

@@ -272,7 +272,7 @@ namespace platf::gamescope {
   }
 
   struct launch_t {
-    std::string binary {"gamescope"};  ///< The executable; an absolute path for Hermes' own build.
+    std::string binary {"gamescope"};  ///< The executable; an absolute path for Ares' own build.
     int width = 1920;
     int height = 1080;
     int refresh_hz = 60;
@@ -291,7 +291,7 @@ namespace platf::gamescope {
    * The Gamescope command line for one isolated application session.
    *
    * It is handed to run_command(), which splits on whitespace and never
-   * involves a shell, so every value Hermes places here is a number, a
+   * involves a shell, so every value Ares places here is a number, a
    * generated connector name, a /dev/dri path or a binary path checked to
    * hold no whitespace; the app's own flags and command are split the same
    * way and quotes are not interpreted.
@@ -302,9 +302,9 @@ namespace platf::gamescope {
    * as SteamOS runs it, so the overlay cannot take a game's X focus - Wine
    * games minimize when it does.
    *
-   * The app's flags come after Hermes' Steam-mode flags, so Gamescope's
+   * The app's flags come after Ares' Steam-mode flags, so Gamescope's
    * last-one-wins options (--xwayland-count) can override them. The backend,
-   * the card, the mode and the connector stay Hermes'.
+   * the card, the mode and the connector stay Ares'.
    */
   inline std::string launch_command(const launch_t &launch) {
     auto command = std::format(

@@ -111,7 +111,7 @@ namespace video {
     if (!VDISPLAY::matchDisplay("VIRTUAL-").empty()) {
       return true;
     }
-    // An output Hermes itself keeps lit for the login greeter is not a monitor.
+    // An output Ares itself keeps lit for the login greeter is not a monitor.
     return VDISPLAY::displayConnectorLit("/sys/class/drm", VDISPLAY::parkedConnector()).value_or(true);
 #else
     return allow_encoder_probing();
@@ -453,7 +453,7 @@ namespace video {
       uint32_t patch = 0;
       pyrowave_get_api_version(&major, &minor, &patch);
       // Every 0.x release shares the soname, yet 0.x promises no ABI
-      // stability, so until 1.0 only the minor version Hermes was built
+      // stability, so until 1.0 only the minor version Ares was built
       // against is safe to call into.
       const bool compatible = major == PYROWAVE_API_VERSION_MAJOR &&
                               (major == 0 ? minor == PYROWAVE_API_VERSION_MINOR : minor >= PYROWAVE_API_VERSION_MINOR);

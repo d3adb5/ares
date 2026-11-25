@@ -17,13 +17,13 @@
   #include <unistd.h>
 
 namespace {
-  namespace access = hermes::session_broker::input_access;
+  namespace access = ares::session_broker::input_access;
   namespace fs = std::filesystem;
 
   class SessionInputAccessTest: public testing::Test {
   protected:
     void SetUp() override {
-      std::string pattern = (fs::temp_directory_path() / "hermes-input-access-XXXXXX").string();
+      std::string pattern = (fs::temp_directory_path() / "ares-input-access-XXXXXX").string();
       const auto *directory = ::mkdtemp(pattern.data());
       ASSERT_NE(directory, nullptr);
       root = directory;

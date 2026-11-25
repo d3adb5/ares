@@ -72,7 +72,7 @@
       </div>
     </div>
 
-    <!-- Hermes host readiness -->
+    <!-- Ares host readiness -->
     <div class="card p-2 my-4">
       <div class="card-body">
         <div class="d-flex align-items-center justify-content-between mb-3">
@@ -109,7 +109,7 @@
   import ClientCard from './ClientCard.vue'
   import ResourceCard from './ResourceCard.vue'
   import AnnouncementFeed from './AnnouncementFeed.vue'
-  import HermesVersion from './hermes_version'
+  import AresVersion from './ares_version'
   import { hostWarnings as computeHostWarnings } from './hostWarnings'
 
   console.log("Hello, Ares!")
@@ -175,7 +175,7 @@
         this.stableVersion = null;
         this.nightlyVersion = null;
         this.nightlyCommit = null;
-        this.version = this.config?.version ? new HermesVersion(null, this.config.version) : null;
+        this.version = this.config?.version ? new AresVersion(null, this.config.version) : null;
 
         if (!this.version) {
           this.updateError = true;
@@ -185,7 +185,7 @@
 
         try {
           const stableRelease = await this.fetchJson(`${aresApi}/releases/latest`);
-          this.stableVersion = new HermesVersion(stableRelease, null);
+          this.stableVersion = new AresVersion(stableRelease, null);
         } catch (e) {
           // A fork with nothing published yet has nothing to offer, which is not a failure.
           if (!e.notPublished) {
@@ -200,7 +200,7 @@
               this.fetchJson(`${aresApi}/releases/tags/nightly`),
               this.fetchJson(`${aresApi}/commits/nightly`),
             ]);
-            this.nightlyVersion = new HermesVersion(nightlyRelease, null);
+            this.nightlyVersion = new AresVersion(nightlyRelease, null);
             this.nightlyCommit = nightlyCommit.sha;
           } catch (e) {
             if (!e.notPublished) {
@@ -250,7 +250,7 @@
 
         const installedCommit = this.config?.version_commit ?? "";
         if (!/^[0-9a-f]{7,40}$/i.test(installedCommit)) {
-          // Older Hermes packages did not expose their build commit. Offer the
+          // Older Ares packages did not expose their build commit. Offer the
           // current nightly once; builds produced after this change can compare
           // exact commits and will not repeat the notification.
           return true;

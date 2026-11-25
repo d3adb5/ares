@@ -1,6 +1,6 @@
 [Unit]
-Description=Hermes session account broker
-Documentation=https://github.com/MrOz59/Hermes
+Description=Ares session account broker
+Documentation=https://github.com/d3adb5/ares
 Requires=ares-session-broker.socket
 After=ares-session-broker.socket
 
@@ -31,7 +31,7 @@ PrivateNetwork=yes
 # read-only rather than yes: ProtectHome=yes hides /run/user along with /home
 # and /root, and /run/user/<uid> is where a session's compositor puts its
 # Wayland socket - which this broker has to list, because the session's runtime
-# directory is 0700 and the unprivileged Hermes cannot read it. Nothing here
+# directory is 0700 and the unprivileged Ares cannot read it. Nothing here
 # writes to any of those three.
 ProtectHome=read-only
 ProtectSystem=strict

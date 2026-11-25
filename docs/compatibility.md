@@ -205,7 +205,7 @@ to the virtual output is a configuration that names only it. Ares captures the
 layout it found first, submits the exclusive one through `VERIFY` before
 applying it as temporary, and submits the captured layout again when the session
 ends. The captured layout is also written to
-`$XDG_STATE_HOME/hermes/saved-mutter-layout` before the monitors go dark - minus
+`$XDG_STATE_HOME/ares/saved-mutter-layout` before the monitors go dark - minus
 the virtual connector, which usually no longer exists after a crash - and
 replayed at the next start, so a crash mid-session cannot leave the screens off.
 

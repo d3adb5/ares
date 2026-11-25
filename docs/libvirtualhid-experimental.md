@@ -96,7 +96,7 @@ shared desktop continues to use an input object with an empty session tag.
 
 The broker registers the compositor's `XDG_SEAT` together with the paired
 client, mapped account and current UID. It persists that lease in the private
-`/var/lib/hermes/session-users.map.input` file before granting any access.
+`/var/lib/ares/session-users.map.input` file before granting any access.
 Scoped applications inherit that seat and cannot replace it. The request
 protocol accepts neither device paths nor UIDs for ACL operations.
 
@@ -257,10 +257,10 @@ production container remain explicitly unvalidated until tested separately.
 
 The startup/liveness checkpoint at `6700e5c` passed
 [35 independent broker/client/ACL tests, three real-daemon concurrency checks
-and 58 checks with real accounts](https://github.com/MrOz59/Hermes/actions/runs/40157668651/job/121062412179).
-The [complete compiler job](https://github.com/MrOz59/Hermes/actions/runs/40157668651/job/121062440390)
+and 58 checks with real accounts](https://github.com/d3adb5/ares/actions/runs/40157668651/job/121062412179).
+The [complete compiler job](https://github.com/d3adb5/ares/actions/runs/40157668651/job/121062440390)
 passed 77 selected Ares tests and 176 library tests; the
-[kernel job](https://github.com/MrOz59/Hermes/actions/runs/40157668651/job/121065555329)
+[kernel job](https://github.com/d3adb5/ares/actions/runs/40157668651/job/121065555329)
 passed 32 adapter/kernel tests and four library runtime/event-backend tests.
 The runtime harness additionally queries a live session during queued account
 provisioning and freezes the broker's entire cgroup during SDL hotplug checks,
@@ -275,10 +275,10 @@ Earlier checkpoint:
 
 The 2026-10-25 checkpoint passed the complete Ares build, 62 selected Ares
 tests and 176 library tests in the
-[compiler job](https://github.com/MrOz59/Hermes/actions/runs/40151792958/job/121044822644).
-The [session-account job](https://github.com/MrOz59/Hermes/actions/runs/40153673474/job/121050309949)
+[compiler job](https://github.com/d3adb5/ares/actions/runs/40151792958/job/121044822644).
+The [session-account job](https://github.com/d3adb5/ares/actions/runs/40153673474/job/121050309949)
 passed 58 checks with real UIDs, including hotplug while broker reconciliation
-was paused. The [kernel job](https://github.com/MrOz59/Hermes/actions/runs/40153673474/job/121050328653)
+was paused. The [kernel job](https://github.com/d3adb5/ares/actions/runs/40153673474/job/121050328653)
 passed 32 Ares tests and four library runtime/event-backend tests. All seven
 controller profiles completed 1000 batches at 1000 Hz without SYN_DROPPED or
 cross-seat keyboard events; both Xbox event profiles delivered non-root rumble.

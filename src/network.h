@@ -66,7 +66,7 @@ namespace net {
    * do: bind the wildcard address on the same address family.
    *
    * @return false when the bind fails, which is what "in use" looks like from
-   *         here; a port Hermes itself is already streaming on answers false
+   *         here; a port Ares itself is already streaming on answers false
    *         too, so callers should ask only when nothing is streaming.
    */
   bool udp_port_available(af_e af, std::uint16_t port);

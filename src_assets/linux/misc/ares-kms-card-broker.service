@@ -1,6 +1,6 @@
 [Unit]
 Description=Hermes-KMS card broker
-Documentation=https://github.com/MrOz59/Hermes
+Documentation=https://github.com/d3adb5/ares
 Requires=ares-kms-card-broker.socket
 After=ares-kms-card-broker.socket
 

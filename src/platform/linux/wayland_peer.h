@@ -1,6 +1,6 @@
 /**
  * @file wayland_peer.h
- * @brief Give private KWin connections an executable identity without changing Hermes's capabilities.
+ * @brief Give private KWin connections an executable identity without changing Ares's capabilities.
  */
 #pragma once
 
@@ -17,7 +17,7 @@
 namespace platf::kwin {
   // Internal mode of ares-detached-session, entered before desktop startup.
   // This is a fresh exec: making the helper dumpable must never expose a forked
-  // copy of the capability-bearing Hermes process's address space.
+  // copy of the capability-bearing Ares process's address space.
   inline int serve_wayland_peer(const char *path) {
     constexpr int channel = 3;
     if (::getuid() != ::geteuid() || ::getgid() != ::getegid()) {
@@ -138,7 +138,7 @@ namespace platf::kwin {
       child = ::fork();
       if (child == 0) {
         // Only async-signal-safe operations between fork and exec. In
-        // particular, never make this copy of Hermes's memory dumpable.
+        // particular, never make this copy of Ares's memory dumpable.
         if (::dup2(source, 3) < 0) {
           ::_exit(127);
         }

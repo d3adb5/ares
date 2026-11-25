@@ -66,7 +66,7 @@ static int create_gamepad(const char *seat) {
     return -1;
   }
   struct uhid_event event = {.type = UHID_CREATE2};
-  snprintf((char *) event.u.create2.name, sizeof(event.u.create2.name), "Hermes broker gamepad %s", seat);
+  snprintf((char *) event.u.create2.name, sizeof(event.u.create2.name), "Ares broker gamepad %s", seat);
   snprintf((char *) event.u.create2.phys, sizeof(event.u.create2.phys), "%s", seat);
   snprintf((char *) event.u.create2.uniq, sizeof(event.u.create2.uniq), "%s-probe", seat);
   event.u.create2.bus = BUS_USB;

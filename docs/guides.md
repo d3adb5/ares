@@ -1,7 +1,7 @@
 # Guides
 
-Hermes has no guide collection of its own yet. The closest thing is
-[Compatibility](compatibility.md), which records how Hermes behaves per
+Ares has no guide collection of its own yet. The closest thing is
+[Compatibility](compatibility.md), which records how Ares behaves per
 distribution, compositor and GPU, and what to check when it does not.
 
 @admonition{Community | Upstream LizardByte keeps a collection of community

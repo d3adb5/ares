@@ -27,13 +27,13 @@ DOCSET_PUBLISHER_ID = io.github.d3adb5.Ares.documentation
 PROJECT_BRIEF = "Self-hosted game stream host for Hestia and Artemis."
 PROJECT_ICON = ../apollo.ico
 PROJECT_LOGO = ../apollo.png
-PROJECT_NAME = Hermes
+PROJECT_NAME = Ares
 
 # project specific settings
 DOT_GRAPH_MAX_NODES = 60
 # IMAGE_PATH = ../docs/images
-PREDEFINED += SUNSHINE_BUILD_WAYLAND
-PREDEFINED += SUNSHINE_TRAY=1
+PREDEFINED += ARES_BUILD_WAYLAND
+PREDEFINED += ARES_TRAY=1
 
 # TODO: Enable this when we have complete documentation
 WARN_IF_UNDOCUMENTED = NO

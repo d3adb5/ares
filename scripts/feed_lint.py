@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a Hermes announcement feed document before it is published.
+"""Validate an Ares announcement feed document before it is published.
 
 The Web UI silently drops any entry it cannot make sense of, so a typo in
 feed.json shows up as a missing announcement rather than an error. This script

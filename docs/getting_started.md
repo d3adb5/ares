@@ -23,8 +23,8 @@ Packages are built in CI and published at
 | Distribution | Asset |
 |:-------------|:------|
 | Arch / CachyOS | `ares-{version}-1-x86_64.pkg.tar.zst` |
-| Ubuntu 24.04, 26.04 | `hermes_{version}_ubuntu{release}_amd64.deb` |
-| Fedora 43, 44 | `hermes-{version}-1.fc{release}.x86_64.rpm` |
+| Ubuntu 24.04, 26.04 | `ares_{version}_ubuntu{release}_amd64.deb` |
+| Fedora 43, 44 | `ares-{version}-1.fc{release}.x86_64.rpm` |
 
 Match the release in the filename to the one you run. Each `.deb` and `.rpm` is
 built inside that release's own container, so its dependencies are the sonames
@@ -77,7 +77,7 @@ sudo pacman -R ares
 ### Debian / Ubuntu
 
 ```bash
-sudo apt install ./hermes_{version}_ubuntu{release}_amd64.deb
+sudo apt install ./ares_{version}_ubuntu{release}_amd64.deb
 ```
 
 `apt install` on the file rather than `dpkg -i`, so dependencies are resolved.
@@ -86,18 +86,18 @@ needs.
 
 Uninstall:
 ```bash
-sudo apt remove hermes
+sudo apt remove ares
 ```
 
 ### Fedora
 
 ```bash
-sudo dnf install ./hermes-{version}-1.fc{release}.x86_64.rpm
+sudo dnf install ./ares-{version}-1.fc{release}.x86_64.rpm
 ```
 
 Uninstall:
 ```bash
-sudo dnf remove hermes
+sudo dnf remove ares
 ```
 
 ### Build from source
@@ -116,7 +116,7 @@ Fedora. Use the package for the image's Fedora release
 (`rpm-ostree status` shows it; Bazzite is Fedora 44 at the time of writing):
 
 ```bash
-rpm-ostree install ./hermes-*.fc44.x86_64.rpm
+rpm-ostree install ./ares-*.fc44.x86_64.rpm
 systemctl reboot
 ```
 
@@ -185,14 +185,14 @@ needed for a binary you built yourself, or after the capability was removed.
 
 ##### Enable
 ```bash
-sudo setcap cap_sys_admin,cap_mknod,cap_sys_chroot+p $(readlink -f $(which hermes))
+sudo setcap cap_sys_admin,cap_mknod,cap_sys_chroot+p $(readlink -f $(which ares))
 ```
 
 #### X11 Capture
 For X11 capture to work, you may need to disable the capabilities that were set for KMS capture.
 
 ```bash
-sudo setcap -r $(readlink -f $(which hermes))
+sudo setcap -r $(readlink -f $(which ares))
 ```
 
 #### Service
@@ -218,7 +218,7 @@ unit. On most desktops the compositor publishes them at login and there is
 nothing to do.
 
 If capture, audio, or launching apps (Steam/Lutris) fails when started as a
-service but works when you run `hermes` from a terminal, your desktop is
+service but works when you run `ares` from a terminal, your desktop is
 probably not exporting the session environment to systemd. Import it once for
 the current session and restart the service:
 
@@ -248,7 +248,7 @@ way.
 As the user Ares streams for:
 
 ```bash
-hermes --prelogin enable
+ares --prelogin enable
 ```
 
 That does the part that is Ares' to do, and neither step needs root. It
@@ -259,7 +259,7 @@ thing: it wants `graphical-session.target`, and started at boot it would mark
 a graphical session as running when there is none. The change takes effect the
 next time Ares starts.
 
-It then lists what is still in the way, as `hermes --prelogin status` does at
+It then lists what is still in the way, as `ares --prelogin status` does at
 any time. The Web UI shows the same list on its home page for as long as
 something on it is missing. What can be left is outside Ares:
 
@@ -290,7 +290,7 @@ something on it is missing. What can be left is outside Ares:
    comes with the driver's optional broker (`hermes-kms-seatd-git`, or
    `sudo make INSTALL_BROKER=1 dkms-install` from a clone).
 
-`hermes --prelogin disable` goes back to starting Ares with the graphical
+`ares --prelogin disable` goes back to starting Ares with the graphical
 session, and turns lingering off again if `enable` was what turned it on. A
 unit of your own in `~/.config/systemd/user` is never replaced or removed.
 
@@ -402,12 +402,12 @@ the second one fails to bind its ports:
 
 ```bash
 systemctl --user stop ares
-hermes
+ares
 ```
 
 ### Specify config file
 ```bash
-hermes <directory of conf file>/ares.conf
+ares <directory of conf file>/ares.conf
 ```
 
 > [!NOTE]
@@ -420,15 +420,15 @@ hermes <directory of conf file>/ares.conf
 Assuming you are already logged into the host, you can use this command
 
 ```bash
-ssh <user>@<ip_address> 'export DISPLAY=:0; hermes'
+ssh <user>@<ip_address> 'export DISPLAY=:0; ares'
 ```
 
 If you are logged into the host with only a tty (teletypewriter), you can use `startx` to start the X server prior to
-executing Ares. You may need to add `sleep` between `startx` and `hermes` to allow more time for the display to
+executing Ares. You may need to add `sleep` between `startx` and `ares` to allow more time for the display to
 be ready.
 
 ```bash
-ssh <user>@<ip_address> 'startx &; export DISPLAY=:0; hermes'
+ssh <user>@<ip_address> 'startx &; export DISPLAY=:0; ares'
 ```
 
 > [!TIP]
@@ -465,7 +465,7 @@ by default. You may replace *localhost* with your internal ip address.
 To get a list of available arguments, run the following command.
 
 ```bash
-hermes --help
+ares --help
 ```
 
 ### Shortcuts
@@ -499,7 +499,7 @@ All shortcuts start with `Ctrl+Alt+Shift`, just like Moonlight.
   instead it simply starts a stream. If you removed it and would like to get it back, just add a new application with
   the name "Desktop" and "desktop.png" as the image path.
 * In a Flatpak build you must prepend commands with `flatpak-spawn --host`.
-* If inputs (mouse, keyboard, gamepads...) aren't working after connecting, add the user running hermes to the `input` group.
+* If inputs (mouse, keyboard, gamepads...) aren't working after connecting, add the user running ares to the `input` group.
 
 ### HDR Support
 Streaming HDR content is experimental on Linux hosts. The Windows notes below are inherited from upstream Sunshine;

@@ -43,8 +43,8 @@ namespace VDISPLAY::card_broker {
    * private seat is in use.
    *
    * @param session_account_uid When set, the card belongs to that uid - a
-   *        Hermes session account, which the broker verifies - instead of to
-   *        the caller. An isolated session's compositor runs as hermes-sNN,
+   *        Ares session account, which the broker verifies - instead of to
+   *        the caller. An isolated session's compositor runs as ares-sNN,
    *        and the driver's udev rules hand the card's device nodes to its
    *        access_uid, so a card made for the host user is one the session
    *        could never open.
@@ -61,9 +61,9 @@ namespace VDISPLAY::card_broker {
   /**
    * @brief Remove every card this user still holds, and report how many went.
    *
-   * Cards outlive the process that asked for one, so a Hermes that died
+   * Cards outlive the process that asked for one, so an Ares that died
    * without removing its own would strand a card and its private seat. Sweeping
-   * at startup - when this Hermes owns none by definition - is what collects
+   * at startup - when this Ares owns none by definition - is what collects
    * them.
    */
   int sweep();

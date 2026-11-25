@@ -196,17 +196,17 @@ TEST(ProcessGroupTest, RejectsBroadcastAndOwnGroupHandles) {
   }
 }
 
-TEST(ServiceLifecycleTest, RecognizesOnlyInstalledHermesUserService) {
-  EXPECT_TRUE(platf::is_hermes_user_service_cgroup(
+TEST(ServiceLifecycleTest, RecognizesOnlyInstalledAresUserService) {
+  EXPECT_TRUE(platf::is_ares_user_service_cgroup(
     "0::/user.slice/user-1000.slice/user@1000.service/app.slice/ares.service"));
-  EXPECT_TRUE(platf::is_hermes_user_service_cgroup(
+  EXPECT_TRUE(platf::is_ares_user_service_cgroup(
     "1:name=systemd:/user.slice/user-1000.slice/user@1000.service/ares.service"));
   for (const auto entry : {"0::/system.slice/ares.service",
                            "0::/user.slice/user@1000.service/app.slice/konsole.service",
                            "0::/user.slice/user@1000.service/ares.service/child",
                            "0::/user.slice/user@1000.service/other-ares.service",
                            "0::/", "", "ares.service"}) {
-    EXPECT_FALSE(platf::is_hermes_user_service_cgroup(entry)) << entry;
+    EXPECT_FALSE(platf::is_ares_user_service_cgroup(entry)) << entry;
   }
 }
 #endif

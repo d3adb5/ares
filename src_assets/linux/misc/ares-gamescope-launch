@@ -6,7 +6,7 @@ LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/ares"
 LOG="$LOG_DIR/gamescope.log"
 mkdir -p "$LOG_DIR"
 
-# Prefer HERMES_* env vars; fall back to APOLLO_* for compatibility with the
+# Prefer ARES_* env vars; fall back to APOLLO_* for compatibility with the
 # Apollo lineage env contract that existing clients/tooling may still set.
 FPS="${ARES_CLIENT_FPS:-${APOLLO_CLIENT_FPS:-60}}"
 FPS="${FPS%.*}"

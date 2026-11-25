@@ -4,9 +4,9 @@
 
 # path of the extracted AppRun
 HERE="$(dirname "$(readlink -f "${0}")")"
-SUNSHINE_PATH=/usr/bin/sunshine
-SUNSHINE_BIN_HERE=$HERE/usr/bin/sunshine
-SUNSHINE_SHARE_HERE=$HERE/usr/share/sunshine
+ARES_PATH=/usr/bin/sunshine
+ARES_BIN_HERE=$HERE/usr/bin/sunshine
+ARES_SHARE_HERE=$HERE/usr/share/sunshine
 
 # Set APPDIR when running directly from the AppDir:
 if [ -z "$APPDIR" ]; then
@@ -40,15 +40,15 @@ echo "
  ----------------
 "
 # print sunshine binary help, replacing the sunshine command in usage statement
-"$SUNSHINE_BIN_HERE" --help | sed -e "s#$SUNSHINE_BIN_HERE#$ARGV0#g"
+"$ARES_BIN_HERE" --help | sed -e "s#$ARES_BIN_HERE#$ARGV0#g"
 }
 
 function install() {
   # user input rules
   # shellcheck disable=SC2002
-  cat "$SUNSHINE_SHARE_HERE/udev/rules.d/60-ares.rules" | sudo tee /etc/udev/rules.d/60-ares.rules
-  cat "$SUNSHINE_SHARE_HERE/udev/rules.d/74-ares-session-acl.rules" | sudo tee /etc/udev/rules.d/74-ares-session-acl.rules
-  cat "$SUNSHINE_SHARE_HERE/modules-load.d/60-ares.conf" | sudo tee /etc/modules-load.d/60-ares.conf
+  cat "$ARES_SHARE_HERE/udev/rules.d/60-ares.rules" | sudo tee /etc/udev/rules.d/60-ares.rules
+  cat "$ARES_SHARE_HERE/udev/rules.d/74-ares-session-acl.rules" | sudo tee /etc/udev/rules.d/74-ares-session-acl.rules
+  cat "$ARES_SHARE_HERE/modules-load.d/60-ares.conf" | sudo tee /etc/modules-load.d/60-ares.conf
   sudo modprobe uhid
   sudo udevadm control --reload-rules
   sudo udevadm trigger --property-match=DEVNAME=/dev/uinput
@@ -56,12 +56,12 @@ function install() {
 
   # sunshine service
   mkdir -p ~/.config/systemd/user
-  cp -r "$SUNSHINE_SHARE_HERE/systemd/user/" ~/.config/systemd/
+  cp -r "$ARES_SHARE_HERE/systemd/user/" ~/.config/systemd/
   # patch service executable path
-  sed -i -e "s#$SUNSHINE_PATH#$(readlink -f $ARGV0)#g" ~/.config/systemd/user/sunshine.service
+  sed -i -e "s#$ARES_PATH#$(readlink -f $ARGV0)#g" ~/.config/systemd/user/sunshine.service
 
   # setcap
-  sudo setcap cap_sys_admin,cap_mknod,cap_sys_chroot+p "$(readlink -f "$SUNSHINE_BIN_HERE")"
+  sudo setcap cap_sys_admin,cap_mknod,cap_sys_chroot+p "$(readlink -f "$ARES_BIN_HERE")"
 }
 
 function remove() {
@@ -96,4 +96,4 @@ fi
 mkdir -p ~/.config/ares
 
 # run sunshine
-"$SUNSHINE_BIN_HERE" $@
+"$ARES_BIN_HERE" $@

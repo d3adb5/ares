@@ -1,6 +1,6 @@
 [Unit]
 Description=Hermes-KMS card broker socket
-Documentation=https://github.com/MrOz59/Hermes
+Documentation=https://github.com/d3adb5/ares
 # The broker manages cards through the driver's configfs group, which only
 # exists once the module is loaded. Starting earlier is harmless - the service
 # refuses and exits, and the socket stays ready for the next connection.

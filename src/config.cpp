@@ -850,7 +850,7 @@ namespace config {
     // A value that is set but not recognized used to be dropped without a word.
     // The config file then said one thing and every consumer downstream behaved
     // according to another, with nothing anywhere to connect the two - a typo,
-    // or a value written by a different version of Hermes, was indistinguishable
+    // or a value written by a different version of Ares, was indistinguishable
     // from never having set the key at all.
     if (!temp.empty()) {
       std::string allowed;
@@ -1213,7 +1213,7 @@ namespace config {
 #ifndef __ANDROID__
     // TODO: Android can possibly support this
     if (!fs::exists(stream.file_apps.c_str())) {
-      fs::copy_file(SUNSHINE_ASSETS_DIR "/apps.json", stream.file_apps);
+      fs::copy_file(ARES_ASSETS_DIR "/apps.json", stream.file_apps);
     }
 #endif
 
@@ -1311,7 +1311,7 @@ namespace config {
     // before there was a value for "this host has no virtual-display device".
     // It was never accepted, so those installs silently ran as EVDI and were
     // told to install a driver they had no use for. Keep reading it, under the
-    // one name the rest of Hermes has to know.
+    // one name the rest of Ares has to know.
     if (video.virtual_display_backend == "headless") {
       video.virtual_display_backend = "none";
     }
@@ -1319,7 +1319,7 @@ namespace config {
     bool_f(vars, "isolated_sessions", video.isolated_sessions);
     string_restricted_f(vars, "gamescope_backend", video.gamescope_backend, {"auto"sv, "wayland"sv, "sdl"sv, "drm"sv});
     // Deliberately unrestricted: plasma is the user's own desktop, weston and
-    // labwc are the profiles Hermes ships as opt-in fallbacks, and any other
+    // labwc are the profiles Ares ships as opt-in fallbacks, and any other
     // name is a profile the administrator dropped in themselves.
     string_f(vars, "session_compositor", video.session_compositor);
     string_restricted_f(vars, "isolation_method", video.isolation_method, {"gamescope_stream"sv, "gamescope"sv, "kwin_virtual"sv});

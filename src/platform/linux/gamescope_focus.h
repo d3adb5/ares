@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-#ifdef SUNSHINE_BUILD_X11
+#ifdef ARES_BUILD_X11
   #include <xcb/xcb.h>
 #endif
 
@@ -37,7 +37,7 @@ namespace platf::gamescope {
 
     /// What Gamescope shows; nothing when the display cannot be asked.
     std::optional<focus_t> focus(const std::string &display) {
-#ifdef SUNSHINE_BUILD_X11
+#ifdef ARES_BUILD_X11
       if (display.empty()) {
         return std::nullopt;
       }
@@ -72,7 +72,7 @@ namespace platf::gamescope {
     }
 
   private:
-#ifdef SUNSHINE_BUILD_X11
+#ifdef ARES_BUILD_X11
     xcb_atom_t intern(const char *name) {
       auto *reply = xcb_intern_atom_reply(connection, xcb_intern_atom(connection, 0, std::strlen(name), name), nullptr);
       const auto atom = reply ? reply->atom : XCB_ATOM_NONE;
@@ -97,7 +97,7 @@ namespace platf::gamescope {
 #endif
 
     void close() {
-#ifdef SUNSHINE_BUILD_X11
+#ifdef ARES_BUILD_X11
       if (connection) {
         xcb_disconnect(connection);
         connection = nullptr;
@@ -105,7 +105,7 @@ namespace platf::gamescope {
 #endif
     }
 
-#ifdef SUNSHINE_BUILD_X11
+#ifdef ARES_BUILD_X11
     xcb_connection_t *connection {};
     xcb_atom_t front_atom {};
     xcb_atom_t apps_atom {};

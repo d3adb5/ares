@@ -16,7 +16,7 @@
 
 namespace platf::virtualhid {
   namespace {
-    // Preserve the coordinate convention used by Hermes' desktop binding:
+    // Preserve the coordinate convention used by Ares' desktop binding:
     // offsets are zero for a private output and locate the output within the
     // host desktop for a shared session.
     float position(float normalized, int offset, int span) {
@@ -62,7 +62,7 @@ namespace platf::virtualhid {
     }
 
     lvh::CreateTouchscreenOptions touch_options;
-    touch_options.profile = with_hermes_identity(
+    touch_options.profile = with_ares_identity(
       lvh::profiles::touchscreen(),
       session_tag,
       session_tag.empty() ? VDISPLAY::VIRTUAL_TOUCH_DEVICE_NAME : "Ares Session Touch"
@@ -77,7 +77,7 @@ namespace platf::virtualhid {
     }
 
     lvh::CreatePenTabletOptions pen_options;
-    pen_options.profile = with_hermes_identity(
+    pen_options.profile = with_ares_identity(
       lvh::profiles::pen_tablet(),
       session_tag,
       session_tag.empty() ? VDISPLAY::VIRTUAL_PEN_DEVICE_NAME : "Ares Session Pen"

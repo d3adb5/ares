@@ -1,12 +1,12 @@
 # Versioning
 
-Hermes uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
+Ares uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
 - **MAJOR** — incompatible/breaking changes (protocol, config, behavior).
 - **MINOR** — new functionality, backwards-compatible.
 - **PATCH** — backwards-compatible bug fixes only.
 
-While Hermes is pre-1.0 (`0.x.y`), minor bumps may still include breaking
+While Ares is pre-1.0 (`0.x.y`), minor bumps may still include breaking
 changes; treat `0.x` as "fast-moving".
 
 ## Single source of truth

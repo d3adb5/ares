@@ -25,20 +25,20 @@ if (WIN32)
     set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)  # cmake-lint: disable=C0103
 endif ()
 
-# modify SUNSHINE_DEFINITIONS
+# modify ARES_DEFINITIONS
 if (WIN32)
     list(APPEND
-            SUNSHINE_DEFINITIONS SUNSHINE_SHADERS_DIR="${CMAKE_SOURCE_DIR}/src_assets/windows/assets/shaders/directx")
+            ARES_DEFINITIONS ARES_SHADERS_DIR="${CMAKE_SOURCE_DIR}/src_assets/windows/assets/shaders/directx")
 elseif (NOT APPLE)
-    list(APPEND SUNSHINE_DEFINITIONS SUNSHINE_SHADERS_DIR="${CMAKE_SOURCE_DIR}/src_assets/linux/assets/shaders/opengl")
+    list(APPEND ARES_DEFINITIONS ARES_SHADERS_DIR="${CMAKE_SOURCE_DIR}/src_assets/linux/assets/shaders/opengl")
 endif ()
 
 set(TEST_DEFINITIONS)  # list will be appended as needed
 
 # this indicates we're building tests in case sunshine needs to adjust some code or add private tests
-list(APPEND TEST_DEFINITIONS SUNSHINE_TESTS)
-list(APPEND TEST_DEFINITIONS SUNSHINE_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
-list(APPEND TEST_DEFINITIONS SUNSHINE_TEST_BIN_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+list(APPEND TEST_DEFINITIONS ARES_TESTS)
+list(APPEND TEST_DEFINITIONS ARES_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+list(APPEND TEST_DEFINITIONS ARES_TEST_BIN_DIR="${CMAKE_CURRENT_BINARY_DIR}")
 
 if(NOT WIN32)
     find_package(Udev 255)  # we need 255+ for udevadm verify
@@ -54,15 +54,15 @@ file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS
 list(REMOVE_ITEM TEST_SOURCES "${CMAKE_SOURCE_DIR}/tests/consumers/linux_hid_rumble.cpp")
 list(REMOVE_ITEM TEST_SOURCES "${CMAKE_SOURCE_DIR}/tests/consumers/linux_session_broker_test_logging.cpp")
 
-set(SUNSHINE_SOURCES
-        ${SUNSHINE_TARGET_FILES})
+set(ARES_SOURCES
+        ${ARES_TARGET_FILES})
 
 # remove main.cpp from the list of sources
-list(REMOVE_ITEM SUNSHINE_SOURCES ${CMAKE_SOURCE_DIR}/src/main.cpp)
+list(REMOVE_ITEM ARES_SOURCES ${CMAKE_SOURCE_DIR}/src/main.cpp)
 
 add_executable(${PROJECT_NAME}
         ${TEST_SOURCES}
-        ${SUNSHINE_SOURCES})
+        ${ARES_SOURCES})
 
 # Copy files needed for config consistency tests to build directory
 # This ensures both CLI and CLion can access the same files relative to the test executable
@@ -97,7 +97,7 @@ add_custom_target(sync_locale_files ALL
     VERBATIM
 )
 
-foreach(dep ${SUNSHINE_TARGET_DEPENDENCIES})
+foreach(dep ${ARES_TARGET_DEPENDENCIES})
     add_dependencies(${PROJECT_NAME} ${dep})  # compile these before sunshine
 endforeach()
 
@@ -106,7 +106,7 @@ add_dependencies(${PROJECT_NAME} sync_locale_files)
 
 set_target_properties(${PROJECT_NAME} PROPERTIES CXX_STANDARD 23)
 target_link_libraries(${PROJECT_NAME}
-        ${SUNSHINE_EXTERNAL_LIBRARIES}
+        ${ARES_EXTERNAL_LIBRARIES}
         gtest
         ${PLATFORM_LIBRARIES})
 if(TARGET ares-session-input)
@@ -114,18 +114,18 @@ if(TARGET ares-session-input)
     target_include_directories(${PROJECT_NAME} PRIVATE "${ARES_ACL_INCLUDE_DIR}")
     target_compile_definitions(${PROJECT_NAME} PRIVATE ARES_TEST_SESSION_INPUT=1)
 endif()
-target_compile_definitions(${PROJECT_NAME} PUBLIC ${SUNSHINE_DEFINITIONS} ${TEST_DEFINITIONS})
+target_compile_definitions(${PROJECT_NAME} PUBLIC ${ARES_DEFINITIONS} ${TEST_DEFINITIONS})
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     pkg_check_modules(ARES_TEST_SDL2 QUIET IMPORTED_TARGET sdl2>=2.24)
     if(TARGET PkgConfig::ARES_TEST_SDL2)
-        add_executable(hermes-hid-consumer "${CMAKE_SOURCE_DIR}/tests/consumers/linux_hid_rumble.cpp")
-        set_target_properties(hermes-hid-consumer PROPERTIES CXX_STANDARD 23)
-        target_link_libraries(hermes-hid-consumer PRIVATE PkgConfig::ARES_TEST_SDL2)
-        add_dependencies(${PROJECT_NAME} hermes-hid-consumer)
-        target_compile_definitions(${PROJECT_NAME} PRIVATE ARES_TEST_HID_CONSUMER="$<TARGET_FILE:hermes-hid-consumer>")
+        add_executable(ares-hid-consumer "${CMAKE_SOURCE_DIR}/tests/consumers/linux_hid_rumble.cpp")
+        set_target_properties(ares-hid-consumer PROPERTIES CXX_STANDARD 23)
+        target_link_libraries(ares-hid-consumer PRIVATE PkgConfig::ARES_TEST_SDL2)
+        add_dependencies(${PROJECT_NAME} ares-hid-consumer)
+        target_compile_definitions(${PROJECT_NAME} PRIVATE ARES_TEST_HID_CONSUMER="$<TARGET_FILE:ares-hid-consumer>")
     endif()
 endif()
-target_compile_options(${PROJECT_NAME} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${SUNSHINE_COMPILE_OPTIONS}>;$<$<COMPILE_LANGUAGE:CUDA>:${SUNSHINE_COMPILE_OPTIONS_CUDA};-std=c++17>)  # cmake-lint: disable=C0301
+target_compile_options(${PROJECT_NAME} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${ARES_COMPILE_OPTIONS}>;$<$<COMPILE_LANGUAGE:CUDA>:${ARES_COMPILE_OPTIONS_CUDA};-std=c++17>)  # cmake-lint: disable=C0301
 target_link_options(${PROJECT_NAME} PRIVATE)
 
 if (WIN32)

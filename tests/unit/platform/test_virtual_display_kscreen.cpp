@@ -536,7 +536,7 @@ namespace {
 }  // namespace
 
 TEST(UserBusAddress, DoesNotDependOnEnvironmentDiscovery) {
-  // The packaged Hermes binary carries a file capability, so libsystemd's
+  // The packaged Ares binary carries a file capability, so libsystemd's
   // secure_getenv-based discovery cannot see DBUS_SESSION_BUS_ADDRESS or
   // XDG_RUNTIME_DIR. The fallback must be derived from the real uid alone.
   EXPECT_EQ(VDISPLAY::systemdUserBusAddress(1000), "unix:path=/run/user/1000/bus");
@@ -591,16 +591,16 @@ TEST(KWinInputBinding, RefusesADeviceNameThatCouldEscapeTheShell) {
   EXPECT_EQ(VDISPLAY::buildKWinInputBindingRestoreCommand("$(id)", ""), "");
 }
 
-TEST(KWinInputBinding, BindsOnlyHermesTouchAndPenDevices) {
-  EXPECT_TRUE(VDISPLAY::isHermesKWinInputDevice("Touch passthrough", 0xBEEF, 0xDEAD));
-  EXPECT_TRUE(VDISPLAY::isHermesKWinInputDevice("Pen passthrough", 0xBEEF, 0xDEAD));
+TEST(KWinInputBinding, BindsOnlyAresTouchAndPenDevices) {
+  EXPECT_TRUE(VDISPLAY::isAresKWinInputDevice("Touch passthrough", 0xBEEF, 0xDEAD));
+  EXPECT_TRUE(VDISPLAY::isAresKWinInputDevice("Pen passthrough", 0xBEEF, 0xDEAD));
 
   // The mouse and keyboard share the ids; KWin only binds touch and tablets.
-  EXPECT_FALSE(VDISPLAY::isHermesKWinInputDevice("Mouse passthrough (absolute)", 0xBEEF, 0xDEAD));
+  EXPECT_FALSE(VDISPLAY::isAresKWinInputDevice("Mouse passthrough (absolute)", 0xBEEF, 0xDEAD));
   // A real touchscreen, or another program's device with a borrowed name.
-  EXPECT_FALSE(VDISPLAY::isHermesKWinInputDevice("Touch passthrough", 0x04f3, 0x2a1c));
-  EXPECT_FALSE(VDISPLAY::isHermesKWinInputDevice("ELAN Touchscreen", 0xBEEF, 0xDEAD));
+  EXPECT_FALSE(VDISPLAY::isAresKWinInputDevice("Touch passthrough", 0x04f3, 0x2a1c));
+  EXPECT_FALSE(VDISPLAY::isAresKWinInputDevice("ELAN Touchscreen", 0xBEEF, 0xDEAD));
   // An isolated session's devices live on their own seat, which is not this
   // KWin's.
-  EXPECT_FALSE(VDISPLAY::isHermesKWinInputDevice("Ares Session Touch", 0xBEEF, 0xDEAD));
+  EXPECT_FALSE(VDISPLAY::isAresKWinInputDevice("Ares Session Touch", 0xBEEF, 0xDEAD));
 }

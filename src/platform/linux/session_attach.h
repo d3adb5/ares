@@ -1,16 +1,16 @@
 /**
  * @file src/platform/linux/session_attach.h
- * @brief Let a Hermes that started before the graphical session catch up with it.
+ * @brief Let an Ares that started before the graphical session catch up with it.
  *
- * Started at boot by a lingering user manager, Hermes has no display server in
+ * Started at boot by a lingering user manager, Ares has no display server in
  * its environment, and a process cannot be handed one afterwards. Streaming
  * the login screen and then the desktop needs none, but launching applications
  * into the desktop, driving its layout and sharing its clipboard all do.
  *
- * So once a session exists whose display variables Hermes does not carry, and
- * no client has been connected for a moment, Hermes re-executes itself with the
+ * So once a session exists whose display variables Ares does not carry, and
+ * no client has been connected for a moment, Ares re-executes itself with the
  * environment the user manager now holds - what `systemctl --user restart
- * hermes` would have given it, without a stream to interrupt.
+ * ares` would have given it, without a stream to interrupt.
  */
 #pragma once
 
@@ -40,16 +40,16 @@ namespace platf::session_attach {
   environment_t parse_environment_block(std::string_view block);
 
   /**
-   * @brief The environment Hermes was started with, not the one it has now.
+   * @brief The environment Ares was started with, not the one it has now.
    *
-   * Hermes and its libraries adjust their own environment as they come up -
+   * Ares and its libraries adjust their own environment as they come up -
    * the tray sets QT_QPA_PLATFORM=minimal when it finds no display, which
    * before login is always. Carried into the re-exec, that one variable would
-   * be inherited by kscreen-doctor and every other Qt tool Hermes runs, none of
+   * be inherited by kscreen-doctor and every other Qt tool Ares runs, none of
    * which can reach Wayland through the minimal platform. What a restart of
    * the unit would be given is the environment this process was started
    * with, copied before main(), laid under what the user manager holds now.
-   * Not /proc/self/environ: with its file capabilities, the packaged Hermes
+   * Not /proc/self/environ: with its file capabilities, the packaged Ares
    * is non-dumpable and cannot open it.
    */
   environment_t initial_environment();
@@ -79,11 +79,11 @@ namespace platf::session_attach {
    * @brief Forget display variables that point at a display server that is gone.
    *
    * A lingering user manager can keep the variables of a session after it
-   * ends, and hand them to a Hermes it starts afterwards. Qt aborts a process
+   * ends, and hand them to an Ares it starts afterwards. Qt aborts a process
    * whose display variables point at nothing, and the tray is Qt: restarted
-   * into the same environment each time, Hermes would stay down on a machine
+   * into the same environment each time, Ares would stay down on a machine
    * that is by then waiting at its login screen. Call before anything reads
-   * the environment, while Hermes is still single-threaded.
+   * the environment, while Ares is still single-threaded.
    */
   void drop_stale_display_environment();
 
@@ -91,11 +91,11 @@ namespace platf::session_attach {
    * @brief The environment the next restart must be given, as "NAME=value"
    *        strings for execve(). Read by platf::restart()'s re-exec.
    *
-   * The session's environment once Hermes is joining one. Otherwise the one
-   * Hermes was started with, never the live one: a restart from the Web UI or
+   * The session's environment once Ares is joining one. Otherwise the one
+   * Ares was started with, never the live one: a restart from the Web UI or
    * the tray before login would otherwise carry the tray's
    * QT_QPA_PLATFORM=minimal into the next process, where it would look like
-   * part of the environment Hermes was started with and survive joining the
+   * part of the environment Ares was started with and survive joining the
    * session too. Empty only if neither can be read.
    */
   std::vector<std::string> restart_environment();
@@ -103,7 +103,7 @@ namespace platf::session_attach {
   /**
    * @brief Start watching for a session to attach to.
    * @return A guard that stops the watch, or nullptr when there is nothing to
-   *         watch: Hermes already runs inside a login session, or the build has
+   *         watch: Ares already runs inside a login session, or the build has
    *         no libsystemd to ask.
    */
   [[nodiscard]] std::unique_ptr<platf::deinit_t> start();

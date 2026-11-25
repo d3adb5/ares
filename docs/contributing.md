@@ -1,5 +1,5 @@
 # Contributing
-Read [CONTRIBUTING.md](https://github.com/MrOz59/Hermes/blob/main/.github/CONTRIBUTING.md)
+Read [CONTRIBUTING.md](https://github.com/d3adb5/ares/blob/master/.github/CONTRIBUTING.md)
 first: it covers which branch a pull request targets (`main` for fixes, `dev`
 for the transport and virtual-display migration), how issues are reported, and
 the changelog entry every change carries. This page covers the project's
@@ -34,7 +34,7 @@ internals — the Web UI, localization and the test suites.
 }
 
 ### Localization
-The strings Hermes ships are inherited from Sunshine's localization, and the default language is `en` (English).
+The strings Ares ships are inherited from Sunshine's localization, and the default language is `en` (English).
 
 > [!IMPORTANT]
 > Upstream's CrowdIn integration is **not wired up in this fork**: there is no localization workflow in
@@ -43,20 +43,20 @@ The strings Hermes ships are inherited from Sunshine's localization, and the def
 > request that edits a language file directly.
 
 ##### Translation Basics
-* The brand names *Hermes*, *Hestia* and *Sunshine* should never be translated.
+* The brand names *Ares*, *Hestia* and *Sunshine* should never be translated.
 * Other brand names should never be translated. Examples include *AMD*, *Intel*, and *NVIDIA*.
 
 #### Extraction
 
 ##### Web UI
-Hermes uses [Vue I18n](https://vue-i18n.intlify.dev) for localizing the UI.
+Ares uses [Vue I18n](https://vue-i18n.intlify.dev) for localizing the UI.
 The following is a simple example of how to use it.
 
 * Add the string to the `./src_assets/common/assets/web/public/assets/locale/en.json` file, in English.
   ```json
   {
    "index": {
-     "welcome": "Hello, Hermes!"
+     "welcome": "Hello, Ares!"
    }
   }
   ```
@@ -126,12 +126,12 @@ required for this, along with the python dependencies in the `./scripts/requirem
 ### Testing
 
 There are two suites, and the `test` job in
-[.github/workflows/build.yml](https://github.com/MrOz59/Hermes/blob/main/.github/workflows/build.yml)
+[.github/workflows/build.yml](https://github.com/d3adb5/ares/blob/master/.github/workflows/build.yml)
 runs both on every push and pull request. Nothing else is gated: this fork has no
 clang-format lint job and no coverage upload, so run these locally before opening a PR.
 
 #### C++ unit tests
-Hermes uses [Google Test](https://github.com/google/googletest), included as a submodule. The test sources are in
+Ares uses [Google Test](https://github.com/google/googletest), included as a submodule. The test sources are in
 `./tests`. They are built by the normal build process when `BUILD_TESTS` is `ON`, and can be turned off with `OFF`.
 
 Configure and build the same way CI does:
@@ -184,7 +184,7 @@ On Ubuntu, install `cmake`, `ninja-build`, `libboost-log-dev`,
 git submodule update --init third-party/googletest third-party/moonlight-common-c
 git -C third-party/moonlight-common-c submodule update --init enet
 cmake -S tests/network_lifecycle -B build-network -G Ninja \
-  -DCMAKE_BUILD_TYPE=Debug -DHERMES_TEST_SANITIZERS=ON
+  -DCMAKE_BUILD_TYPE=Debug -DARES_TEST_SANITIZERS=ON
 cmake --build build-network --parallel 2
 ctest --test-dir build-network --output-on-failure
 ```

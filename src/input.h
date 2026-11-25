@@ -39,7 +39,7 @@ namespace input {
     const std::string &stream_socket = {}
   );
 
-#ifdef SUNSHINE_TESTS
+#ifdef ARES_TESTS
   /**
    * @brief Construct a stream with injected devices and no delayed mouse movement.
    * @param mail Stream mailbox.

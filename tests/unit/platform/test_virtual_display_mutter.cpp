@@ -70,9 +70,9 @@ namespace {
     "{'layout-mode': <uint32 1>})";
 
   /**
-   * The situation from the bug report: Hermes asked for 1600x1068@90, the
+   * The situation from the bug report: Ares asked for 1600x1068@90, the
    * connector advertises it, but Mutter adopted the output at its own preferred
-   * 1920x1080@60. Hermes then captures 1600x1068 while Mutter scans out
+   * 1920x1080@60. Ares then captures 1600x1068 while Mutter scans out
    * 1920x1080 and the client receives a black image.
    */
   constexpr const char *kCurrentStateWrongMode =
@@ -185,7 +185,7 @@ namespace {
 
   /**
    * The layout from issue #22, reduced from the reporter's own GetCurrentState:
-   * a 2560x1080 ViewSonic at the origin with the Hermes output beside it at the
+   * a 2560x1080 ViewSonic at the origin with the Ares output beside it at the
    * 1600x1068 the tablet negotiated. Absolute input measured against the output
    * alone spans the whole 4160-wide desktop instead of the right-hand 1600 of
    * it, which puts most of the client's screen on the physical monitor.
@@ -332,7 +332,7 @@ TEST(MutterModePush, SetsTheModeTheClientAskedFor) {
   );
   EXPECT_EQ(serial, "2");
   // DP-2 keeps its mode and position; Virtual-1 moves off Mutter's preferred
-  // 1920x1080 onto the geometry Hermes is capturing.
+  // 1920x1080 onto the geometry Ares is capturing.
   EXPECT_EQ(
     argument,
     "[(0, 0, 1.0, uint32 0, true, [('DP-2', '2560x1080@59.896', @a{sv} {})]), "

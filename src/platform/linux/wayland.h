@@ -10,7 +10,7 @@
 #include <map>
 #include <vector>
 
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
   #include <ext-image-capture-source-v1.h>
   #include <ext-image-copy-capture-v1.h>
   #include <linux-dmabuf-unstable-v1.h>
@@ -31,9 +31,9 @@ struct gbm_bo;
 
 /**
  * The classes defined in this macro block should only be used by
- * cpp files whose compilation depends on SUNSHINE_BUILD_WAYLAND
+ * cpp files whose compilation depends on ARES_BUILD_WAYLAND
  */
-#ifdef SUNSHINE_BUILD_WAYLAND
+#ifdef ARES_BUILD_WAYLAND
 
 namespace wl {
   using display_internal_t = util::safe_ptr<wl_display, wl_display_disconnect>;
@@ -384,7 +384,7 @@ namespace wl {
   /**
    * @brief Which Wayland globals the running session advertises.
    *
-   * Hermes' features are not "Wayland" features. Each one needs particular
+   * Ares' features are not "Wayland" features. Each one needs particular
    * protocols, and which of them a compositor implements is the whole
    * difference between a working stream and a black one - COSMIC has
    * wlr-output-management but no wlr-screencopy, Hyprland has both plus

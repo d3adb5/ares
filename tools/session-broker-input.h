@@ -14,7 +14,7 @@
 #include <sys/types.h>
 #include <vector>
 
-namespace hermes::session_broker::input_access {
+namespace ares::session_broker::input_access {
   /** @brief A broker-derived account/seat association, persisted before any ACL. */
   struct lease {
     std::string client;
@@ -98,4 +98,4 @@ namespace hermes::session_broker::input_access {
    * A node removed/recycled during discovery is ignored, never reauthorized.
    */
   result update_devices(const roots &paths, const lease &owner, bool grant);
-}  // namespace hermes::session_broker::input_access
+}  // namespace ares::session_broker::input_access

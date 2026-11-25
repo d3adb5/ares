@@ -1,6 +1,6 @@
 [Unit]
-Description=Hermes session account broker socket
-Documentation=https://github.com/MrOz59/Hermes
+Description=Ares session account broker socket
+Documentation=https://github.com/d3adb5/ares
 
 [Socket]
 ListenStream=/run/ares/session-broker.sock

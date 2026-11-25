@@ -208,7 +208,7 @@ TEST_P(ParseResolutionOption, IntegrationTest) {
 }
 
 using ParseRefreshRateOption = DisplayDeviceConfigTest<std::pair<std::tuple<refresh_rate_option_e, std::variant<client_fps_t, std::string>>, std::variant<failed_to_parse_refresh_rate_tag_t, no_refresh_rate_tag_t, rational_t>>>;
-// NOTE on fps units: the Hermes fork carries the client framerate in session
+// NOTE on fps units: the Ares fork carries the client framerate in session
 // in millihertz (nvhttp normalizes e.g. 60 -> 60000), so the automatic path
 // produces Rational{fps, 1000}. The automatic client_fps_t cases below pass
 // the value already in millihertz to express a whole-Hz expectation.
@@ -370,7 +370,7 @@ namespace {
 
   using DisplayModeRemapping = DisplayDeviceConfigTest<std::pair<std::tuple<resolution_variant_t, rational_variant_t, sops_enabled_t, remap_entries_t>, std::variant<failed_to_remap_t, final_values_t>>>;
   // DISABLED: this fixture's expectations were authored for upstream Sunshine,
-  // where the client framerate is in whole Hz. The Hermes fork carries fps in
+  // where the client framerate is in whole Hz. The Ares fork carries fps in
   // millihertz (nvhttp normalizes 60 -> 60000), so automatic-fps remapping
   // operates on Rational{fps, 1000} and produces different remapped refresh
   // rates than these expectations. The values aren't a simple unit scale of the

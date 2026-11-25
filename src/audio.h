@@ -188,7 +188,7 @@ namespace audio {
    * release_host_sink() rather than by whenever the last stream happens to end.
    *
    * Holding a hold that is already held does nothing. A hold that is never
-   * released lasts until Hermes exits.
+   * released lasts until Ares exits.
    */
   void hold_host_sink();
 

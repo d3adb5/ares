@@ -54,7 +54,7 @@ namespace platf::session_audio {
       }
     }
 
-    // No ALSA, Bluetooth or camera monitors: the sink below and Hermes' mic
+    // No ALSA, Bluetooth or camera monitors: the sink below and Ares' mic
     // stream are the only devices. The pulse server takes no D-Bus name, which the
     // host's already owns.
     std::string pipewire_conf(const std::string &sink, int channels) {
@@ -147,7 +147,7 @@ wireplumber.profiles = {
       child.wait();
     }
 
-    // The client's microphone between Hermes and the session: a jitter buffer
+    // The client's microphone between Ares and the session: a jitter buffer
     // just deep enough for Wi-Fi. (PipeWire's pipe-tunnel holds 8192 frames,
     // 171 ms, to match clocks; dropping a few samples does that here.)
     class mic_buffer_t {
@@ -470,7 +470,7 @@ wireplumber.profiles = {
       BOOST_LOG(warning) << "Couldn't start WirePlumber: "sv << ec.message();
       return nullptr;
     }
-    // The mic is Hermes' own stream, so the graph is only complete once it exists.
+    // The mic is Ares' own stream, so the graph is only complete once it exists.
     if (!mic.empty()) {
       auto buffer = std::make_shared<mic_buffer_t>();
       server->mic_stream = std::make_unique<mic_stream_t>(server->pipewire_remote(), mic, buffer);
