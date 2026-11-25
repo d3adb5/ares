@@ -30,7 +30,7 @@ excluded=(
   ':!docs/october-*' ':!docs/libvirtualhid-merge-handoff.md' ':!docs/branding.md' ':!docs/legal.md'
   ':!scripts/install.sh' ':!scripts/tests/installer-*' ':!scripts/publish-feed.sh' ':!scripts/ares-rebrand.sh'
   ':!ares.install' ':!tests/unit/test_config_migration.cpp' ':!tools/latency' ':!README.md'
-  ':!capabilities.schema.json' ':!src_assets/common/assets/web/feed.*'   # wire schema, announcement feed
+  ':!capabilities.schema.json'   # the wire's schema
   # Hermes-KMS capture: its hermes_* names are the driver's.
   ':!src/platform/linux/kmsgrab.cpp' ':!src/platform/linux/hermes_kms_*' ':!tests/unit/platform/test_hermes_*'
 )
