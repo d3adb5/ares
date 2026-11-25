@@ -135,7 +135,7 @@ TEST(ProcessSessionRoute, GlobalKWinRunsCommandsInTheDesktop) {
 }
 
 TEST(ProcessSessionRoute, GlobalMethodLeavesHostLayoutsOnTheHost) {
-  for (const char *layout : {"extend", "mirror", "exclusive"}) {
+  for (const char *layout : {"extend", "primary", "mirror", "exclusive"}) {
     proc::ctx_t app {};
     app.isolation_method = "default";
     app.virtual_display_layout = layout;

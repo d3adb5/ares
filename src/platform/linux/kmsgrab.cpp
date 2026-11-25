@@ -30,6 +30,7 @@
 #include "cuda.h"
 #include "dmabuf_mapping.h"
 #include "graphics.h"
+#include "misc.h"
 #include "pyrowave.h"
 #include "src/config.h"
 #include "src/logging.h"
@@ -308,6 +309,22 @@ namespace platf {
     };
 
     static std::vector<card_descriptor_t> card_descriptors;
+
+    /**
+     * The kernel's name for a connector, as KWin and kscreen-doctor use it:
+     * "DP-2", "HDMI-A-3", "eDP-1". Built from the connector's type and its
+     * kernel type id, not from a per-card count.
+     */
+    static std::string kernel_connector_name(std::uint32_t type, std::uint32_t type_id) {
+      static constexpr std::array<const char *, 21> names {
+        "Unknown", "VGA", "DVI-I", "DVI-D", "DVI-A", "Composite", "SVIDEO", "LVDS", "Component", "DIN",
+        "DP", "HDMI-A", "HDMI-B", "TV", "eDP", "Virtual", "DSI", "DPI", "Writeback", "SPI", "USB",
+      };
+      if (type >= names.size() || type_id == 0) {
+        return {};
+      }
+      return std::string {names[type]} + '-' + std::to_string(type_id);
+    }
 
     static std::uint32_t from_view(const std::string_view &string) {
 #define _CONVERT(x, y) \
@@ -735,7 +752,7 @@ namespace platf {
 
       int init(const char *path) {
         cap_sys_admin admin;
-        fd.el = open(path, O_RDWR);
+        fd.el = platf::open_drm_node(path, O_RDWR);
 
         if (fd.el < 0) {
           BOOST_LOG(error) << "Couldn't open: "sv << path << ": "sv << strerror(errno);
@@ -752,7 +769,11 @@ namespace platf {
           BOOST_LOG(debug) << "Opening render node: "sv << rendernode_path;
           render_fd.el = open(rendernode_path, O_RDWR);
           if (render_fd.el < 0) {
-            BOOST_LOG(warning) << "Couldn't open render node: "sv << rendernode_path << ": "sv << strerror(errno);
+            // Hermes-KMS grants read-write on its render node to root only, so
+            // generic GPU probes skip it; Hermes reaches it read-only through
+            // its own path. Failing here is expected for it, not worth a warning.
+            const bool hermes_kms = errno == EACCES && ver && ver->name && ver->name == "hermes-kms"sv;
+            BOOST_LOG(hermes_kms ? debug : warning) << "Couldn't open render node: "sv << rendernode_path << ": "sv << strerror(errno);
             render_fd.el = dup(fd.el);
           }
           free(rendernode_path);
@@ -1230,6 +1251,18 @@ namespace platf {
 
                 connector_id = connector.connector_id;
 
+                // A physical monitor: report its connector so touch and pen can be
+                // bound to the output this session streams.
+                if (virtual_card.empty()) {
+                  auto conn = card.connector(connector.connector_id);
+                  if (conn) {
+                    const auto name = kernel_connector_name(conn->connector_type, conn->connector_type_id);
+                    if (!name.empty()) {
+                      VDISPLAY::notePhysicalCaptureOutput(name);
+                    }
+                  }
+                }
+
                 auto connector_props = card.connector_props(*connector_id);
                 hdr_metadata_blob_id = card.prop_value_by_name(connector_props, "HDR_OUTPUT_METADATA"sv);
               }
@@ -1573,9 +1606,19 @@ namespace platf {
 
         auto fb = card.fb(plane.get());
         if (!fb) {
-          // This can happen if the display is being reconfigured while streaming
-          BOOST_LOG(warning) << "Couldn't get drm fb for plane ["sv << plane->fb_id << "]: "sv << strerror(errno);
+          // The plane shows nothing while its output is off (framebuffer 0)
+          // or being reconfigured. Capture retries every frame until it
+          // returns, so say so once rather than on every frame.
+          if (!plane_lost) {
+            BOOST_LOG(warning) << "Couldn't get drm fb for plane ["sv << plane->fb_id << "]: "sv << strerror(errno)
+                               << "; waiting for the display to show a picture again"sv;
+            plane_lost = true;
+          }
           return capture_e::timeout;
+        }
+        if (plane_lost) {
+          BOOST_LOG(info) << "The display shows a picture again; capture resumed"sv;
+          plane_lost = false;
         }
 
         if (!fb->handles[0]) {
@@ -1632,6 +1675,7 @@ namespace platf {
       int plane_id;
       int crtc_id;
       int crtc_index;
+      bool plane_lost = false;  ///< The plane had no framebuffer at the last refresh().
 
       std::optional<uint32_t> connector_id;
       std::optional<uint64_t> hdr_metadata_blob_id;
@@ -1884,6 +1928,9 @@ namespace platf {
                         bool *) override {
         auto next_frame = std::chrono::steady_clock::now();
         auto last_frame = buffer->frame_number();
+        // The first frame is always copied, so a new session starts with a picture.
+        bool copied_any = false;
+        std::uint64_t copied_frame = 0;
 
         while (true) {
           const auto now = std::chrono::steady_clock::now();
@@ -1900,8 +1947,19 @@ namespace platf {
           if (!pull_free_image_cb(img_out)) {
             return capture_e::interrupted;
           }
+          // Nothing was drawn since the last copy: report no new frame, like
+          // the other backends do on a timeout. The encoder then repeats the
+          // previous frame at its minimum rate instead of encoding an
+          // identical frame at the full frame rate.
+          if (copied_any && buffer->frame_number() == copied_frame) {
+            if (!push_captured_image_cb(std::move(img_out), false)) {
+              return capture_e::ok;
+            }
+            continue;
+          }
           const auto t0 = std::chrono::steady_clock::now();
-          buffer->copy_to(img_out->data, img_out->row_pitch);
+          copied_frame = buffer->copy_to(img_out->data, img_out->row_pitch);
+          copied_any = true;
           const auto t1 = std::chrono::steady_clock::now();
           accumulate_capture_metric("evdi", std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count());
           img_out->frame_timestamp = std::chrono::steady_clock::now();
@@ -3121,6 +3179,7 @@ namespace platf {
 
     std::vector<kms::card_descriptor_t> cds;
     std::vector<std::string> display_names;
+    std::map<std::string, int> index_by_connector;
 
     fs::path card_dir {"/dev/dri"sv};
     for (auto &entry : fs::directory_iterator {card_dir}) {
@@ -3147,7 +3206,16 @@ namespace platf {
         }
       }
 
-      auto crtc_to_monitor = kms::map_crtc_to_monitor(card.monitors(conn_type_count));
+      const auto monitors = card.monitors(conn_type_count);
+      auto crtc_to_monitor = kms::map_crtc_to_monitor(monitors);
+
+      // Kernel connector names ("DP-2") by CRTC, to find the desktop's primary output.
+      std::map<std::uint32_t, std::string> connector_by_crtc;
+      for (const auto &monitor : monitors) {
+        if (auto conn = card.connector(monitor.connector_id)) {
+          connector_by_crtc.emplace(monitor.crtc_id, kms::kernel_connector_name(conn->connector_type, conn->connector_type_id));
+        }
+      }
 
       auto end = std::end(card);
       for (auto plane = std::begin(card); plane != end; ++plane) {
@@ -3193,6 +3261,10 @@ namespace platf {
           it->second.monitor_index = count;
         }
 
+        if (const auto name = connector_by_crtc.find(plane->crtc_id); name != connector_by_crtc.end() && !name->second.empty()) {
+          index_by_connector.emplace(name->second, count);
+        }
+
         kms::env_width = std::max(kms::env_width, (int) (crtc->x + crtc->width));
         kms::env_height = std::max(kms::env_height, (int) (crtc->y + crtc->height));
 
@@ -3229,6 +3301,26 @@ namespace platf {
     BOOST_LOG(debug) << "Desktop resolution: "sv << kms::env_width << 'x' << kms::env_height;
 
     kms::card_descriptors = std::move(cds);
+
+    // Monitor numbers follow DRM plane order, which has nothing to do with the
+    // desktop layout: monitor 0 can be a capture device or a dummy plug. When
+    // no display is configured, the first name in this list is streamed, so
+    // put the desktop's primary output first. Every number keeps its meaning,
+    // so a configured display number still selects the same monitor.
+    if (const auto primary = VDISPLAY::primaryPhysicalOutputName(); !primary.empty()) {
+      const auto it = index_by_connector.find(primary);
+      if (it == index_by_connector.end()) {
+        BOOST_LOG(info) << "The desktop's primary output "sv << primary
+                        << " is dark (switched off or asleep), so it can't be the default display yet."sv;
+      } else {
+        const auto pos = std::find(display_names.begin(), display_names.end(), std::to_string(it->second));
+        if (pos != display_names.end() && pos != display_names.begin()) {
+          std::rotate(display_names.begin(), pos, pos + 1);
+          BOOST_LOG(info) << "Monitor "sv << it->second << " ("sv << primary
+                          << ") is the desktop's primary output; it is streamed when no display is configured."sv;
+        }
+      }
+    }
 
     // Active Hermes-KMS virtual displays are capturable through their render
     // node even when no physical framebuffer handle is readable (no DRM

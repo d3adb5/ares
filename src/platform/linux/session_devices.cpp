@@ -3,6 +3,7 @@
  * @brief What an isolated session sees of the host's /dev.
  */
 #include "session_devices.h"
+#include "session_lineage.h"
 
 // standard includes
 #include <cctype>
@@ -12,7 +13,9 @@
 #include <filesystem>
 #include <fstream>
 #include <mutex>
+#include <optional>
 #include <set>
+#include <string>
 #include <thread>
 
 // platform includes

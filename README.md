@@ -327,7 +327,7 @@ printf '%s\n' 'options hermes_kms initial_enabled=0 outputs=2' | sudo tee /etc/m
   An independent session gets a separate compositor, application process tree,
   capture path, and input of its own. `gamescope` runs the app directly in a
   DRM Gamescope session, on its own Hermes-KMS card and private DRM seat.
-  `kwin_virtual` runs the compositor named by `session_compositor`:
+  `kwin_virtual` runs the compositor named by `hermes_kms_session_compositor`:
   by default the user's own Plasma desktop on KWin's virtual backend (a virtual
   output, with input through KWin's fake-input protocol), which needs no
   Hermes-KMS card or seat broker; or, opt-in, Weston with its desktop shell and
@@ -409,7 +409,7 @@ version publishes a normal release, both at
 |:-------------|:------|:---------|
 | Arch / CachyOS | `ares-<version>-1-x86_64.pkg.tar.zst` | `sudo pacman -U ./ares-*.pkg.tar.zst` |
 | Ubuntu 24.04, 26.04 | `hermes_<version>_ubuntu<release>_amd64.deb` | `sudo apt install ./hermes_<version>_ubuntu<release>_amd64.deb` |
-| Fedora 43, 44 | `hermes-<version>-1.fc<release>.x86_64.rpm` | `sudo dnf install ./hermes-<version>-1.fc<release>.x86_64.rpm` |
+| Fedora 43, 44, 45 | `hermes-<version>-1.fc<release>.x86_64.rpm` | `sudo dnf install ./hermes-<version>-1.fc<release>.x86_64.rpm` |
 
 Match the release in the filename to the one you run: a `.deb` or `.rpm` is
 built inside that release's own container, so its dependencies are the sonames
@@ -431,6 +431,52 @@ A Hermes-KMS virtual display also needs the
 [Hermes-KMS](https://github.com/MrOz59/Hermes-KMS) kernel module, which is
 installed separately and has to match the Ares build — see
 [Installing the Hermes-KMS driver](#installing-the-hermes-kms-driver) above.
+
+### Updating an existing installation
+
+The same script is also the ecosystem updater. Run it as the normal user
+who owns the Hermes service, **not** as root:
+
+```bash
+# Update installed Hermes and already-present ecosystem components.
+curl -fsSL https://raw.githubusercontent.com/MrOz59/Hermes/main/scripts/install.sh | bash -s -- --update
+
+# Follow the rolling Hermes nightly rather than the latest stable release.
+curl -fsSL https://raw.githubusercontent.com/MrOz59/Hermes/main/scripts/install.sh | bash -s -- --update --nightly
+
+# Preview without changing packages or service configuration.
+curl -fsSL https://raw.githubusercontent.com/MrOz59/Hermes/main/scripts/install.sh | bash -s -- --update --dry-run
+```
+
+The updater detects the **installed package version** before comparing it to
+the requested release. The normal channel stays stable; the nightly channel
+must be chosen explicitly. A newer local version is never downgraded without
+confirmation. Rolling Hermes/Gamescope assets are tracked by SHA-256 so a
+repeated update can skip unchanged packages even when their filenames stay
+the same. `--yes` approves normal existing-component upgrades but never
+authorizes a downgrade or service interruption.
+
+Only components that were already installed are considered: the Hermes host,
+Hermes-KMS (pinned to its compatible v0.4.1 release), the patched Gamescope,
+and optionally EVDI. If Hermes-KMS is present but DKMS is missing for the
+current kernel, the updater offers an **opt-in repair** using the registered
+driver source. It never enables new independent-session modes, modifies the
+chosen virtual-display backend or configures pre-login streaming.
+
+Builds after 0.7.0 choose how isolated sessions run with `isolation_method`,
+which defaults to `gamescope`. If isolated sessions are enabled but Hermes'
+Gamescope or its seat broker is not ready, launches that ask for a virtual
+display would fail after the update; the updater says so and offers to set
+`isolation_method = kwin_virtual`. It only changes the setting when you
+answer yes; `--yes` leaves it as it is.
+
+An existing Hermes configuration is backed up before a package update. A
+running service is restarted only with approval, since restarting disconnects
+clients. A previously stopped service remains stopped. Hermes-KMS updates
+require a reboot; Secure Boot may require DKMS module signing/MOK enrollment.
+Image-based/immutable distributions still need their separate installation
+method.
+
 
 ## CachyOS/Arch package build
 
