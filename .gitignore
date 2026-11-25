@@ -79,3 +79,8 @@ write_file_test_*.txt
 /tests/display_restore/target/
 /.mcpp/
 /.toolchain/
+
+# makepkg's $srcdir is the repository's src/: the PKGBUILD's own build files land there
+/src/ares-pyrowave-sdk/
+/src/ares-*-result.path
+/src/ares-payload.*/
