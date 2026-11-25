@@ -84,6 +84,7 @@
 #include "audio.h"
 #include "video.h"
 #include "uuid.h"
+#include "steam_keeper_backoff.h"
 #include "steam_library.h"
 
   #include "platform/linux/session_audio.h"
@@ -2288,6 +2289,12 @@ namespace proc {
             continue;
           }
           BOOST_LOG(info) << "[SteamKeeper] " << runtime->runtime_id << "'s Steam has exited.";
+          // Always a wait: one that hands itself to another Steam of the user exits again at once.
+          const auto wait = exit_backoff.after_exit(now - runtime->started_at);
+          not_before = std::max(not_before, now + wait.delay);
+          if (wait.backing_off) {
+            BOOST_LOG(warning) << "[SteamKeeper] Steam keeps exiting right after start; next try in " << wait.delay.count() << " s.";
+          }
           {
             std::lock_guard<std::mutex> lock(isolated_runtimes_mutex);
             const auto it = isolated_runtimes.find(runtime->launch_session_id);
@@ -2390,6 +2397,7 @@ namespace proc {
       bool had_steam {false};
       bool had_desktop {false};
       int failures {0};
+      steam_keeper_backoff_t exit_backoff;
       std::chrono::steady_clock::time_point not_before {};
       std::chrono::steady_clock::time_point next_sweep {};
       std::thread thread;  // last: run() uses everything above
