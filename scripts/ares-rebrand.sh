@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Turn upstream Hermes naming into Ares naming, deterministically and idempotently.
 #
-#   scripts/ares-rebrand.sh           rewrite tracked text files, git mv renamed paths
-#   scripts/ares-rebrand.sh --check   change nothing; fail if a rewrite or rename is due,
-#                                     or a preprocessor guard names an undefined macro
+#   scripts/ares-rebrand.sh             rewrite tracked text files, git mv renamed paths
+#   scripts/ares-rebrand.sh --check     change nothing; fail if a rewrite or rename is due,
+#                                       or a preprocessor guard names a macro the build never defines
 #   scripts/ares-rebrand.sh [--check] PATH...   only these paths
+#   scripts/ares-rebrand.sh --resolve FILE...   in conflicted files, take upstream's side of every hunk
+#                                       whose two sides differ only by the rebrand (run the rewrite after)
 #
 # Kept on purpose (notes/upstream-sync.md): wire names (server_name, Hestia capability names, base "Apollo"),
 # Hermes-KMS and everything of it, the announcement feed, ~/.config/hermes as the seed source, Sunshine's
@@ -15,11 +17,11 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
-check=0
-if [[ ${1:-} == --check ]]; then
-  check=1
-  shift
-fi
+mode=rewrite
+case ${1:-} in
+  --check) mode=check; shift ;;
+  --resolve) mode=resolve; shift ;;
+esac
 
 # Paths never rewritten nor renamed (git pathspecs).
 excluded=(
@@ -39,6 +41,83 @@ macro_only=(
   'tests/unit/platform/test_hermes_hdr_gpu.cpp' 'tests/unit/platform/test_hermes_scanout.cpp'
 )
 
+# The rules, shared by every mode: convert($line, $macro_only) and rebrand($text, $macro_only).
+read -r -d '' rules <<'PERL' || true
+use strict; use warnings;
+my @protect = (
+  qr/(?i:hermes)[-_ ]?(?i:kms)[\w-]*/,                    # Hermes-KMS and everything of it
+  qr/\bhermes\.service\b/,                                # Hermes beside Ares
+  qr/"HERMES_"|\bHERMES_(?:APP|CLIENT)_\w*/,              # aliases for scripts written for Hermes
+  qr/\bSUNSHINE_(?:CLIENT|APP|SERVER)_\w*|\bSUNSHINE_MIGRATE_CONFIG\b/,     # Sunshine env and protocol
+  qr{raw\.githubusercontent\.com/MrOz59/Hermes[\w/.-]*},                    # announcement feed
+  qr{github\.com/MrOz59/Hermes/(?:issues|pull|commit|releases)\b[\w/#.-]*}, # upstream history
+  qr/\bHermes#\d+/,                                       # upstream issue numbers
+  qr/Hermes maintainers/,                                 # the announcement feed authors
+  qr/hermes-prelogin: generated/,                         # marks units older builds generated
+  qr/\bHERMES-\d+\b/,                                     # Hermes-KMS connector names
+  qr/\bHermes(?:Color|CursorComposition|Scanout|HdrCuda|HdrGpu)\w*/,       # Hermes-KMS test suites
+  qr/\b(?:hermes-streaming|hermes-sunshine|gamescope-hermes-git)\b/,       # packages of other projects
+);
+sub convert {
+  my ($s, $macro_only) = @_;
+  $s =~ s/hermes-kms-card-broker/ares-kms-card-broker/g;
+  $s =~ s/\bhermes_kms_(isolated_sessions|session_compositor)\b/$1/g;
+  my @kept;
+  for my $re (@protect) {
+    $s =~ s/($re)/push @kept, $1; "\x00" . $#kept . "\x00"/ge;
+  }
+  $s =~ s/\bSUNSHINE_(?=[A-Z0-9])/ARES_/g;
+  unless ($macro_only) {
+    $s =~ s/io\.github\.mroz59\.Hermes/io.github.d3adb5.Ares/g;
+    $s =~ s{github\.com/MrOz59/Hermes/(blob|tree)/main\b}{github.com/d3adb5/ares/$1/master}g;
+    $s =~ s{github\.com/MrOz59/Hermes\b}{github.com/d3adb5/ares}g;
+    $s =~ s/\bcd Hermes\b/cd ares/g;
+    $s =~ s/\b([Aa]) Hermes\b/$1n Ares/g;
+    $s =~ s/HERMES/ARES/g;
+    $s =~ s/Hermes/Ares/g;
+    $s =~ s/hermes/ares/g;
+  }
+  $s =~ s/\x00(\d+)\x00/$kept[$1]/g;
+  return $s;
+}
+sub rebrand {
+  my ($text, $macro_only) = @_;
+  my ($out, $keep, $next) = ("", 0, 0);
+  for my $line (split /(?<=\n)/, $text) {
+    $keep = 1 if $line =~ /ares-rebrand: keep-begin/;
+    $out .= ($keep || $next || $line =~ /ares-rebrand: keep(?!-)/) ? $line : convert($line, $macro_only);
+    $next = $line =~ /ares-rebrand: keep-next/ ? 1 : 0;
+    $keep = 0 if $line =~ /ares-rebrand: keep-end/;
+  }
+  return $out;
+}
+sub slurp { my ($f) = @_; open(my $in, "<", $f) or return undef; local $/; my $t = <$in> // ""; close $in; $t }
+sub spew { my ($f, $t) = @_; open(my $o, ">", $f) or die "$f: $!"; print $o $t; close $o }
+PERL
+
+if [[ $mode == resolve ]]; then
+  # diff3 hunks: <<<<<<< ours ||||||| base ======= theirs >>>>>>>; plain merge hunks work too.
+  perl -e "$rules"'
+    # Upstream renamed Apollo leftovers to Hermes where Ares had renamed only the text: those are renames too.
+    sub same {
+      my @t = map { my $t = rebrand($_, 0); $t =~ s/APOLLO/ARES/g; $t =~ s/Apollo/Ares/g; $t =~ s/apollo/ares/g; $t } @_;
+      return $t[0] eq $t[1];
+    }
+    my ($taken, $left) = (0, 0);
+    for my $file (@ARGV) {
+      my $text = slurp($file) // next;
+      $text =~ s{^<<<<<<<[^\n]*\n(.*?)(?:^\|\|\|\|\|\|\|[^\n]*\n.*?)?^=======\n(.*?)^>>>>>>>[^\n]*\n}{
+        my ($ours, $theirs) = ($1, $2);
+        if (same($ours, $theirs)) { $taken++; $theirs }
+        else { $left++; $& }
+      }gmse;
+      spew($file, $text);
+    }
+    print "took upstream in $taken rename-only hunks; $left hunks need a hand\n";
+  ' "$@"
+  exit 0
+fi
+
 if (($#)); then
   mapfile -t files < <(git ls-files -- "$@" "${excluded[@]}")
   mapfile -t macro_files < <(git ls-files -- "$@" | grep -Fx -f <(printf '%s\n' "${macro_only[@]}") || true)
@@ -47,74 +126,28 @@ else
   mapfile -t macro_files < <(git ls-files -- "${macro_only[@]}")
 fi
 
-export ARES_REBRAND_CHECK=$check
+check=0
+[[ $mode == check ]] && check=1
 status=0
 
-# Text rewrite. Prints "path" for each file it changed (or would change).
+# Text rewrite. Prints each file it changed (or would change).
 rewrite() {
-  local mode=$1
+  local macro=$1
   shift
   (($#)) || return 0
-  ARES_REBRAND_MODE=$mode perl -e '
-    use strict; use warnings;
-    my $check = $ENV{ARES_REBRAND_CHECK};
-    my $macro_only = $ENV{ARES_REBRAND_MODE} eq "macro";
-    my @protect = (
-      qr/(?i:hermes)[-_ ]?(?i:kms)[\w-]*/,              # Hermes-KMS and everything of it
-      qr/\bhermes\.service\b/,                            # Hermes beside Ares
-      qr/"HERMES_"|\bHERMES_(?:APP|CLIENT)_\w*/,          # aliases for scripts written for Hermes
-      qr/\bSUNSHINE_(?:CLIENT|APP|SERVER)_\w*|\bSUNSHINE_MIGRATE_CONFIG\b/,  # Sunshine env and protocol
-      qr{raw\.githubusercontent\.com/MrOz59/Hermes[\w/.-]*},                 # announcement feed
-      qr{github\.com/MrOz59/Hermes/(?:issues|pull|commit|releases)\b[\w/#.-]*}, # upstream history
-      qr/\bHermes#\d+/,                                  # upstream issue numbers
-      qr/Hermes maintainers/,                             # the announcement feed authors
-      qr/hermes-prelogin: generated/,                     # marks units older builds generated
-      qr/\bHERMES-\d+\b/,                                # Hermes-KMS connector names
-      qr/\bHermes(?:Color|CursorComposition|Scanout|HdrCuda|HdrGpu)\w*/, # Hermes-KMS test suites
-      qr/\b(?:hermes-streaming|hermes-sunshine|gamescope-hermes-git)\b/,  # packages of other projects
-    );
-    sub convert {
-      my ($s) = @_;
-      $s =~ s/hermes-kms-card-broker/ares-kms-card-broker/g;
-      $s =~ s/\bhermes_kms_(isolated_sessions|session_compositor)\b/$1/g;
-      my @kept;
-      for my $re (@protect) {
-        $s =~ s/($re)/push @kept, $1; "\x00" . $#kept . "\x00"/ge;
-      }
-      $s =~ s/\bSUNSHINE_(?=[A-Z0-9])/ARES_/g;
-      unless ($macro_only) {
-        $s =~ s/io\.github\.mroz59\.Hermes/io.github.d3adb5.Ares/g;
-        $s =~ s{github\.com/MrOz59/Hermes/(blob|tree)/main\b}{github.com/d3adb5/ares/$1/master}g;
-        $s =~ s{github\.com/MrOz59/Hermes\b}{github.com/d3adb5/ares}g;
-        $s =~ s/\bcd Hermes\b/cd ares/g;
-        $s =~ s/\b([Aa]) Hermes\b/$1n Ares/g;
-        $s =~ s/HERMES/ARES/g;
-        $s =~ s/Hermes/Ares/g;
-        $s =~ s/hermes/ares/g;
-      }
-      $s =~ s/\x00(\d+)\x00/$kept[$1]/g;
-      return $s;
-    }
+  ARES_REBRAND_CHECK=$check ARES_REBRAND_MACRO=$macro perl -e "$rules"'
     for my $file (@ARGV) {
-      open(my $in, "<", $file) or next;
-      local $/; my $text = <$in> // ""; close $in;
-      next if $text =~ /\x00/;                            # binary
-      my ($out, $keep, $next) = ("", 0, 0);
-      for my $line (split /(?<=\n)/, $text) {
-        if ($line =~ /ares-rebrand: keep-begin/) { $keep = 1; }
-        if ($keep || $next || $line =~ /ares-rebrand: keep(?!-)/) { $out .= $line; }
-        else { $out .= convert($line); }
-        $next = $line =~ /ares-rebrand: keep-next/ ? 1 : 0;
-        if ($line =~ /ares-rebrand: keep-end/) { $keep = 0; }
-      }
+      my $text = slurp($file) // next;
+      next if $text =~ /\x00/;                                # binary
+      my $out = rebrand($text, $ENV{ARES_REBRAND_MACRO});
       next if $out eq $text;
       print "$file\n";
-      unless ($check) { open(my $o, ">", $file) or die "$file: $!"; print $o $out; close $o; }
+      spew($file, $out) unless $ENV{ARES_REBRAND_CHECK};
     }
   ' "$@"
 }
 
-changed=$(rewrite full "${files[@]}"; rewrite macro "${macro_files[@]}")
+changed=$(rewrite 0 "${files[@]}"; rewrite 1 "${macro_files[@]}")
 if [[ -n $changed ]]; then
   if ((check)); then
     echo "rebrand due in:" >&2
@@ -144,7 +177,7 @@ done
 
 # Preprocessor guards must name macros the build defines: a stale name compiles, silently without its code.
 if ((check)); then
-  mapfile -t sources < <(git ls-files -- 'src/*' 'tests/*' 'tools/*' ':!tools/latency' | grep -E '\.(c|cc|cpp|cppm|h|hpp|mm)$')
+  mapfile -t sources < <(git ls-files -- 'src/*' 'tests/*' 'tools/*' ':!tools/latency' | grep -E '\.(c|cc|cpp|cppm|cu|h|hpp|mm)$')
   stale=$(grep -nHE '^\s*#\s*(if|ifdef|ifndef|elif)\b.*\b(SUNSHINE|HERMES)_[A-Z0-9_]+' -- "${sources[@]}" |
     grep -vE '\bHERMES_KMS' || true)
   if [[ -n $stale ]]; then
@@ -155,8 +188,8 @@ if ((check)); then
   guards=$(grep -ohE '^\s*#\s*(if|ifdef|ifndef|elif)\b.*' -- "${sources[@]}" | grep -oE '\bARES_[A-Z0-9_]+' | sort -u)
   defined=$({
     grep -ohE '#\s*define\s+ARES_[A-Z0-9_]+' -- "${sources[@]}" | grep -oE 'ARES_[A-Z0-9_]+'
-    git ls-files -z -- 'CMakeLists.txt' '*.cmake' '*/CMakeLists.txt' 'mcpp.toml' '*/mcpp.toml' '*/build.mcpp' '.github/workflows/*' \
-      ':!third-party' | xargs -0r grep -ohE 'ARES_[A-Z0-9_]+' || true
+    git ls-files -z -- 'CMakeLists.txt' '*.cmake' '*/CMakeLists.txt' 'mcpp.toml' '*/mcpp.toml' '*/build.mcpp' \
+      '.github/workflows/*' ':!third-party' | xargs -0r grep -ohE 'ARES_[A-Z0-9_]+' || true
   } | sort -u)
   undefined=$(comm -23 <(printf '%s\n' "$guards") <(printf '%s\n' "$defined") | grep . || true)
   if [[ -n $undefined ]]; then
