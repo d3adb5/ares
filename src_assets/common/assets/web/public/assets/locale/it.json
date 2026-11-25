@@ -230,7 +230,7 @@
     "key_repeat_frequency": "Frequenza Di Ripetizione Tasti",
     "key_repeat_frequency_desc": "Quante volte i tasti si ripetono ogni secondo. Questa opzione supporta i decimali.",
     "key_rightalt_to_key_win": "Mappare il tasto Alt destro sul tasto Windows",
-    "key_rightalt_to_key_win_desc": "Potrebbe succedere che non sia possibile inviare il Tasto Windows direttamente dal client di streaming. In questi casi può essere utile far credere an Ares che il tasto Alt Destro è il Tasto Windows",
+    "key_rightalt_to_key_win_desc": "Potrebbe succedere che non sia possibile inviare il Tasto Windows direttamente dal client di streaming. In questi casi può essere utile far credere ad Ares che il tasto Alt Destro è il Tasto Windows",
     "keyboard": "Abilita Input da Tastiera",
     "keyboard_desc": "Consente ai guest di controllare il sistema host con la tastiera",
     "lan_encryption_mode": "Modalità Crittografia LAN",

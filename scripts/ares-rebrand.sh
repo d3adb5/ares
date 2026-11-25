@@ -77,7 +77,11 @@ sub convert {
     $s =~ s{\bMrOz59/Hermes\b}{d3adb5/ares}g;                          # API URLs, owner/repo strings
     $s =~ s{\bmroz59\.github\.io/Hermes\b}{d3adb5.github.io/ares}g;
     $s =~ s/\bcd Hermes\b/cd ares/g;
-    $s =~ s/\b([Aa]) Hermes\b/$1n Ares/g;
+    # Articles before a vowel: English "an", Hungarian "az", Italian "ad"; other languages keep theirs.
+    our $lang;
+    if (!defined $lang || $lang eq 'en') { $s =~ s/\b([Aa]) Hermes\b/$1n Ares/g }
+    elsif ($lang eq 'hu') { $s =~ s/\b([Aa]) Hermes/$1z Ares/g }
+    elsif ($lang eq 'it') { $s =~ s/\b([Aa]) Hermes\b/$1d Ares/g }
     $s =~ s/HERMES/ARES/g;
     $s =~ s/Hermes/Ares/g;
     $s =~ s/hermes/ares/g;
@@ -147,6 +151,7 @@ rewrite() {
     for my $file (@ARGV) {
       my $text = slurp($file) // next;
       next if $text =~ /\x00/;                                # binary
+      our $lang = $file =~ m{/locale/([\w-]+)\.json$} ? $1 : "en";
       my $out = rebrand($text, $ENV{ARES_REBRAND_MACRO});
       next if $out eq $text;
       print "$file\n";
