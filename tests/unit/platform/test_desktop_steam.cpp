@@ -108,3 +108,22 @@ TEST_F(FakeProc, ASteamUnderAresOwnServiceIsNotTheDesktops) {
 TEST_F(FakeProc, NoSteamNoClient) {
   EXPECT_FALSE(find(proc, 1000, root / "missing.pid", ""));
 }
+
+TEST_F(FakeProc, WithoutAnOwnCgroupASteamUnderAresServiceCountsToo) {
+  // reopen_desktop_steam waits for the app's own Steam, which runs under Ares' service, to exit.
+  const std::string own = "0::/user.slice/user@1000.service/app.slice/ares.service";
+  process(4500, "steam", "/home/u/.local/share/Steam/ubuntu12_32/steam", 1000, own + "/session");
+  const auto client = find(proc, 1000, pid_file(4500), "");
+  ASSERT_TRUE(client);
+  EXPECT_EQ(client->pid, 4500);
+}
+
+TEST_F(FakeProc, ASteamAresStartedAnotherWayIsSkipped) {
+  process(4600, "steam", "/home/u/.local/share/Steam/ubuntu12_32/steam", 1000);
+  process(4700, "steam", "/home/u/.local/share/Steam/ubuntu12_32/steam", 1000);
+  const auto client = find(proc, 1000, pid_file(4600), "", [](pid_t pid) {
+    return pid == 4600;
+  });
+  ASSERT_TRUE(client);
+  EXPECT_EQ(client->pid, 4700);
+}

@@ -1418,9 +1418,12 @@ namespace proc {
                            << (systemd_run.empty() ? "systemd-run" : launcher) << " is not in PATH.";
         return;
       }
-      std::thread {[systemd_run, steam, flatpak, environment = std::move(environment)]() {
-        const auto steam_running = []() {
-          return find_desktop_steam().has_value();
+      const char *home = std::getenv("HOME");
+      const auto pid_file = std::string {home ? home : ""} + "/.steam/steam.pid";
+      std::thread {[systemd_run, steam, flatpak, pid_file, environment = std::move(environment)]() {
+        // Any Steam of the user, the app's own under Ares' service included: it is the one still exiting.
+        const auto steam_running = [&pid_file]() {
+          return platf::desktop_steam::find("/proc", ::getuid(), pid_file, "").has_value();
         };
         const auto deadline = std::chrono::steady_clock::now() + 30s;
         while (steam_running() && std::chrono::steady_clock::now() < deadline) {
