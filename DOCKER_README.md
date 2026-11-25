@@ -25,7 +25,7 @@ module the container falls back to a software backend and gives up the
 zero-copy path.
 
 The image serves **one** session, so it does not compose with
-`hermes_kms_multi_output` or `isolated_sessions`: several clients
+`hermes_kms_multi_output` or `hermes_kms_isolated_sessions`: several clients <!-- ares-rebrand: keep -->
 means one container each.
 
 See `packaging/container/README.md` for the details, including what the host has

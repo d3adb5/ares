@@ -1661,7 +1661,7 @@ namespace confighttp {
           {"experimental", true},
           {"max_outputs", 8},
         }},
-        {"isolated_sessions", {
+        {"hermes_kms_isolated_sessions", {  // ares-rebrand: keep (Hestia capability name)
           {"status", "prototype"},
           {"experimental", true},
           {"profiles", {"application", "desktop"}},

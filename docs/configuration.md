@@ -1812,7 +1812,7 @@ alias; new configurations should use the key above.
                 app's command starts inside it.</li>
             </ul>
             @note{An app on the <code>default</code> method with an explicit
-            <code>extend</code>, <code>mirror</code> or <code>exclusive</code>
+            <code>extend</code>, <code>primary</code>, <code>mirror</code> or <code>exclusive</code>
             <code>virtual-display-layout</code> stays on the host desktop.}
         </td>
     </tr>
@@ -1853,43 +1853,6 @@ alias; new configurations should use the key above.
         <td>Example</td>
         <td colspan="2">@code{}
             vsync_double_buffer = enabled
-            @endcode</td>
-    </tr>
-</table>
-
-### isolation_method
-
-<table>
-    <tr>
-        <td>Description</td>
-        <td colspan="2">
-            How a session is isolated when a client requests a virtual display,
-            with <code>isolated_sessions</code> enabled. An app's
-            <code>isolation-method</code> overrides it.
-            <ul>
-                <li><code>gamescope</code>: Gamescope with a virtual display. The
-                app runs alone on its own Hermes-KMS card and private DRM seat. An
-                app with no command gets the <code>kwin_virtual</code> desktop.</li>
-                <li><code>kwin_virtual</code>: KWin's virtual backend, a virtual
-                output with input through KWin's fake-input protocol, running the
-                desktop chosen by <code>session_compositor</code>. The
-                app's command starts inside it.</li>
-            </ul>
-            @note{An app on the <code>default</code> method with an explicit
-            <code>extend</code>, <code>mirror</code> or <code>exclusive</code>
-            <code>virtual-display-layout</code> stays on the host desktop.}
-        </td>
-    </tr>
-    <tr>
-        <td>Default</td>
-        <td colspan="2">@code{}
-            gamescope
-            @endcode</td>
-    </tr>
-    <tr>
-        <td>Example</td>
-        <td colspan="2">@code{}
-            isolation_method = kwin_virtual
             @endcode</td>
     </tr>
 </table>
