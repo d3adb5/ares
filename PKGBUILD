@@ -149,6 +149,10 @@ build() {
     export ARES_MCPP_PYROWAVE_PREFIX="${sdk}/install"
     export ARES_MCPP_PYROWAVE_RUNPATH=/usr/lib/ares
 
+    # mcpp reads no CFLAGS/CXXFLAGS/LDFLAGS: compile with drivers that add makepkg's (-march, hardening, LTO).
+    MCPP_TOOLCHAIN="$(scripts/mcpp-flags-toolchain.sh "${MCPP_TOOLCHAIN#path:}" "${startdir}/.toolchain")"
+    export MCPP_TOOLCHAIN
+
     # Release and CI packages require CUDA. A local build uses the SDK if present.
     local features=kwin,package-assets,pyrowave,tray,xtest
     local cuda_prefix="${ARES_MCPP_CUDA_PREFIX:-}" nvcc
