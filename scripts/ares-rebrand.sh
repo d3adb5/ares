@@ -5,8 +5,9 @@
 #   scripts/ares-rebrand.sh --check     change nothing; fail if a rewrite or rename is due,
 #                                       or a preprocessor guard names a macro the build never defines
 #   scripts/ares-rebrand.sh [--check] PATH...   only these paths
-#   scripts/ares-rebrand.sh --resolve FILE...   in conflicted files, take upstream's side of every hunk
-#                                       whose two sides differ only by the rebrand (run the rewrite after)
+#   scripts/ares-rebrand.sh --resolve FILE...   in conflicted (diff3) files, settle every hunk where the sides
+#                                       differ only by the rebrand, or one side only rebranded the base
+#                                       (run the rewrite after)
 #
 # Kept on purpose (notes/upstream-sync.md): wire names (server_name, Hestia capability names, base "Apollo"),
 # Hermes-KMS and everything of it, the announcement feed, ~/.config/hermes as the seed source, Sunshine's
@@ -25,7 +26,7 @@ esac
 
 # Paths never rewritten nor renamed (git pathspecs).
 excluded=(
-  ':!third-party' ':!node_modules' ':!notes' ':!dist' ':!.github' ':!packaging/container'
+  ':!third-party' ':!node_modules' ':!notes' ':!dist' ':!packaging/container'
   ':!CHANGELOG.md' ':!docs/changelog.md' ':!HERMES-PRODUCT-ROADMAP.md' ':!docs/announcements.md' ':!docs/feed'
   ':!docs/october-*' ':!docs/libvirtualhid-merge-handoff.md' ':!docs/branding.md' ':!docs/legal.md'
   ':!scripts/install.sh' ':!scripts/tests/installer-*' ':!scripts/publish-feed.sh' ':!scripts/ares-rebrand.sh'
@@ -34,7 +35,7 @@ excluded=(
   # Hermes-KMS capture: its hermes_* names are the driver's.
   ':!src/platform/linux/kmsgrab.cpp' ':!src/platform/linux/hermes_kms_*' ':!tests/unit/platform/test_hermes_*'
 )
-# Hermes-KMS files above still get the macro renames.
+# Hermes-KMS files above still get the macro renames (Hermes-KMS names stay protected).
 macro_only=(
   'src/platform/linux/kmsgrab.cpp' 'src/platform/linux/hermes_kms_capture.h' 'src/platform/linux/hermes_kms_color.h'
   'tests/unit/platform/test_hermes_color.cpp' 'tests/unit/platform/test_hermes_cursor.cpp'
@@ -46,7 +47,6 @@ read -r -d '' rules <<'PERL' || true
 use strict; use warnings;
 my @protect = (
   qr/(?i:hermes)[-_ ]?(?i:kms)[\w-]*/,                    # Hermes-KMS and everything of it
-  qr/\bhermes\.service\b/,                                # Hermes beside Ares
   qr/"HERMES_"/,                                          # prefix of the aliases for scripts written for Hermes
   qr/\bSUNSHINE_(?:CLIENT|APP|SERVER)_\w*|\bSUNSHINE_MIGRATE_CONFIG\b/,     # Sunshine env and protocol
   qr{raw\.githubusercontent\.com/MrOz59/Hermes[\w/.-]*},                    # announcement feed
@@ -61,12 +61,13 @@ my @protect = (
 sub convert {
   my ($s, $macro_only) = @_;
   $s =~ s/hermes-kms-card-broker/ares-kms-card-broker/g;
-  $s =~ s/\bhermes_kms_(isolated_sessions|session_compositor)\b/$1/g;
+  $s =~ s/\bhermes_kms_(isolated_sessions|session_compositor)(?=_desc\b|_warning\b|\b)/$1/g;  # and their locale keys
   my @kept;
   for my $re (@protect) {
     $s =~ s/($re)/push @kept, $1; "\x00" . $#kept . "\x00"/ge;
   }
   $s =~ s/(?:\b|(?<=-D))SUNSHINE_(?=[A-Z0-9])/ARES_/g;          # -D: compiler and CMake definitions
+  $s =~ s/(?:\b|(?<=-D))HERMES_(?=[A-Z0-9])/ARES_/g if $macro_only;
   unless ($macro_only) {
     $s =~ s/io\.github\.mroz59\.Hermes/io.github.d3adb5.Ares/g;
     $s =~ s{github\.com/MrOz59/Hermes/(blob|tree)/main\b}{github.com/d3adb5/ares/$1/master}g;
@@ -103,17 +104,20 @@ if [[ $mode == resolve ]]; then
       my @t = map { my $t = rebrand($_, 0); $t =~ s/APOLLO/ARES/g; $t =~ s/Apollo/Ares/g; $t =~ s/apollo/ares/g; $t } @_;
       return $t[0] eq $t[1];
     }
-    my ($taken, $left) = (0, 0);
+    my ($taken, $kept, $left) = (0, 0, 0);
     for my $file (@ARGV) {
       my $text = slurp($file) // next;
-      $text =~ s{^<<<<<<<[^\n]*\n(.*?)(?:^\|\|\|\|\|\|\|[^\n]*\n.*?)?^=======\n(.*?)^>>>>>>>[^\n]*\n}{
-        my ($ours, $theirs) = ($1, $2);
+      $text =~ s{^<<<<<<<[^\n]*\n(.*?)(?:^\|\|\|\|\|\|\|[^\n]*\n(.*?))?^=======\n(.*?)^>>>>>>>[^\n]*\n}{
+        my ($ours, $base, $theirs) = ($1, $2, $3);
         if (same($ours, $theirs)) { $taken++; $theirs }
+        # A side that only rebranded the base made no change of its own: the other side wins.
+        elsif (defined $base && same($ours, $base)) { $taken++; $theirs }
+        elsif (defined $base && same($theirs, $base)) { $kept++; $ours }
         else { $left++; $& }
       }gmse;
       spew($file, $text);
     }
-    print "took upstream in $taken rename-only hunks; $left hunks need a hand\n";
+    print "took upstream in $taken hunks, Ares in $kept (the other side only renamed); $left need a hand\n";
   ' "$@"
   exit 0
 fi
@@ -177,20 +181,25 @@ done
 
 # Preprocessor guards must name macros the build defines: a stale name compiles, silently without its code.
 if ((check)); then
-  mapfile -t sources < <(git ls-files -- 'src/*' 'tests/*' 'tools/*' ':!tools/latency' | grep -E '\.(c|cc|cpp|cppm|cu|h|hpp|mm)$')
-  stale=$(grep -nHE '^\s*#\s*(if|ifdef|ifndef|elif)\b.*\b(SUNSHINE|HERMES)_[A-Z0-9_]+' -- "${sources[@]}" |
+  mapfile -t sources < <(git ls-files -- 'src/*' 'tests/*' 'tools/*' 'mcpp/*' ':!tools/latency' |
+    grep -E '\.(c|cc|cpp|cppm|cu|h|hpp|mm)$')
+  stale=$(grep -nHsE -d skip '^\s*#\s*(if|ifdef|ifndef|elif)\b.*\b(SUNSHINE|HERMES)_[A-Z0-9_]+' -- "${sources[@]}" |
     grep -vE '\bHERMES_KMS' || true)
   if [[ -n $stale ]]; then
     echo "preprocessor guards with upstream names:" >&2
     sed 's/^/  /' <<<"$stale" >&2
     status=1
   fi
-  guards=$(grep -ohE '^\s*#\s*(if|ifdef|ifndef|elif)\b.*' -- "${sources[@]}" | grep -oE '\bARES_[A-Z0-9_]+' | sort -u)
+  guards=$(grep -ohsE -d skip '^\s*#\s*(if|ifdef|ifndef|elif)\b.*' -- "${sources[@]}" | grep -oE '\bARES_[A-Z0-9_]+' | sort -u)
   defined=$({
-    grep -ohE '#\s*define\s+ARES_[A-Z0-9_]+' -- "${sources[@]}" | grep -oE 'ARES_[A-Z0-9_]+'
-    git ls-files -z -- 'CMakeLists.txt' '*.cmake' '*/CMakeLists.txt' 'mcpp.toml' '*/mcpp.toml' '*/build.mcpp' \
-      '.github/workflows/*' ':!third-party' | xargs -0r grep -ohE 'ARES_[A-Z0-9_]+' || true
+    grep -ohsE -d skip '#\s*define\s+ARES_[A-Z0-9_]+' -- "${sources[@]}" | grep -oE 'ARES_[A-Z0-9_]+'
+    # Build definitions: CMake, mcpp manifests and build scripts (defines = [...], mcpp::define, -D), CI.
+    git ls-files -z -- 'CMakeLists.txt' '*.cmake' '*/CMakeLists.txt' 'mcpp.toml' 'mcpp/*' '*/mcpp.toml' \
+      '.github/workflows/*' ':!third-party' | xargs -0r grep -ohsE -d skip 'ARES_[A-Z0-9_]+' || true
   } | sort -u)
+  # Guards no build defines on purpose: the Flatpak build is gone (its branches are dead code).
+  defined+=$'\nARES_BUILD_FLATPAK'
+  defined=$(sort -u <<<"$defined")
   undefined=$(comm -23 <(printf '%s\n' "$guards") <(printf '%s\n' "$defined") | grep . || true)
   if [[ -n $undefined ]]; then
     echo "preprocessor guards on macros the build never defines:" >&2
