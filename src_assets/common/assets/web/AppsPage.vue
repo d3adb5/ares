@@ -50,6 +50,14 @@ const newApp = {
   "terminate-on-pause": false,
   "stop-detached": true,
   "limit-fps": false,
+  "steam-library": "off",
+  "steam-library-end-with-game": true,
+  "steam-library-non-steam": true,
+  "steam-library-skip-intro": true,
+  "steam-library-hide-steam": true,
+  "steam-library-keep-warm": 0 as number | string,
+  "steam-library-keep-running": true,
+  "steam-library-keep-running-mode": "",
   "gamepad": ""
 }
 
@@ -287,8 +295,18 @@ export default defineComponent({
         });
       }
     },
+    // Steam mode's auto test (gamescope::steam_mode_for): the command's program is steam.
+    runsSteam(cmd: string | undefined) {
+      const program = (cmd || "").trim().split(/[ \t]/)[0];
+      return program.slice(program.lastIndexOf("/") + 1) === "steam";
+    },
     editApp(app: Application) {
       this.editForm = Object.assign({}, newApp, JSON.parse(JSON.stringify(app)));
+      // An earlier build stored a checkbox: true meant every game.
+      const library: unknown = (this.editForm as Record<string, unknown>)["steam-library"];
+      if (typeof library === "boolean") {
+        this.editForm["steam-library"] = library ? "all" : "off";
+      }
       this.showEditForm = true;
     },
     exportLauncherFile(app: Application) {
@@ -449,6 +467,19 @@ export default defineComponent({
       delete this.editForm.id;
       delete this.editForm.launching;
       delete this.editForm.dragover;
+      // The steam-library-* settings exist only on an entry with the library, and only those that apply.
+      const form = this.editForm as Record<string, unknown>;
+      if (this.editForm["steam-library"] === "off" || !this.runsSteam(this.editForm.cmd)) {
+        for (const key of Object.keys(form)) {
+          if (key.startsWith("steam-library")) delete form[key];
+        }
+      } else if (this.editForm["steam-library-keep-running"] === false) {
+        this.editForm["steam-library-keep-warm"] = Number.parseInt(String(this.editForm["steam-library-keep-warm"]), 10) || 0;
+        delete form["steam-library-keep-running-mode"];
+      } else {
+        this.editForm["steam-library-keep-running-mode"] = (this.editForm["steam-library-keep-running-mode"] || "").trim();
+        delete form["steam-library-keep-warm"];
+      }
       fetch("./api/apps", {
         credentials: 'include',
         headers: {
@@ -789,6 +820,7 @@ export default defineComponent({
           <label for="isolationMethod" class="form-label">{{ $t('apps.isolation_method') }}</label>
           <select id="isolationMethod" class="form-select" v-model="editForm['isolation-method']">
             <option value="default">{{ $t('apps.isolation_method_default') }}</option>
+            <option value="gamescope_stream">{{ $t('apps.isolation_method_gamescope_stream') }}</option>
             <option value="gamescope">{{ $t('apps.isolation_method_gamescope') }}</option>
             <option value="kwin_virtual">{{ $t('apps.isolation_method_kwin_virtual') }}</option>
           </select>
@@ -803,6 +835,68 @@ export default defineComponent({
                   v-model="editForm['unlock-host-session']"
                   default="false"
         ></Checkbox>
+        <!-- one entry per Steam game, launched through this entry's Steam -->
+        <div class="mb-3" v-if="platform === 'linux' && (runsSteam(editForm.cmd) || editForm['steam-library'] !== 'off')">
+          <label for="steamLibrary" class="form-label">{{ $t('apps.steam_library') }}</label>
+          <select id="steamLibrary" class="form-select" v-model="editForm['steam-library']">
+            <option value="off">{{ $t('apps.steam_library_off') }}</option>
+            <option value="installed">{{ $t('apps.steam_library_installed') }}</option>
+            <option value="all">{{ $t('apps.steam_library_all') }}</option>
+          </select>
+          <div class="form-text">{{ $t('apps.steam_library_desc') }}</div>
+        </div>
+        <Checkbox v-if="platform === 'linux' && editForm['steam-library'] !== 'off'"
+                  class="mb-3"
+                  id="steamLibraryNonSteam"
+                  label="apps.steam_library_non_steam"
+                  desc="apps.steam_library_non_steam_desc"
+                  v-model="editForm['steam-library-non-steam']"
+                  default="true"
+        ></Checkbox>
+        <Checkbox v-if="platform === 'linux' && editForm['steam-library'] !== 'off'"
+                  class="mb-3"
+                  id="steamLibraryEndWithGame"
+                  label="apps.steam_library_end_with_game"
+                  desc="apps.steam_library_end_with_game_desc"
+                  v-model="editForm['steam-library-end-with-game']"
+                  default="true"
+        ></Checkbox>
+        <Checkbox v-if="platform === 'linux' && editForm['steam-library'] !== 'off'"
+                  class="mb-3"
+                  id="steamLibrarySkipIntro"
+                  label="apps.steam_library_skip_intro"
+                  desc="apps.steam_library_skip_intro_desc"
+                  v-model="editForm['steam-library-skip-intro']"
+                  default="true"
+        ></Checkbox>
+        <Checkbox v-if="platform === 'linux' && editForm['steam-library'] !== 'off'"
+                  class="mb-3"
+                  id="steamLibraryHideSteam"
+                  label="apps.steam_library_hide_steam"
+                  desc="apps.steam_library_hide_steam_desc"
+                  v-model="editForm['steam-library-hide-steam']"
+                  default="true"
+        ></Checkbox>
+        <Checkbox v-if="platform === 'linux' && editForm['steam-library'] !== 'off'"
+                  class="mb-3"
+                  id="steamLibraryKeepRunning"
+                  label="apps.steam_library_keep_running"
+                  desc="apps.steam_library_keep_running_desc"
+                  v-model="editForm['steam-library-keep-running']"
+                  default="true"
+        ></Checkbox>
+        <div class="mb-3" v-if="platform === 'linux' && editForm['steam-library'] !== 'off' && editForm['steam-library-keep-running'] !== false">
+          <label for="steamLibraryKeepRunningMode" class="form-label">{{ $t('apps.steam_library_keep_running_mode') }}</label>
+          <input type="text" class="form-control monospace" id="steamLibraryKeepRunningMode"
+                 v-model="editForm['steam-library-keep-running-mode']" placeholder="1920x1080x120" />
+          <div class="form-text">{{ $t('apps.steam_library_keep_running_mode_desc') }}</div>
+        </div>
+        <div class="mb-3" v-if="platform === 'linux' && editForm['steam-library'] !== 'off' && editForm['steam-library-keep-running'] === false">
+          <label for="steamLibraryKeepWarm" class="form-label">{{ $t('apps.steam_library_keep_warm') }}</label>
+          <input type="number" class="form-control monospace" id="steamLibraryKeepWarm"
+                 v-model="editForm['steam-library-keep-warm']" min="0" max="1440" placeholder="0" />
+          <div class="form-text">{{ $t('apps.steam_library_keep_warm_desc') }}</div>
+        </div>
         <!-- gamescope flags for sessions isolated with gamescope -->
         <div class="mb-3" v-if="platform === 'linux' && editForm['isolation-method'] !== 'kwin_virtual'">
           <label for="gamescopeSteamMode" class="form-label">{{ $t('apps.gamescope_steam_mode') }}</label>
