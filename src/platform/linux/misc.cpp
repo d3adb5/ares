@@ -146,6 +146,7 @@ namespace platf {
   }
 
   namespace {
+    // ares-rebrand: keep-begin (Hermes is the seed source)
     // Ares keeps its own directory, so it can be installed beside Hermes. Its first start
     // copies Hermes' setup (apps, paired clients, credentials); Hermes' files stay as they
     // were, including an apps list Ares would otherwise migrate out from under it.
@@ -219,6 +220,7 @@ namespace platf {
 
       std::cout << shared_path << " was left untouched; Ares keeps using it."sv << std::endl;
     }
+    // ares-rebrand: keep-end
   }  // namespace
 
   /**

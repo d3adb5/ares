@@ -1633,7 +1633,7 @@ namespace confighttp {
   nlohmann::json hestia_capabilities_json() {
     nlohmann::json capabilities {
       {"ok", true},
-      {"server_name", "Hermes"},
+      {"server_name", "Hermes"},  // ares-rebrand: keep (wire)
       // "base" is a protocol-compatibility identifier the Hestia client checks
       // against a fixed value ("Apollo"); it is NOT visible branding. Renaming
       // it breaks the Hestia handshake (client reports "base is incompatible"

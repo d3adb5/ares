@@ -6,7 +6,7 @@ StartLimitBurst=5
 # Capture, the virtual display, and launched apps all need a live session.
 After=graphical-session.target hermes.service
 PartOf=graphical-session.target
-# Same default ports as Hermes: starting one stops the other.
+# Same default ports as Hermes: starting one stops the other. (ares-rebrand: keep)
 Conflicts=hermes.service
 Wants=graphical-session.target
 

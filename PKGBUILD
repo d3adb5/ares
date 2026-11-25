@@ -74,11 +74,13 @@ optdepends=(
   'xclip: Ares text clipboard synchronization on X11'
 )
 
+# ares-rebrand: keep-begin
 # Ares shares no file with hermes-streaming or the apollo (AUR) and sunshine
 # packages, so it does not conflict with them. Ares and Hermes use the same default
 # ports, so ares.service and hermes.service conflict at run time instead: starting
 # one stops the other. ares-emu, an unrelated emulator, also installs /usr/bin/ares.
 conflicts=('ares-emu')
+# ares-rebrand: keep-end
 
 # PyroWave (the pyrowave-shared library) is fetched and built from source at a
 # pinned commit, so the encoder support (HAVE_PYROWAVE) is compiled in on any
@@ -205,9 +207,10 @@ package() {
     install -Dm644 packaging/linux/Arch/ares.hook -t "${pkgdir}/usr/share/libalpm/hooks/"
     install -Dm755 packaging/linux/Arch/check-libs.sh "${pkgdir}/usr/share/libalpm/scripts/ares-libs"
 
-    _hermes_migration_notice
+    _hermes_migration_notice  # ares-rebrand: keep
 }
 
+# ares-rebrand: keep-begin
 # Ares shares no path, group or account with Hermes, so both install side by side.
 # What Hermes made as root is left alone; these move it over when replacing Hermes.
 _hermes_migration_notice() {
@@ -225,4 +228,5 @@ _hermes_migration_notice() {
 ==>   gamescope-hermes-git can go once it is installed: sudo pacman -R gamescope-hermes-git
 NOTICE
 }
+# ares-rebrand: keep-end
 

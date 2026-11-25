@@ -41,9 +41,9 @@ INSTANTIATE_TEST_SUITE_P(
     std::make_tuple("shortname-123", "shortname-123"),
     std::make_tuple("space 123", "space-123"),
     std::make_tuple("hostname.domain.test", "hostname"),
-    std::make_tuple("&", "Hermes"),
-    std::make_tuple("", "Hermes"),
-    std::make_tuple("😁", "Hermes"),
+    std::make_tuple("&", "Hermes"),  // ares-rebrand: keep
+    std::make_tuple("", "Hermes"),  // ares-rebrand: keep
+    std::make_tuple("😁", "Hermes"),  // ares-rebrand: keep
     std::make_tuple(std::string(128, 'a'), std::string(63, 'a'))
   )
 );

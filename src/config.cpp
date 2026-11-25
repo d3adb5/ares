@@ -742,10 +742,12 @@ namespace config {
 
   std::string migrate_option_names(std::string_view file_content) {
     // Options that never needed Hermes-KMS lost its prefix; the others keep it.
+    // ares-rebrand: keep-begin
     static constexpr std::pair<std::string_view, std::string_view> renamed[] {
       {"hermes_kms_isolated_sessions", "isolated_sessions"},
       {"hermes_kms_session_compositor", "session_compositor"},
     };
+    // ares-rebrand: keep-end
     const auto key_of = [](std::string_view line) {
       const auto begin = line.find_first_not_of(" \t");
       const auto equals = line.find('=');
@@ -1612,11 +1614,11 @@ namespace config {
       #endif
       }
 
-      // Read config file, renaming what Hermes called its options in place.
+      // Read config file, renaming what Hermes called its options in place. (ares-rebrand: keep)
       auto content = file_handler::read_file(sunshine.config_file.c_str());
       if (auto migrated = migrate_option_names(content); migrated != content) {
         if (file_handler::write_file(sunshine.config_file.c_str(), migrated) == 0) {
-          BOOST_LOG(info) << "config: renamed Hermes' option names in "sv << sunshine.config_file;
+          BOOST_LOG(info) << "config: renamed Hermes' option names in "sv << sunshine.config_file;  // ares-rebrand: keep
         }
         content = std::move(migrated);
       }

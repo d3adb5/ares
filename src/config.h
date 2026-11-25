@@ -335,7 +335,7 @@ namespace config {
   std::unordered_map<std::string, std::string> parse_config(const std::string_view &file_content);
 
   /**
-   * @brief ares.conf with the options Hermes named (hermes_kms_isolated_sessions...) under
+   * @brief ares.conf with the options Hermes named (hermes_kms_isolated_sessions...) under (ares-rebrand: keep)
    *        their Ares names; a key already present under its new name drops the old line.
    */
   std::string migrate_option_names(std::string_view file_content);

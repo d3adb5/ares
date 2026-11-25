@@ -158,7 +158,7 @@ namespace proc {
   }
 
   namespace {
-    /// Scripts written for Hermes read an app's and client's values under its prefix.
+    /// Scripts written for Hermes read an app's and client's values under its prefix. (ares-rebrand: keep)
     void add_hermes_env_aliases(boost::process::v1::environment &env) {
       std::vector<std::pair<std::string, std::string>> aliases;
       for (const auto &entry : env) {
@@ -2361,7 +2361,7 @@ namespace proc {
     // process, so a Hermes that crashed or was killed leaves them running with
     // nothing to stream them. None of them can belong to this instance yet.
     if (const auto systemctl = find_program("systemctl"); !systemctl.empty()) {
-      run_program({systemctl, "--user", "--quiet", "stop", "ares-detached-*.scope", "ares-detached-*.service", "hermes-detached-*.scope", "hermes-detached-*.service"}, 30s);
+      run_program({systemctl, "--user", "--quiet", "stop", "ares-detached-*.scope", "ares-detached-*.service", "hermes-detached-*.scope", "hermes-detached-*.service"}, 30s);  // ares-rebrand: keep
     }
     // Sessions that ended with a crashed or killed Ares left theirs.
     remove_steam_leftovers();

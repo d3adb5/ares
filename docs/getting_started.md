@@ -58,7 +58,7 @@ compute capabilities 50, 52, 53, 60, 61, 62, 70, 72, 75, 80, 86, 87, 89, 90,
 sudo pacman -U ./ares-*.pkg.tar.zst
 ```
 
-The package is named `ares` because the `hermes` name in the AUR
+The package is named `ares` because the `hermes` name in the AUR <!-- ares-rebrand: keep -->
 belongs to an unrelated PAM authentication project — do not install that one. It
 installs `/usr/bin/ares`, `/usr/share/ares` and a `ares.service` user
 unit, so it can sit side by side with the `apollo` (AUR) and `sunshine`
