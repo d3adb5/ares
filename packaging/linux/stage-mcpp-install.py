@@ -50,7 +50,7 @@ def template_values(version):
         "ARES_DATAROOTDIR": "/usr/share",
         "PROJECT_BRIEF_DESCRIPTION": "GameStream host for Hestia",
         "PROJECT_DAY": day,
-        "PROJECT_DESCRIPTION": "Self-hosted game stream host for Hestia and Artemis",
+        "PROJECT_DESCRIPTION": "Self-hosted game stream host for Athena, Hestia and Artemis",
         "PROJECT_FQDN": FQDN,
         "PROJECT_HOMEPAGE_URL": "https://github.com/d3adb5/ares",
         "PROJECT_LICENSE": "GPL-3.0-only",
