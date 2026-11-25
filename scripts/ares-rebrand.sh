@@ -56,11 +56,12 @@ my @protect = (
   qr/hermes-prelogin: generated/,                         # marks units older builds generated
   qr/\bHERMES-\d+\b/,                                     # Hermes-KMS connector names
   qr/\bHermes(?:Color|CursorComposition|Scanout|HdrCuda|HdrGpu)\w*/,       # Hermes-KMS test suites
-  qr/\b(?:hermes-streaming|hermes-sunshine|gamescope-hermes-git)\b/,       # packages of other projects
+  qr/\b(?:hermes-sunshine|gamescope-hermes-git)\b/,                         # packages of other projects
 );
 sub convert {
   my ($s, $macro_only) = @_;
   $s =~ s/hermes-kms-card-broker/ares-kms-card-broker/g;
+  $s =~ s/\bhermes-streaming\b/ares/g;                              # upstream's Arch package name
   $s =~ s/\bhermes_kms_(isolated_sessions|session_compositor)(?=_desc\b|_warning\b|\b)/$1/g;  # and their locale keys
   my @kept;
   for my $re (@protect) {
