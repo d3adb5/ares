@@ -47,7 +47,7 @@ use strict; use warnings;
 my @protect = (
   qr/(?i:hermes)[-_ ]?(?i:kms)[\w-]*/,                    # Hermes-KMS and everything of it
   qr/\bhermes\.service\b/,                                # Hermes beside Ares
-  qr/"HERMES_"|\bHERMES_(?:APP|CLIENT)_\w*/,              # aliases for scripts written for Hermes
+  qr/"HERMES_"/,                                          # prefix of the aliases for scripts written for Hermes
   qr/\bSUNSHINE_(?:CLIENT|APP|SERVER)_\w*|\bSUNSHINE_MIGRATE_CONFIG\b/,     # Sunshine env and protocol
   qr{raw\.githubusercontent\.com/MrOz59/Hermes[\w/.-]*},                    # announcement feed
   qr{github\.com/MrOz59/Hermes/(?:issues|pull|commit|releases)\b[\w/#.-]*}, # upstream history
