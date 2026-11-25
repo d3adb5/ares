@@ -54,7 +54,7 @@ body:
       description: Describe the problem in your own words. One clear paragraph is enough.
       placeholder: |
         The stream starts normally, but after about ten seconds the picture freezes while the audio keeps playing.
-        Moonlight still reports a connection and my input still moves the mouse on the host.
+        My client still reports a connection and my input still moves the mouse on the host.
     validations:
       required: true
 
@@ -84,7 +84,7 @@ body:
     id: version
     attributes:
       label: Ares version
-      description: "Output of `hermes --version`. It is also on the first lines of the log."
+      description: "Output of `ares --version`. It is also on the first lines of the log."
       placeholder: 0.5.1+4f39c9e commit 4f39c9eaab73d71362554ec916aac96293634176
     validations:
       required: true
@@ -100,7 +100,7 @@ body:
         - .deb package
         - .rpm package
         - Container image (packaging/container, Podman or Docker)
-        - Built from source with CMake
+        - Built from source with mcpp
         - Other or not sure
     validations:
       required: true
@@ -124,13 +124,13 @@ body:
 
         ```bash
         {
-          echo "== hermes ==";  hermes --version 2>&1 | grep -i "version:"
+          echo "== ares ==";  ares --version 2>&1 | grep -i "version:"
           echo "== os ==";      grep PRETTY_NAME /etc/os-release; uname -r
           echo "== session =="; echo "desktop=$XDG_CURRENT_DESKTOP session=$XDG_SESSION_TYPE"
           echo "== gpu ==";     lspci -nnk 2>/dev/null | grep -A3 -E "VGA|3D controller|Display controller"
           echo "== packages =="
-          pacman -Q 2>/dev/null | grep -Ei "hermes|evdi|^mesa|nvidia-utils|kscreen|gamescope"
-          rpm -qa  2>/dev/null | grep -Ei "hermes|evdi|nvidia-driver"
+          pacman -Q 2>/dev/null | grep -Ei "ares|evdi|^mesa|nvidia-utils|kscreen|gamescope"
+          rpm -qa  2>/dev/null | grep -Ei "ares|evdi|nvidia-driver"
           echo "== drivers ==";  dkms status 2>/dev/null; lsmod | grep -E "hermes_kms|evdi"
           echo "== kms ==";      grep -H . /sys/module/hermes_kms/parameters/* 2>/dev/null
           echo "== drm ==";      ls -l /dev/dri/ /dev/dri/by-path/ 2>/dev/null

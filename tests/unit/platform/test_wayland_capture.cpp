@@ -11,7 +11,8 @@
  * To run them against a compositor other than the desktop's:
  *
  *     WLR_BACKENDS=headless WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128 labwc &
- *     WAYLAND_DISPLAY=wayland-1 ./tests/test_sunshine --gtest_filter='WaylandCapture*'
+ *     WAYLAND_DISPLAY=wayland-1 mcpp test --offline -p ares-host --profile coverage \
+ *       -- --gtest_filter='WaylandCapture*'
  */
 #include "../../tests_common.h"
 

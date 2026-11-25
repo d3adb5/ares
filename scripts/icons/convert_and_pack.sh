@@ -41,7 +41,7 @@ echo ${icon_sizes[@]}
 src_vectors=("../../src_assets/common/assets/web/public/images/ares-locked.svg"
              "../../src_assets/common/assets/web/public/images/ares-pausing.svg"
              "../../src_assets/common/assets/web/public/images/ares-playing.svg"
-             "../../ares.svg")
+             "../../src_assets/common/branding/ares.svg")
 
 echo "using sources vectors:"
 # shellcheck disable=SC2068  # intentionally word split

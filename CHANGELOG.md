@@ -83,6 +83,8 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
 - This fork is now Ares (`ares`, `ares.service`,
   `~/.config/ares`, copied from `~/.config/hermes` on first start). It
   installs beside Hermes; the two services stop each other, as they share ports.
+- Record the modularization dependency/lifecycle baseline and enable existing
+  host/package checks for the dedicated modularization workstream.
 - Use Hermes names for web/tray icon assets, stylesheet, restart/quit translation
   keys, remaining translated product text, and resource links. Preserve external
   protocol identifiers, existing configuration keys, and upstream credits.

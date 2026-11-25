@@ -90,7 +90,7 @@ body:
     id: version
     attributes:
       label: Ares version
-      description: "Output of `hermes --version`."
+      description: "Output of `ares --version`."
       placeholder: 0.5.1+4f39c9e commit 4f39c9eaab73d71362554ec916aac96293634176
     validations:
       required: true
@@ -126,13 +126,13 @@ body:
 
         ```bash
         {
-          echo "== hermes ==";  hermes --version 2>&1 | grep -i "version:"
+          echo "== ares ==";  ares --version 2>&1 | grep -i "version:"
           echo "== os ==";      grep PRETTY_NAME /etc/os-release; uname -r
           echo "== session =="; echo "desktop=$XDG_CURRENT_DESKTOP session=$XDG_SESSION_TYPE"
           echo "== gpu ==";     lspci -nnk 2>/dev/null | grep -A3 -E "VGA|3D controller|Display controller"
           echo "== packages =="
-          pacman -Q 2>/dev/null | grep -Ei "hermes|evdi|^mesa|nvidia-utils|kscreen|gamescope"
-          rpm -qa  2>/dev/null | grep -Ei "hermes|evdi|nvidia-driver"
+          pacman -Q 2>/dev/null | grep -Ei "ares|evdi|^mesa|nvidia-utils|kscreen|gamescope"
+          rpm -qa  2>/dev/null | grep -Ei "ares|evdi|nvidia-driver"
           echo "== drivers ==";  dkms status 2>/dev/null; lsmod | grep -E "hermes_kms|evdi"
           echo "== kms ==";      grep -H . /sys/module/hermes_kms/parameters/* 2>/dev/null
           echo "== drm ==";      ls -l /dev/dri/ /dev/dri/by-path/ 2>/dev/null
@@ -228,7 +228,7 @@ body:
         virtual_display_backend = hermes_kms
         isolated_virtual_display_option = enabled
         hermes_kms_multi_output = false
-        hermes_kms_isolated_sessions = false
+        isolated_sessions = false
         capture = kms
         encoder = vaapi
     validations:

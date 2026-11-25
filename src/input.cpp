@@ -165,7 +165,7 @@ namespace input {
     std::shared_ptr<platf::input_t> platform_input;
 
     // When emulating the HOME button, we may need to artificially release the back button.
-    // Afterwards, the gamepad state on sunshine won't match the state on Moonlight.
+    // Afterwards, the gamepad state on Ares won't match the client state.
     // To prevent Sunshine from sending erroneous input data to the active application,
     // Sunshine forces the button to be in a specific state until the gamepad state matches that of
     // Moonlight once more.
@@ -602,7 +602,7 @@ namespace input {
     // Prevent divide by zero
     // Don't expect it to happen, but just in case
     if (!packet->width || !packet->height) {
-      BOOST_LOG(warning) << "Moonlight passed invalid dimensions"sv;
+      BOOST_LOG(warning) << "Client sent invalid touch dimensions"sv;
 
       return;
     }

@@ -9,10 +9,10 @@ Thank you for your interest in contributing to this project! We welcome contribu
   request lands unless you say otherwise, and it is the right target for
   anything users are waiting on.
 - **`dev`** — the transport and virtual-display migration (the `H*` phases in
-  `HERMES-PRODUCT-ROADMAP.md`). It reorganizes internals and moves faster than
-  a release can absorb, which is exactly why it is kept separate. Help is
-  welcome here too; just say in the pull request that you are targeting `dev`,
-  so review can account for ground that is still moving.
+  [product roadmap](../docs/product-roadmap.md)). It reorganizes internals and
+  moves faster than a release can absorb, which is exactly why it is kept
+  separate. Help is welcome here too; just say in the pull request that you are
+  targeting `dev`, so review can account for ground that is still moving.
 
 `dev` merges `main` regularly; `main` never merges `dev`. A fix that users are
 waiting on therefore belongs in `main` first and reaches `dev` on the next
@@ -28,10 +28,10 @@ please do not add one by hand.
 
 Issues are opened through the forms at
 [New issue](https://github.com/MrOz59/Hermes/issues/new/choose). Each form asks
-for the three things a report needs to be actionable: the Hermes version, the
+for the three things a report needs to be actionable: the Ares version, the
 output of one copy-paste block of host information, and a debug-level log.
 
-Please fill those in rather than deleting them. Hermes sits between your kernel,
+Please fill those in rather than deleting them. Ares sits between your kernel,
 your compositor and your GPU driver, and which of the three failed is only
 visible in that data — without it a report cannot be investigated, only guessed
 at, and a guess costs you another round trip before anything can be looked at.
@@ -45,7 +45,7 @@ at, and a guess costs you another round trip before anything can be looked at.
   instead of raw offsets into a stripped binary.
 - **Install, build or packaging problem** — the exact command and its complete
   output, not only the line that looks like the error.
-- **Compatibility report** — how Hermes behaved on your distribution,
+- **Compatibility report** — how Ares behaved on your distribution,
   compositor and GPU. A report that it simply *works* is as valuable as a
   failure: it is what moves an entry in `docs/compatibility.md` from "expected
   to work" to "verified".

@@ -44,12 +44,7 @@
 #include "video.h"
 #include "zwpad.h"
 
-#ifdef _WIN32
-  #include "platform/windows/virtual_display.h"
-#endif
-#ifdef __linux__
-  #include "platform/linux/gamescope_session.h"
-#endif
+#include "platform/linux/gamescope_session.h"
 
 using namespace std::literals;
 
@@ -78,11 +73,7 @@ namespace nvhttp {
   }
 
   bool experimental_isolated_sessions_enabled() {
-#ifdef __linux__
     return config::video.isolated_sessions;
-#else
-    return false;
-#endif
   }
 
   struct client_t {
@@ -1099,7 +1090,6 @@ namespace nvhttp {
 
       tree.put("root.Permission", std::to_string((uint32_t)named_cert_p->perm));
 
-    #if defined(_WIN32) || defined(__linux__)
       tree.put("root.VirtualDisplayCapable", true);
       if (!!(named_cert_p->perm & PERM::_all_actions)) {
         // An isolated session on the Gamescope stream needs no virtual-display driver; clients ask before every
@@ -1109,7 +1099,6 @@ namespace nvhttp {
       } else {
         tree.put("root.VirtualDisplayDriverReady", true);
       }
-    #endif
     } else {
       tree.put("root.mac", "00:00:00:00:00:00");
       tree.put("root.Permission", "0");
@@ -1684,7 +1673,6 @@ namespace nvhttp {
       tree.put("root.gamesession", 0);
     }
 
-#ifdef __linux__
     if (!is_input_only &&
         !isolated_launch &&
         config::video.virtual_display_backend == "hermes_kms" &&
@@ -1698,7 +1686,6 @@ namespace nvhttp {
         return;
       }
     }
-#endif
 
     // One real frame through capture, conversion and encoding, before the
     // client is told the stream is ready, while no stream holds the encoder.
@@ -1731,7 +1718,6 @@ namespace nvhttp {
               display_device::revert_configuration();
             }
           }
-#ifdef __linux__
           // An output prepared above for this launch alone has no stream to release it.
           if (!isolated_launch && launch_session->session_virtual_display_cleanup_pending) {
             VDISPLAY::removeVirtualDisplay(launch_session->display_guid);
@@ -1739,7 +1725,6 @@ namespace nvhttp {
             launch_session->session_scoped_virtual_display = false;
             launch_session->display_name.clear();
           }
-#endif
           tree.put("root.<xmlattr>.status_code", 503);
           tree.put("root.<xmlattr>.status_message", failure + ".");
           tree.put("root.gamesession", 0);
@@ -1887,7 +1872,6 @@ namespace nvhttp {
         return;
       }
     }
-#ifndef _WIN32
     else if (!isolated_resume && no_active_shared_sessions && proc::proc.virtual_display && !proc::proc.display_name.empty()) {
       // A resumed app keeps its virtual display, but every client brings its
       // own mode. Without this, the first client's geometry outlives it: A
@@ -1936,7 +1920,6 @@ namespace nvhttp {
         return;
       }
     }
-#endif
 
     auto encryption_mode = net::encryption_mode_for_address(request->remote_endpoint().address());
     if (!launch_session->rtsp_cipher && encryption_mode == config::ENCRYPTION_MODE_MANDATORY) {
@@ -1949,7 +1932,6 @@ namespace nvhttp {
       return;
     }
 
-#ifdef __linux__
     if (config::video.virtual_display_backend == "hermes_kms" &&
         !isolated_resume &&
         config::video.hermes_kms_multi_output &&
@@ -1961,7 +1943,6 @@ namespace nvhttp {
         return;
       }
     }
-#endif
 
     if (!rtsp_stream::launch_session_raise(launch_session)) {
       tree.put("root.resume", 0);

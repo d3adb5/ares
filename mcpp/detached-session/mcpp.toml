@@ -1,0 +1,14 @@
+[package]
+name = "ares-detached-session"
+standard = "c++26"
+
+[build]
+sources = []
+cxx_runtime = "host-coupled"
+include_dirs = ["../../.toolchain/json-include"]
+cxxflags = ["-pthread"]
+ldflags = ["-pthread"]
+
+[targets.ares-detached-session]
+kind = "bin"
+main = "../../tools/ares-detached-session.cpp"

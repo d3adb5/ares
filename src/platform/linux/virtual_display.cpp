@@ -6861,7 +6861,7 @@ namespace VDISPLAY {
       BOOST_LOG(info) << "[VDISPLAY] EVDI available - real virtual displays supported!";
     } else {
       BOOST_LOG(warning) << "[VDISPLAY] EVDI is unavailable; virtual-display sessions are disabled.";
-      BOOST_LOG(warning) << "[VDISPLAY] Install libevdi and load the evdi kernel module, then restart Apollo.";
+      BOOST_LOG(warning) << "[VDISPLAY] Install libevdi and load the evdi kernel module, then restart Ares.";
       driver_status = DRIVER_STATUS::NOT_SUPPORTED;
       return driver_status;
     }

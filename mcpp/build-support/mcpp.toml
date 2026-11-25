@@ -1,0 +1,9 @@
+[package]
+name = "ares-build-support"
+version = "0.0.0"
+description = "Build-only helpers for Ares' native build programs"
+license = "GPL-3.0-only"
+standard = "gnu++26"
+
+[targets.ares-build-support]
+kind = "lib"

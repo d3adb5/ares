@@ -9,7 +9,7 @@
  */
 #include "../../tests_common.h"
 
-#if defined(__linux__) && defined(ARES_BUILD_SDBUS)
+#if defined(ARES_BUILD_SDBUS)
 
   // standard includes
   #include <array>
