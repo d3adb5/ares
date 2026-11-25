@@ -2851,6 +2851,124 @@ from upstream commits `3cfb4fb78d5ac04ed0dadc8dd842fc9e448916db` and
     </tr>
 </table>
 
+### fec_adaptive
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Use <code>fec_percentage</code> as a ceiling: for the first 10 seconds of a stream and for 30 seconds after
+            the client reports a lost packet or asks for a key frame; 5 % otherwise. Less airtime on a clean link;
+            the first loss after a clean stretch is less protected.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            disabled
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            fec_adaptive = enabled
+            @endcode</td>
+    </tr>
+</table>
+
+### stream_thread_priority
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Scheduling of the capture, encode, send and audio threads, so a game using every core cannot delay a
+            frame that is already rendered. Applies to streams started afterwards.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            off
+            @endcode</td>
+    </tr>
+    <tr>
+        <td rowspan="3">Choices</td>
+        <td>off</td>
+        <td>As any other program.</td>
+    </tr>
+    <tr>
+        <td>nice</td>
+        <td>nice -10, -15 for the most critical threads.</td>
+    </tr>
+    <tr>
+        <td>realtime</td>
+        <td>Real time through rtkit; safest with <code>gamescope_stream_poll = events</code>.</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            stream_thread_priority = realtime
+            @endcode</td>
+    </tr>
+</table>
+
+### gamescope_stream_poll
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            How Gamescope stream capture learns that a buffer can go back to Gamescope.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            timer
+            @endcode</td>
+    </tr>
+    <tr>
+        <td rowspan="2">Choices</td>
+        <td>timer</td>
+        <td>Every millisecond while a buffer is out.</td>
+    </tr>
+    <tr>
+        <td>events</td>
+        <td>Encoder progress and buffer fences; about a thousand fewer wake-ups a second.</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            gamescope_stream_poll = events
+            @endcode</td>
+    </tr>
+</table>
+
+### gamescope_stream_hdr_efc
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Experimental. Convert 10-bit Gamescope stream frames to YUV on the AMD encoder instead of a shader that
+            waits behind the game's GPU work; falls back to the shader if the driver refuses. Colours are unverified.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            disabled
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            gamescope_stream_hdr_efc = enabled
+            @endcode</td>
+    </tr>
+</table>
+
 ### qp
 
 <table>
