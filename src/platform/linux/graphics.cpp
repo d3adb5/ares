@@ -585,6 +585,33 @@ namespace egl {
     return true;
   }
 
+  std::vector<std::uint64_t> importable_modifiers(display_t::pointer egl_display, std::uint32_t fourcc) {
+    // EGL_EXT_image_dma_buf_import_modifiers, which make_display() requires; glad does not load it.
+    using query_fn = EGLBoolean(EGLAPIENTRY *)(EGLDisplay, EGLint, EGLint, EGLuint64KHR *, EGLBoolean *, EGLint *);
+    static const auto query = reinterpret_cast<query_fn>(eglGetProcAddress("eglQueryDmaBufModifiersEXT"));
+    if (!query) {
+      return {};
+    }
+
+    EGLint count = 0;
+    if (!query(egl_display, static_cast<EGLint>(fourcc), 0, nullptr, nullptr, &count) || count <= 0) {
+      return {};
+    }
+    std::vector<EGLuint64KHR> modifiers(count);
+    std::vector<EGLBoolean> external_only(count);
+    if (!query(egl_display, static_cast<EGLint>(fourcc), count, modifiers.data(), external_only.data(), &count)) {
+      return {};
+    }
+
+    std::vector<std::uint64_t> result;
+    for (EGLint i = 0; i < count; ++i) {
+      if (!external_only[i]) {
+        result.push_back(modifiers[i]);
+      }
+    }
+    return result;
+  }
+
   std::optional<rgb_t> import_source(display_t::pointer egl_display, const surface_descriptor_t &xrgb) {
     auto attribs = surface_descriptor_to_egl_attribs(xrgb);
 

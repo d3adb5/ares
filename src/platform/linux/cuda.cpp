@@ -7,6 +7,7 @@
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <filesystem>
+#include <map>
 #include <mutex>
 #include <thread>
 
@@ -27,6 +28,7 @@ extern "C" {
 #include "src/logging.h"
 #include "src/utility.h"
 #include "src/video.h"
+#include "stream_progress.h"
 #include "wayland.h"
 
 #define ARES_STRINGVIEW_HELPER(x) x##sv
@@ -409,6 +411,11 @@ namespace cuda {
         return -1;
       }
 
+      // libgbm loads at platform start, which carries on without it.
+      if (!gbm::create_device) {
+        BOOST_LOG(error) << "Couldn't create GBM device: libgbm is not loaded"sv;
+        return -1;
+      }
       gbm.reset(gbm::create_device(file.el));
       if (!gbm) {
         BOOST_LOG(error) << "Couldn't create GBM device: ["sv << util::hex(eglGetError()).to_string_view() << ']';
@@ -580,6 +587,35 @@ namespace cuda {
     int offset_x, offset_y;
   };
 
+  /**
+   * The GL->CUDA device for Gamescope's stream. Its frames are dma-bufs that
+   * Gamescope lends to capture, which gives each back once the encoder has gone
+   * on to a later frame (see gamescope_stream.cpp).
+   */
+  class gl_cuda_stream_t: public gl_cuda_vram_t {
+  public:
+    explicit gl_cuda_stream_t(std::shared_ptr<platf::stream_progress_t> converted):
+        converted {std::move(converted)} {
+    }
+
+    int convert(platf::img_t &img) override {
+      // Every buffer but this one can go back: it is converted again when no new frame comes.
+      converted->store(((egl::img_descriptor_t &) img).sequence);
+      if (gl_cuda_vram_t::convert(img)) {
+        return -1;
+      }
+      // The GL draw that read the buffer runs before the copy out of its result
+      // (cuGraphicsMapResources orders them), but capture cannot count on the
+      // dma-buf's implicit fences to say when either is done. Wait for them here,
+      // so a buffer is free by the time the encoder moves past it.
+      CU_CHECK(cdf->cuStreamSynchronize(stream.get()), "Couldn't wait for the stream frame's conversion");
+      return 0;
+    }
+
+  private:
+    std::shared_ptr<platf::stream_progress_t> converted;
+  };
+
   std::unique_ptr<platf::avcodec_encode_device_t> make_avcodec_encode_device(int width, int height, bool vram, pixel::layout_e layout) {
     if (init()) {
       return nullptr;
@@ -621,6 +657,53 @@ namespace cuda {
     }
 
     return cuda;
+  }
+
+  std::unique_ptr<platf::avcodec_encode_device_t> make_stream_encode_device(int width, int height, std::shared_ptr<platf::stream_progress_t> converted) {
+    if (init()) {
+      return nullptr;
+    }
+
+    auto cuda = std::make_unique<gl_cuda_stream_t>(std::move(converted));
+
+    if (cuda->init(width, height, 0, 0)) {
+      return nullptr;
+    }
+
+    return cuda;
+  }
+
+  std::vector<std::uint64_t> importable_modifiers(std::uint32_t fourcc) {
+    // Setting up EGL takes a while on NVIDIA, and a driver's list does not change while Ares runs.
+    static std::mutex mutex;
+    static std::map<std::uint32_t, std::vector<std::uint64_t>> known;
+    std::lock_guard lock {mutex};
+    if (const auto entry = known.find(fourcc); entry != known.end()) {
+      return entry->second;
+    }
+
+    if (init()) {
+      return {};
+    }
+    // The same device, GBM and EGL display gl_cuda_vram_t::init() sets up.
+    file_t file {open_drm_fd_for_cuda_device(0)};
+    if (file.el < 0 || !gbm::create_device) {
+      return {};
+    }
+    gbm::gbm_t gbm {gbm::create_device(file.el)};
+    if (!gbm) {
+      return {};
+    }
+    auto display = egl::make_display(gbm.get());
+    if (!display) {
+      return {};
+    }
+    auto modifiers = egl::importable_modifiers(display.get(), fourcc);
+    // An empty answer may be passing (EGL could not start); ask again next time.
+    if (!modifiers.empty()) {
+      known.emplace(fourcc, modifiers);
+    }
+    return modifiers;
   }
 
   namespace nvfbc {

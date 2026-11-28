@@ -30,6 +30,18 @@ namespace {
     return config;
   }
 
+  /** The stream's capture for the host's encoder: VA-API, else NVENC's. */
+  std::shared_ptr<platf::display_t> open_stream(const video::config_t &config) {
+    if (auto display = platf::gamescope_stream::display(platf::mem_type_e::vaapi, config)) {
+      return display;
+    }
+#ifdef ARES_BUILD_CUDA
+    return platf::gamescope_stream::display(platf::mem_type_e::cuda, config);
+#else
+    return nullptr;
+#endif
+  }
+
   std::shared_ptr<platf::img_t> capture_one(platf::display_t &display) {
     std::shared_ptr<platf::img_t> frame;
     std::vector<std::shared_ptr<platf::img_t>> pool;
@@ -97,7 +109,7 @@ TEST(GamescopeStreamHdr, FramesArePqAndMatchTheSdrPicture) {
   }
   ASSERT_EQ(gbm::init(), 0);
 
-  auto sdr = platf::gamescope_stream::display(platf::mem_type_e::vaapi, stream_config(socket, false));
+  auto sdr = open_stream(stream_config(socket, false));
   ASSERT_TRUE(sdr);
   EXPECT_FALSE(sdr->is_hdr());
   auto sdr_frame = capture_one(*sdr);
@@ -107,7 +119,7 @@ TEST(GamescopeStreamHdr, FramesArePqAndMatchTheSdrPicture) {
   sdr_frame.reset();
   sdr.reset();
 
-  auto hdr = platf::gamescope_stream::display(platf::mem_type_e::vaapi, stream_config(socket, true));
+  auto hdr = open_stream(stream_config(socket, true));
   ASSERT_TRUE(hdr);
   ASSERT_TRUE(hdr->is_hdr());
   SS_HDR_METADATA metadata;
@@ -135,6 +147,8 @@ TEST(GamescopeStreamHdr, CaptureReadinessEncodesHdr) {
   if (!socket) {
     GTEST_SKIP() << "Set ARES_STREAM_TEST_SOCKET to a gamescope started with --ares-hdr --hdr-enabled";
   }
+  // NVENC imports the frames through GBM and EGL; Ares loads libgbm at platform start.
+  ASSERT_EQ(gbm::init(), 0);
   ASSERT_EQ(video::probe_encoders_without_display(), 0);
   auto config = stream_config(socket, true);
   std::string failure;

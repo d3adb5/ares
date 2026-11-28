@@ -3,15 +3,17 @@
  * @brief Zero-copy capture from a Gamescope running `--backend ares`.
  *
  * Gamescope composites into a pool of dma-bufs it shares over a Unix socket
- * (ares_stream_v1.h) and sends a fence with each frame. The frames take the
- * same EGL import and VA-API path as a Hermes-KMS capture, and their colour
- * (SDR, or PQ/BT.2020 with HDR metadata) the same snapshot type.
+ * (ares_stream_v1.h) and sends a fence with each frame. VA-API encodes the
+ * buffers as they are; NVENC gets them through the EGL import into CUDA that
+ * a Hermes-KMS capture on NVIDIA uses. Their colour (SDR, or PQ/BT.2020 with
+ * HDR metadata) is the same snapshot type.
  */
 #include "gamescope_stream.h"
 
 #include "graphics.h"
 #include "hermes_kms_color.h"
 #include "ares_stream_v1.h"
+#include "cuda.h"
 #include "misc.h"
 #include "src/config.h"
 #include "src/logging.h"
@@ -127,16 +129,29 @@ namespace platf::gamescope_stream {
       }
 
       bool init(mem_type_e memory, const video::config_t &config) {
-        if (memory != mem_type_e::vaapi) {
-          BOOST_LOG(::error) << "Gamescope stream capture needs a VA-API encoder";
-          return false;
-        }
+        mem_type = memory;
         probe_only = config.encoder_probe;
         hdr = config.dynamicRange != 0;
 
-        encode_render_fd.el = open_encode_render_node();
-        if (encode_render_fd.el < 0 || !va::validate(encode_render_fd.el)) {
-          BOOST_LOG(::error) << "Gamescope stream capture: no VA-API GPU to encode on";
+        if (memory == mem_type_e::vaapi) {
+          encode_render_fd.el = open_encode_render_node();
+          if (encode_render_fd.el < 0 || !va::validate(encode_render_fd.el)) {
+            BOOST_LOG(::error) << "Gamescope stream capture: no VA-API GPU to encode on";
+            return false;
+          }
+        }
+#ifdef ARES_BUILD_CUDA
+        else if (memory == mem_type_e::cuda) {
+          // Only to tell whether Gamescope composites on this GPU: the CUDA device opens its own.
+          encode_render_fd.el = open_encode_render_node(true);
+          if (encode_render_fd.el < 0) {
+            BOOST_LOG(::error) << "Gamescope stream capture: no GPU to encode on with NVENC";
+            return false;
+          }
+        }
+#endif
+        else {
+          BOOST_LOG(::error) << "Gamescope stream capture needs a VA-API or NVENC encoder";
           return false;
         }
 
@@ -188,6 +203,11 @@ namespace platf::gamescope_stream {
       }
 
       std::unique_ptr<avcodec_encode_device_t> make_avcodec_encode_device(pix_fmt_e) override {
+#ifdef ARES_BUILD_CUDA
+        if (mem_type == mem_type_e::cuda) {
+          return cuda::make_stream_encode_device(width, height, converted);
+        }
+#endif
         return va::make_stream_encode_device(width, height, dup(encode_render_fd.el), converted);
       }
 
@@ -331,30 +351,60 @@ namespace platf::gamescope_stream {
           return false;
         }
 
-        // Linear: every GPU's EGL imports it, and Gamescope only writes it once. PQ needs
-        // ten bits; 8-bit stays second, for a GPU that cannot export them.
-        struct {
-          ares_client_configure configure;
-          ares_format_modifier formats[2];
-        } request {};
-        request.configure.hdr.type = ARES_CLIENT_CONFIGURE;
-        request.configure.refresh_mhz = refresh_mhz;
-        request.configure.slot_count = pool_slots;
-        request.configure.flags = hdr ? ARES_CONFIGURE_HDR : 0;
+        // PQ needs ten bits; 8-bit stays second, for a GPU that cannot export them.
+        std::vector<ares_format_modifier> formats;
+        for (const std::uint32_t fourcc : {DRM_FORMAT_XBGR2101010, DRM_FORMAT_XRGB8888}) {
+          if (fourcc == DRM_FORMAT_XBGR2101010 && !hdr) {
+            continue;
+          }
+          for (const auto modifier : modifiers_for(fourcc)) {
+            if (formats.size() < ARES_MAX_FORMATS) {
+              formats.push_back({fourcc, 0, modifier});
+            }
+          }
+        }
+
+        ares_client_configure configure {};
+        configure.hdr.type = ARES_CLIENT_CONFIGURE;
+        configure.hdr.size = sizeof(configure) + formats.size() * sizeof(ares_format_modifier);
+        configure.refresh_mhz = refresh_mhz;
+        configure.slot_count = pool_slots;
+        configure.flags = hdr ? ARES_CONFIGURE_HDR : 0;
         // The client's panel, so its HDR metadata and the EDID games read ask for no tone mapping; zero
         // leaves Gamescope's defaults.
         if (const auto client = session_for(socket_path)->client_display(); client.known()) {
-          request.configure.hdr_max_luminance = client.max_luminance;
-          request.configure.hdr_max_frame_average = client.max_frame_average;
-          request.configure.hdr_min_luminance = client.min_luminance;
+          configure.hdr_max_luminance = client.max_luminance;
+          configure.hdr_max_frame_average = client.max_frame_average;
+          configure.hdr_min_luminance = client.min_luminance;
         }
-        request.configure.num_formats = 0;
-        if (hdr) {
-          request.formats[request.configure.num_formats++] = {DRM_FORMAT_XBGR2101010, 0, DRM_FORMAT_MOD_LINEAR};
+        configure.num_formats = static_cast<std::uint32_t>(formats.size());
+
+        std::vector<std::uint8_t> request(configure.hdr.size);
+        std::memcpy(request.data(), &configure, sizeof(configure));
+        std::memcpy(request.data() + sizeof(configure), formats.data(), formats.size() * sizeof(ares_format_modifier));
+        return send_message(request.data(), request.size());
+      }
+
+      /**
+       * The layouts to offer Gamescope for a format, best first. VA-API takes linear: every GPU's
+       * EGL imports it, and Gamescope only writes it once. NVENC takes what the EGL behind its CUDA
+       * device imports as a 2D texture, tiled layouts first: those are the GPU's own, which it
+       * composites into and samples from fastest. NVIDIA's EGL lists linear as external-only, so
+       * there it is not offered at all; linear is left only for when EGL cannot be asked.
+       */
+      std::vector<std::uint64_t> modifiers_for(std::uint32_t fourcc) const {
+#ifdef ARES_BUILD_CUDA
+        if (mem_type == mem_type_e::cuda) {
+          auto modifiers = cuda::importable_modifiers(fourcc);
+          std::ranges::stable_partition(modifiers, [](std::uint64_t modifier) {
+            return modifier != DRM_FORMAT_MOD_LINEAR;
+          });
+          if (!modifiers.empty()) {
+            return modifiers;
+          }
         }
-        request.formats[request.configure.num_formats++] = {DRM_FORMAT_XRGB8888, 0, DRM_FORMAT_MOD_LINEAR};
-        request.configure.hdr.size = sizeof(request.configure) + request.configure.num_formats * sizeof(ares_format_modifier);
-        return send_message(&request, request.configure.hdr.size);
+#endif
+        return {DRM_FORMAT_MOD_LINEAR};
       }
 
       /**
@@ -558,8 +608,9 @@ namespace platf::gamescope_stream {
 
       // A slot goes back once the encoder is past it: its image is free and is not the one it
       // last started on, which it reads until the next begins (the VCN reads the buffer directly,
-      // and the last picture is encoded again when nothing new comes). A dma-buf polls writable
-      // when all its fences have signalled.
+      // NVENC's device converts it again, and the last picture is encoded again when nothing new
+      // comes). A dma-buf polls writable when all its fences have signalled; NVENC's device waits
+      // for its own reads before it moves on.
       void release_finished() {
         const auto reading = converted->load();
         std::erase_if(leases, [&](const lease_t &lease) {
@@ -578,6 +629,7 @@ namespace platf::gamescope_stream {
         });
       }
 
+      mem_type_e mem_type {mem_type_e::vaapi};
       bool probe_only {false};
       bool hdr {false};  ///< Asked Gamescope for PQ.
       bool hello_pq {false};
@@ -595,7 +647,7 @@ namespace platf::gamescope_stream {
       std::deque<lease_t> leases;
       std::uint64_t sequence {};
       const bool poll_events {config::video.gamescope_stream_poll == "events"};
-      std::shared_ptr<va::stream_progress_t> converted {std::make_shared<va::stream_progress_t>(poll_events)};
+      std::shared_ptr<stream_progress_t> converted {std::make_shared<stream_progress_t>(poll_events)};
       bool curtain_drawn {false};
       std::uint64_t late_releases {};  ///< Slots that went back only on the events mode's timeout.
     };

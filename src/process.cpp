@@ -1017,9 +1017,19 @@ namespace proc {
         BOOST_LOG(info) << "[IsolatedSession] Sessions with their own account do not support the Gamescope stream yet; using a Hermes-KMS card.";
         return false;
       }
+      // An NVIDIA GPU encodes the stream's frames with NVENC, which takes them through CUDA. The stream has
+      // no path for other encoders there (a software encoder, or VA-API through nvidia-vaapi-driver).
       if (encode_gpu_vk_device().starts_with("10de:")) {
-        BOOST_LOG(info) << "[IsolatedSession] The Gamescope stream encodes through VA-API only; using a Hermes-KMS card.";
+#ifdef ARES_BUILD_CUDA
+        if (!config::video.encoder.empty() && config::video.encoder != "nvenc") {
+          BOOST_LOG(info) << "[IsolatedSession] The Gamescope stream encodes with NVENC on NVIDIA, not [" << config::video.encoder
+                          << "]; using a Hermes-KMS card.";
+          return false;
+        }
+#else
+        BOOST_LOG(info) << "[IsolatedSession] This Ares was built without CUDA, which the Gamescope stream needs to encode with NVENC; using a Hermes-KMS card.";
         return false;
+#endif
       }
       const auto binary = find_gamescope().binary;
       const auto help = binary.empty() ? std::nullopt : gamescope_help_text(binary);

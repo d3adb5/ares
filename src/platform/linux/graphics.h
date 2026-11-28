@@ -5,8 +5,10 @@
 #pragma once
 
 // standard includes
+#include <cstdint>
 #include <optional>
 #include <string_view>
+#include <vector>
 
 // lib includes
 #include <glad/egl.h>
@@ -245,6 +247,13 @@ namespace egl {
       display_t::pointer egl_display,
       const surface_descriptor_t &xrgb
     );
+
+  /**
+   * @brief The explicit modifiers egl_display imports fourcc with as a GL_TEXTURE_2D,
+   * which import_source() binds: external-only ones are left out. Empty when the
+   * driver lists none or cannot be asked.
+   */
+  std::vector<std::uint64_t> importable_modifiers(display_t::pointer egl_display, std::uint32_t fourcc);
 
   rgb_t create_blank(platf::img_t &img);
 

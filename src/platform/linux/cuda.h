@@ -20,6 +20,7 @@
 namespace platf {
   struct avcodec_encode_device_t;
   struct img_t;
+  struct stream_progress_t;
 }  // namespace platf
 
 namespace cuda {
@@ -47,6 +48,26 @@ namespace cuda {
    * @return FFmpeg encoding device context.
    */
   std::unique_ptr<platf::avcodec_encode_device_t> make_avcodec_gl_encode_device(int width, int height, int offset_x, int offset_y);
+
+  /**
+   * @brief Create a GL->CUDA encoding device for Gamescope's stream.
+   * @details Its frames stay in dma-bufs that Gamescope lends to capture. Each
+   * one is imported through EGL and converted into the NVENC frame, then the
+   * device waits for that copy, so a buffer is free again once the encoder has
+   * gone on to the next. It reports that in converted, as the VA-API device does.
+   * @param width Width of captured frames.
+   * @param height Height of captured frames.
+   * @param converted Where the sequence number of the frame the encoder went on to last is stored.
+   * @return FFmpeg encoding device context.
+   */
+  std::unique_ptr<platf::avcodec_encode_device_t> make_stream_encode_device(int width, int height, std::shared_ptr<platf::stream_progress_t> converted);
+
+  /**
+   * @brief The modifiers the GL->CUDA devices import a DRM format with, on the GPU NVENC encodes on.
+   * @param fourcc DRM format.
+   * @return EGL's list, without external-only modifiers; empty when it cannot be asked.
+   */
+  std::vector<std::uint64_t> importable_modifiers(std::uint32_t fourcc);
 
   int init();
 

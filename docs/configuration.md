@@ -1736,7 +1736,9 @@ enabled. An app's <code>isolation-method</code> overrides it.
     needs no virtual display, and paints as soon as the game's frame is
     ready, which makes it the lowest-latency method. HDR sessions and
     sessions with their own account use <code>gamescope</code> instead. An
-    app with no command gets the <code>kwin_virtual</code> desktop.</li>
+    app with no command gets the <code>kwin_virtual</code> desktop.
+    VA-API encodes the frames as Gamescope wrote them; NVENC (NVIDIA)
+    imports them into CUDA on the GPU, which needs Ares built with CUDA.</li>
     <li><code>gamescope</code>: Gamescope with a virtual display. The
     app runs alone on its own Hermes-KMS card and private DRM seat. An
     app with no command gets the <code>kwin_virtual</code> desktop.</li>

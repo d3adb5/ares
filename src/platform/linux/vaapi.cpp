@@ -11,7 +11,6 @@
 #include <mutex>
 #include <sstream>
 #include <string>
-#include <sys/eventfd.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -492,7 +491,7 @@ namespace va {
    */
   class va_efc_t: public va_vram_t {
   public:
-    explicit va_efc_t(std::shared_ptr<stream_progress_t> converted):
+    explicit va_efc_t(std::shared_ptr<platf::stream_progress_t> converted):
         converted {std::move(converted)} {
     }
 
@@ -662,7 +661,7 @@ namespace va {
     static inline std::mutex hooks_mutex;
     static inline std::map<VADriverContextP, va_efc_t *> hooks;
 
-    std::shared_ptr<stream_progress_t> converted;
+    std::shared_ptr<platf::stream_progress_t> converted;
     VADriverContextP driver {nullptr};
     decltype(VADriverVTable::vaBeginPicture) begin_picture {nullptr};
     std::map<ino_t, VASurfaceID> surfaces;
@@ -892,24 +891,7 @@ namespace va {
     }
   }
 
-  stream_progress_t::stream_progress_t(bool events):
-      wake {events ? eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC) : -1} {}
-
-  stream_progress_t::~stream_progress_t() {
-    if (wake >= 0) {
-      close(wake);
-    }
-  }
-
-  void stream_progress_t::store(std::uint64_t value) {
-    sequence.store(value);
-    if (wake >= 0) {
-      const std::uint64_t one = 1;
-      (void) !write(wake, &one, sizeof(one));
-    }
-  }
-
-  std::unique_ptr<platf::avcodec_encode_device_t> make_stream_encode_device(int width, int height, file_t &&card, std::shared_ptr<stream_progress_t> converted) {
+  std::unique_ptr<platf::avcodec_encode_device_t> make_stream_encode_device(int width, int height, file_t &&card, std::shared_ptr<platf::stream_progress_t> converted) {
     auto device = std::make_unique<va_efc_t>(std::move(converted));
     if (device->init(width, height, std::move(card), 0, 0)) {
       return nullptr;
