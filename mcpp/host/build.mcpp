@@ -1,8 +1,12 @@
 #include <array>
+#include <cctype>
+#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <format>
 #include <iomanip>
+#include <iostream>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -117,6 +121,28 @@ namespace {
     mcpp::link_flag("-lnuma");
   }
 
+  /** The architectures nvcc compiles for ("75", "120", ...), from --list-gpu-arch; empty when it cannot say. */
+  std::set<std::string> nvcc_architectures(const std::filesystem::path &nvcc) {
+    std::set<std::string> result;
+    const auto command = std::format("'{}' --list-gpu-arch 2>/dev/null", nvcc.string());
+    FILE *pipe = popen(command.c_str(), "r");
+    if (!pipe) {
+      return result;
+    }
+    std::array<char, 128> line {};
+    while (std::fgets(line.data(), line.size(), pipe)) {
+      std::string_view entry {line.data()};
+      while (!entry.empty() && std::isspace(static_cast<unsigned char>(entry.back()))) {
+        entry.remove_suffix(1);
+      }
+      if (entry.starts_with("compute_")) {
+        result.emplace(entry.substr(8));
+      }
+    }
+    pclose(pipe);
+    return result;
+  }
+
   void add_cuda_kernel(const std::filesystem::path &root, const std::filesystem::path &out) {
     namespace fs = std::filesystem;
 
@@ -162,8 +188,15 @@ namespace {
       action.arg(std::format("-Xcompiler=-B{}/", binutils.string()).c_str());
     }
 
-    // Preserve the GPU coverage of Ares's CUDA 12.9 release toolchain.
+    // Preserve the GPU coverage of Ares's CUDA 12.9 release toolchain. A newer toolkit cannot
+    // build for some of it (CUDA 13 dropped Maxwell, Pascal and Volta), so a local build with one
+    // leaves out what its nvcc does not list rather than failing.
+    const auto supported = nvcc_architectures(nvcc);
     for (const char *arch : {"50", "52", "53", "60", "61", "62", "70", "72", "75", "80", "86", "87", "89", "90", "100", "101", "103", "120", "121"}) {
+      if (!supported.empty() && !supported.contains(arch)) {
+        std::cerr << "warning: " << nvcc.string() << " cannot build for compute_" << arch << "; its CUDA kernels will not run on those GPUs\n";
+        continue;
+      }
       const std::string option = std::format("--generate-code=arch=compute_{},code=[compute_{},sm_{}]", arch, arch, arch);
       action.arg(option.c_str());
     }
