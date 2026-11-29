@@ -223,3 +223,16 @@ high as long as the encoder is used.
 
 ### Gamescope compatibility
 Some users have reported stuttering issues when streaming games running within Gamescope.
+
+### A game says the Steam overlay is disabled
+In an isolated Gamescope session the Steam button opens Steam's menu over a game, yet some games (LEGO Voyagers,
+inviting a friend) report the overlay as disabled. A game's Steam client reports the overlay on only when `SteamOS`
+is in its environment; otherwise it asks the in-game overlay, which waits for frames Steam draws in its own window
+under Gamescope. Set that game's launch options in Steam to:
+
+```
+SteamOS=1 %command%
+```
+
+Running Steam with `-steamos3` sets it for every game too, but turns Steam's whole interface into SteamOS'
+(Steam Deck notices, the `steamdeck_stable` client branch).
