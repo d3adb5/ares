@@ -121,6 +121,7 @@ jq -cn --arg path "$work/ares" '{kind:"mcpp.result",data:{status:"ok",artifacts:
 "$stager" --mcpp "$work/result payload" --result "$pointer" --result "$tools" --libdir lib/x86_64-linux-gnu > "$work/result.list"
 grep -Fxq 'usr/bin/ares-gamemode' "$work/result.list"
 cmp "$work/result payload/usr/bin/ares" "$work/payload-lib-x86_64-linux-gnu/usr/bin/ares"
+reject_stage '--tray needs ares-tray' --result "$pointer" --result "$tools" --libdir lib/x86_64-linux-gnu --tray
 
 reject_stage 'Ares must have install RUNPATH /usr/lib64/ares' "${explicit[@]}" --libdir lib64
 reject_stage 'PyroWave stage prefix differs from the host-linked SDK' "${explicit[@]}" \

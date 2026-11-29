@@ -114,6 +114,17 @@ _mcpp_environment() {
     fi
 }
 
+# Copy the last mcpp build's result.json and resolution.json to $1. They live
+# in a directory per build configuration, and the next build in the same
+# configuration replaces them: ares-tray is built in ares-host's.
+_keep_mcpp_result() {
+    local result
+    result="$(jq -er '.data.result' target/.last-result.json)"
+    rm -rf -- "$1"
+    install -d -- "$1"
+    cp -- "${result}" "$(dirname -- "${result}")/resolution.json" "$1/"
+}
+
 prepare() {
     cd "${startdir}"
     if [[ ! -f third-party/moonlight-common-c/enet/include/enet/enet.h ]]; then
@@ -177,11 +188,16 @@ build() {
     fi
 
     mcpp build --offline --profile arch-package -p ares-host --features "${features}"
-    jq -er '.data.result' target/.last-result.json > "${srcdir}/ares-host-result.path"
+    _keep_mcpp_result "${srcdir}/mcpp-results/host"
+
+    # On its own: a build that spans two configurations names only one of them
+    # in .last-result.json, and ares-tray's is not the other tools'.
+    mcpp build --offline --profile arch-package -p ares-tray
+    _keep_mcpp_result "${srcdir}/mcpp-results/tray"
 
     mcpp build --offline --profile arch-package -p ares-kms-card-broker \
-      -p ares-session-broker -p ares-detached-session -p ares-gamemode -p ares-tray
-    jq -er '.data.result' target/.last-result.json > "${srcdir}/ares-tools-result.path"
+      -p ares-session-broker -p ares-detached-session -p ares-gamemode
+    _keep_mcpp_result "${srcdir}/mcpp-results/tools"
 }
 
 package() {
@@ -191,8 +207,9 @@ package() {
     (
       trap 'rm -rf -- "${staging}"' EXIT
       packaging/linux/stage-install.sh --mcpp "${staging}/payload" \
-        --result "$(<"${srcdir}/ares-host-result.path")" \
-        --result "$(<"${srcdir}/ares-tools-result.path")" \
+        --result "${srcdir}/mcpp-results/host/result.json" \
+        --result "${srcdir}/mcpp-results/tray/result.json" \
+        --result "${srcdir}/mcpp-results/tools/result.json" \
         --pyrowave-prefix "${srcdir}/ares-pyrowave-sdk/install" --libdir lib --tray
       cp -a "${staging}/payload/." "${pkgdir}/"
     )
