@@ -132,6 +132,12 @@ export default defineComponent({
   computed: {
     librarySelectable(): LibraryGame[] {
       return this.libraryGames.filter(game => !game.added);
+    },
+    // gamescope::steam_mode_default_args and default_args.
+    gamescopeDefaultArgs(): string {
+      const mode = this.editForm['gamescope-steam-mode'];
+      const steamMode = mode === 'on' || ((mode || 'auto') === 'auto' && this.runsSteam(this.editForm.cmd));
+      return steamMode ? "--expose-wayland" : "--expose-wayland --force-windows-fullscreen";
     }
   },
   created() {
@@ -1024,7 +1030,7 @@ export default defineComponent({
         <div class="mb-3" v-if="platform === 'linux' && editForm['isolation-method'] !== 'kwin_virtual'">
           <label for="gamescopeArgs" class="form-label">{{ $t('apps.gamescope_args') }}</label>
           <input type="text" class="form-control monospace" id="gamescopeArgs" v-model="editForm['gamescope-args']"
-                 placeholder="--expose-wayland --force-windows-fullscreen" />
+                 :placeholder="gamescopeDefaultArgs" />
           <div class="form-text">{{ $t('apps.gamescope_args_desc') }}</div>
         </div>
         <!-- how long an isolated session has to show its first frame -->

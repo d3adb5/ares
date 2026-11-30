@@ -265,8 +265,10 @@ Three fields tune it:
   overlay, and games run on their own Xwayland so the overlay cannot take
   their X focus (Wine games minimize when it does). App windows without a Steam
   app ID cannot take focus in Steam mode. Off passes `--xwayland-count 1`.
-- `gamescope-args`: replaces the default
-  `--expose-wayland --force-windows-fullscreen`; empty keeps it. These flags
+- `gamescope-args`: replaces the default flags, `--expose-wayland` in Steam
+  mode and `--expose-wayland --force-windows-fullscreen` otherwise; empty keeps
+  them. Steam mode leaves game windows their own size, as SteamOS does: Gamescope
+  scales a smaller window up to the stream. These flags
   come after the Steam mode ones, so e.g. `--xwayland-count 1` overrides it.
   Like `cmd` here, the line is split on whitespace; quotes are not interpreted.
 - `first-frame-timeout` (seconds, `0` by default): how long the session has to

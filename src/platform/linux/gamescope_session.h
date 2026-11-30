@@ -227,6 +227,16 @@ namespace platf::gamescope {
   /// The optional flags an application session gets when its app sets none.
   constexpr std::string_view default_args {"--expose-wayland --force-windows-fullscreen"};
 
+  /**
+   * The same in Steam mode, which runs Steam's games as SteamOS does: without
+   * --force-windows-fullscreen. Steam's own window asks to be fullscreen, and
+   * Gamescope scales a game's smaller window to fit. Forcing that window to the
+   * output size instead leaves a Wine game that keeps its own resolution, e.g.
+   * a Unity game whose saved resolution is an index into another display's
+   * mode list, drawing in the window's top left corner.
+   */
+  constexpr std::string_view steam_mode_default_args {"--expose-wayland"};
+
   // Call with the same parsed argument tokens run_command() will receive.
   // A per-app option must not redirect an isolated compositor to the host's
   // KMS card/backend, or replace the negotiated mode and connector.
@@ -283,7 +293,7 @@ namespace platf::gamescope {
     bool hdr = false;  ///< Offer the stream's games HDR10 from the start; stream only.
     std::string vk_device;  ///< The GPU to render on, as vendor:device; empty lets Gamescope pick.
     bool steam_mode = false;
-    std::string args;  ///< The app's gamescope-args; empty means default_args.
+    std::string args;  ///< The app's gamescope-args; empty means the mode's defaults.
     std::string command;  ///< What runs inside Gamescope, after --.
   };
 
@@ -328,7 +338,11 @@ namespace platf::gamescope {
     }
     command += launch.steam_mode ? " -e --xwayland-count 2" : " --xwayland-count 1";
     command += " ";
-    command += launch.args.empty() ? std::string {default_args} : launch.args;
+    if (!launch.args.empty()) {
+      command += launch.args;
+    } else {
+      command += launch.steam_mode ? steam_mode_default_args : default_args;
+    }
     if (!launch.connector.empty()) {
       command += " -O " + launch.connector;
     }

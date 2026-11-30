@@ -106,9 +106,21 @@ namespace {
     EXPECT_EQ(
       launch_command(session(drm_selector_e::drm_device, true)),
       "gamescope --backend=drm -W 1920 -H 1080 -w 1920 -h 1080 -r 120 --drm-device /dev/dri/card3 "
-      "-e --xwayland-count 2 --expose-wayland --force-windows-fullscreen -O Virtual-2 "
+      "-e --xwayland-count 2 --expose-wayland -O Virtual-2 "
       "-- steam -gamepadui"
     );
+  }
+
+  TEST(GamescopeSession, SteamModeLeavesGameWindowsTheirSize) {
+    // As on SteamOS: Gamescope scales a smaller game window up to the output.
+    // Forced to the output's size, a Wine game that keeps its own resolution
+    // draws only in that window's top left corner.
+    const auto steam = launch_command(session(drm_selector_e::drm_device, true));
+    EXPECT_EQ(steam.find("--force-windows-fullscreen"), std::string::npos);
+    EXPECT_NE(steam.find(" --expose-wayland "), std::string::npos);
+
+    const auto other = launch_command(session(drm_selector_e::drm_device, false));
+    EXPECT_NE(other.find(" --expose-wayland --force-windows-fullscreen "), std::string::npos);
   }
 
   TEST(GamescopeSession, AppFlagsReplaceTheDefaultsAfterSteamMode) {

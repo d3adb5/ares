@@ -93,7 +93,7 @@ layer.
 | Setting | Values | Effect |
 | --- | --- | --- |
 | `gamescope-steam-mode` | `auto` / `on` / `off` | `-e` and a second Xwayland; `auto` when `cmd` runs `steam` |
-| `gamescope-args` | flags | replaces `--expose-wayland --force-windows-fullscreen` |
+| `gamescope-args` | flags | replaces `--expose-wayland` (Steam mode) or `--expose-wayland --force-windows-fullscreen` |
 | `first-frame-timeout` | seconds | time to the first frame; `0` = 30 s (application), 5 s (desktop) |
 | `isolate-devices` | `auto` / `on` / `off` | private `/dev`; `auto` when Ares has the capabilities |
 | `isolate-sound` | `auto` / `on` / `off` | no `/dev/snd` |
