@@ -6,6 +6,7 @@
 
 // standard includes
 #include <array>
+#include <mutex>
 
 // lib includes
 #include <list>
@@ -142,11 +143,16 @@ namespace crypto {
 
     void clear();
 
+    /**
+     * Safe to call from several threads at once, and while the chain is
+     * rebuilt: nvhttp's server and confighttp's Hestia server verify their
+     * clients on threads of their own.
+     */
     const char *verify(x509_t::element_type *cert, p_named_cert_t& named_cert_out);
 
   private:
+    std::mutex _mutex;  ///< Guards _certs.
     std::vector<std::pair<p_named_cert_t, x509_store_t>> _certs;
-    x509_store_ctx_t _cert_ctx;
   };
 
   namespace cipher {
