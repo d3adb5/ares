@@ -160,6 +160,8 @@ Every earlier release is affected, and so is every nightly built before it.
   Input then has no controller.
 
 ### Changed
+- Refine the Web UI with tinted cards, a purple-to-blue header, and colored icons. Add space above readiness alerts and remove external-link arrows.
+- Label the pairing and client permissions tab Device Management.
 - Refine the Web UI with tinted cards, a purple-to-blue header, wider title spacing, and colored icons. Add space above readiness alerts and remove external-link arrows.
 - Draw solid bandwidth traces, mark sampling gaps, and highlight client-reported video frame loss.
 - Use a landscape tablet icon and distinct device colors in the Paired devices list.
