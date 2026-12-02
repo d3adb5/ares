@@ -2204,11 +2204,11 @@ namespace stream {
   }
 
   void videoThread(session_t *session) {
-    // If this is the first stop (the video handshake never completed), record
-    // it as a handshake failure. If the session already stopped for another
-    // reason, stop() keeps that earlier reason.
+    // A first stop before the video handshake completed is a handshake failure; after it, capture ended on the host
+    // (the app quit). If the session already stopped for another reason, stop() keeps that earlier reason.
+    auto reason = session::termination_reason_e::HANDSHAKE_FAILED;
     auto fg = util::fail_guard([&]() {
-      session::stop(*session, session::termination_reason_e::HANDSHAKE_FAILED);
+      session::stop(*session, reason);
     });
 
     while_starting_do_nothing(session->state);
@@ -2218,6 +2218,7 @@ namespace stream {
     if (error < 0) {
       return;
     }
+    reason = session::termination_reason_e::SERVER_STOPPED;
 
     // Enable local prioritization and QoS tagging on video traffic if requested by the client
     auto address = session->video.peer.address();
@@ -2228,8 +2229,9 @@ namespace stream {
   }
 
   void audioThread(session_t *session) {
+    auto reason = session::termination_reason_e::HANDSHAKE_FAILED;
     auto fg = util::fail_guard([&]() {
-      session::stop(*session, session::termination_reason_e::HANDSHAKE_FAILED);
+      session::stop(*session, reason);
     });
 
     while_starting_do_nothing(session->state);
@@ -2239,6 +2241,7 @@ namespace stream {
     if (error < 0) {
       return;
     }
+    reason = session::termination_reason_e::SERVER_STOPPED;
 
     // Enable local prioritization and QoS tagging on audio traffic if requested by the client
     auto address = session->audio.peer.address();

@@ -69,7 +69,7 @@ namespace stream {
       CLIENT_LOST,  ///< Client stopped responding (ping timeout / network loss)
       HANDSHAKE_FAILED,  ///< Video/audio handshake never completed
       PROTOCOL_ERROR,  ///< Malformed/failed control-stream exchange
-      SERVER_STOPPED,  ///< Host stopped the session (API stop, shutdown)
+      SERVER_STOPPED,  ///< Host stopped the session (API stop, shutdown, the app quit)
       PERMISSION_REVOKED,  ///< View permission was revoked mid-session
     };
 
