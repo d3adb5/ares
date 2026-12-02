@@ -408,6 +408,20 @@ namespace proc {
       return environ.starts_with("ARES_CLIENT_UUID=") || environ.find(std::string_view {"\0ARES_CLIENT_UUID=", 18}) != std::string::npos;
     }
 
+    /// Steam's game reapers in Ares' sessions: never a game of the desktop's Steam.
+    std::vector<std::pair<long, std::uint32_t>> session_game_reapers() {
+      auto reapers = steam_library::game_reapers();
+      std::erase_if(reapers, [](const auto &reaper) {
+        return !started_by_ares(static_cast<pid_t>(reaper.first));
+      });
+      return reapers;
+    }
+
+    /// The games Steam runs in Ares' sessions.
+    std::vector<std::uint32_t> session_games() {
+      return steam_library::appids_of(session_game_reapers());
+    }
+
     /// The pid of a Steam client, native or Flatpak, running outside Ares' sessions, 0 if none.
     pid_t desktop_steam_pid() {
       const char *home = std::getenv("HOME");
@@ -1835,27 +1849,59 @@ namespace proc {
       return true;
     }
 
-    /// Ends the game Steam runs as Steam's Stop does: its reaper's whole tree, by force after 10 s. Steam stays.
-    void quit_steam_game() {
-      const long reaper = steam_library::game_reaper(0);
-      if (!reaper) {
+    /// Set from a quit's request until its games are gone: a launch meanwhile waits for them (wait_for_game_quit).
+    std::atomic_bool steam_games_quitting {false};
+
+    /// Ends the games Steam runs as Steam's Stop does: each reaper's whole tree, by force after 10 s. Steam stays.
+    void quit_steam_games() {
+      auto done = util::fail_guard([]() {
+        steam_games_quitting.store(false);
+      });
+      const auto reapers = session_game_reapers();
+      if (reapers.empty()) {
         return;
       }
-      BOOST_LOG(info) << "[IsolatedSession] Quitting the game Steam runs (reaper " << reaper << "); Steam stays.";
-      const auto signal_tree = [reaper](int signal) {
-        for (const auto pid : steam_library::process_tree(reaper)) {
-          ::kill(static_cast<pid_t>(pid), signal);
+      const auto signal_trees = [&reapers](int signal) {
+        for (const auto &[reaper, appid] : reapers) {
+          for (const auto pid : steam_library::process_tree(reaper)) {
+            ::kill(static_cast<pid_t>(pid), signal);
+          }
         }
       };
-      signal_tree(SIGTERM);
+      const auto alive = [&reapers]() {
+        return std::ranges::any_of(reapers, [](const auto &reaper) {
+          return steam_library::is_reaper(reaper.second, "/proc/" + std::to_string(reaper.first));
+        });
+      };
+      for (const auto &[reaper, appid] : reapers) {
+        BOOST_LOG(info) << "[IsolatedSession] Quitting the game Steam runs (app " << appid << ", reaper " << reaper << "); Steam stays.";
+      }
+      signal_trees(SIGTERM);
       const auto deadline = std::chrono::steady_clock::now() + 10s;
-      while (steam_library::is_reaper(0, "/proc/" + std::to_string(reaper)) && std::chrono::steady_clock::now() < deadline) {
+      while (alive() && std::chrono::steady_clock::now() < deadline) {
         std::this_thread::sleep_for(100ms);
       }
-      if (steam_library::is_reaper(0, "/proc/" + std::to_string(reaper))) {
+      if (alive()) {
         BOOST_LOG(warning) << "[IsolatedSession] The game ignored SIGTERM for 10 s; killing it.";
-        signal_tree(SIGKILL);
+        signal_trees(SIGKILL);
       }
+    }
+
+    void quit_steam_games_soon() {
+      steam_games_quitting.store(true);
+      std::thread(quit_steam_games).detach();
+    }
+
+    /// Waits up to 15 s for a quit in progress; then a second more for Steam to see its game gone.
+    void wait_for_game_quit() {
+      if (!steam_games_quitting.load()) {
+        return;
+      }
+      BOOST_LOG(info) << "[IsolatedSession] Waiting for the game being quit to end before the launch.";
+      for (const auto until = std::chrono::steady_clock::now() + 15s; steam_games_quitting.load() && std::chrono::steady_clock::now() < until;) {
+        std::this_thread::sleep_for(100ms);
+      }
+      std::this_thread::sleep_for(1s);
     }
 
     bool isolated_runtime_running(const std::shared_ptr<isolated_runtime_t> &runtime) {
@@ -2091,6 +2137,57 @@ namespace proc {
       const auto runtime = find_kept_steam_locked();
       const std::chrono::steady_clock::time_point parked {std::chrono::steady_clock::duration {runtime ? runtime->parked_at.load() : 0}};
       return runtime && runtime->client_uuid == client_uuid && std::chrono::steady_clock::now() - parked < 30s ? runtime : nullptr;
+    }
+
+    struct kept_game_t {
+      std::shared_ptr<isolated_runtime_t> runtime;
+      ctx_t app;  ///< the entry of the game it runs
+    };
+
+    /**
+     * @brief The Steam kept running with a game its client left running, and that game's entry.
+     *
+     * Any client sees it as its running app (serverinfo, /resume, /cancel), as Moonlight-style clients expect: the same
+     * entry resumes it, another one asks the user to quit it first. A game the library doesn't list (started in Big
+     * Picture) is reported as the Steam entry.
+     */
+    std::optional<kept_game_t> find_kept_game() {
+      // Being quit, it is gone already: clients check that /cancel worked through serverinfo right after it.
+      if (steam_games_quitting.load()) {
+        return std::nullopt;
+      }
+      std::shared_ptr<isolated_runtime_t> runtime;
+      ctx_t kept_app;
+      {
+        std::lock_guard<std::mutex> lock(isolated_runtimes_mutex);
+        runtime = find_kept_steam_locked();
+        if (!runtime) {
+          return std::nullopt;
+        }
+        kept_app = runtime->app;
+      }
+      const auto entry = kept_app.steam_appid.empty() ? std::nullopt : steam_library::parse_appid(kept_app.steam_appid);
+      const auto game = steam_library::reported_game(entry, session_games());
+      if (!game) {
+        return std::nullopt;
+      }
+      if (game == entry) {
+        return kept_game_t {runtime, kept_app};
+      }
+      const auto &apps = proc.get_apps();
+      const auto listed = std::ranges::find_if(apps, [&game](const ctx_t &app) {
+        return !app.steam_appid.empty() && steam_library::parse_appid(app.steam_appid) == game;
+      });
+      if (listed != apps.end()) {
+        return kept_game_t {runtime, *listed};
+      }
+      if (kept_app.steam_appid.empty()) {
+        return kept_game_t {runtime, kept_app};
+      }
+      const auto steam = std::ranges::find_if(apps, [](const ctx_t &app) {
+        return app.steam_appid.empty() && app.steam_keep_running && runs_steam(app) && !app.host_session;
+      });
+      return steam != apps.end() ? std::optional {kept_game_t {runtime, *steam}} : std::nullopt;
     }
   }  // namespace
 
@@ -2726,11 +2823,14 @@ namespace proc {
   /**
    * @brief Give a runtime kept warm to a new launch of its client: another game of the library, or the Steam entry.
    *
-   * Steam is up already, so the game is asked of it at once (steam_game_ended sends it); the Steam entry just shows
+   * Steam is up already, so the game is asked of it at once (steam_game_ended sends it) unless it still runs; the Steam entry shows
    * Big Picture where Steam was left. The runtime keeps its registry id, as for a resume.
    */
   static bool adopt_warm_runtime(const std::shared_ptr<isolated_runtime_t> &runtime, const ctx_t &app, rtsp_stream::launch_session_t &launch_session) {
     const bool hide = !app.steam_appid.empty() && app.steam_hide;
+    // A game still running (its client left without quitting it) is resumed: asked again, Steam says "Game already running".
+    const auto wanted = app.steam_appid.empty() ? std::nullopt : steam_library::parse_appid(app.steam_appid);
+    const long running = wanted ? steam_library::game_reaper(*wanted) : 0;
     {
       std::lock_guard<std::mutex> lock(isolated_runtimes_mutex);
       const auto it = isolated_runtimes.find(runtime->launch_session_id);
@@ -2743,8 +2843,8 @@ namespace proc {
       runtime->client_uuid = launch_session.unique_id;
       runtime->client_name = launch_session.device_name;
       runtime->warm_reused = true;
-      runtime->game_sent = false;
-      runtime->game_reaper = 0;
+      runtime->game_sent = running != 0;
+      runtime->game_reaper = running;
       runtime->game_ended = false;
       runtime->game_scanned_at = {};
       runtime->game_watch = steam_library::game_watch_t {};
@@ -2776,7 +2876,8 @@ namespace proc {
       launch_session.client_do_cmds.clear();
       launch_session.client_undo_cmds.clear();
     }
-    BOOST_LOG(info) << "[IsolatedSession] " << app.name << " takes over " << runtime->runtime_id << ", kept warm with its Steam.";
+    BOOST_LOG(info) << "[IsolatedSession] " << app.name << " takes over " << runtime->runtime_id << ", kept warm with its Steam"
+                    << (running ? "; the game still runs there: resuming it, not launching it again." : ".");
     return true;
   }
 #endif
@@ -2833,6 +2934,7 @@ namespace proc {
         }
         std::this_thread::sleep_for(200ms);
       }
+      wait_for_game_quit();  // the client's quit before this launch (Moonlight's quit-and-launch)
       std::shared_ptr<isolated_runtime_t> kept;
       {
         std::lock_guard<std::mutex> lock(isolated_runtimes_mutex);
@@ -2842,6 +2944,14 @@ namespace proc {
         const bool fits = kept->warm_key == steam_warm_key(app, *launch_session);
         // A game left running is never stopped for a mode: the stream gets Gamescope's.
         const bool game = steam_library::any_game_running();
+        const auto wanted = app.steam_appid.empty() ? std::nullopt : steam_library::parse_appid(app.steam_appid);
+        if (game && steam_library::kept_launch(wanted, session_games()) == steam_library::kept_launch_e::busy) {
+          // Steam would run both, or say "Game already running"; the client is told what to quit instead.
+          const auto other = find_kept_game();
+          launch_session->launch_error_message = (other ? other->app.name : "Another game"s) + " is still running on the host; quit it first.";
+          BOOST_LOG(info) << "[IsolatedSession] Not launching " << app.name << ": " << launch_session->launch_error_message;
+          return 400;
+        }
         if (!fits && game) {
           BOOST_LOG(warning) << "[IsolatedSession] " << kept->runtime_id << " runs a game in another mode; taking it over as it is.";
         }
@@ -4133,6 +4243,15 @@ namespace proc {
       if (!runtime) {
         runtime = find_just_left_locked(client_uuid);
       }
+    }
+    if (!runtime) {
+      // The game a client left running in the kept Steam, which it sees as its app.
+      if (const auto kept = find_kept_game()) {
+        runtime = kept->runtime;
+      }
+    }
+    {
+      std::lock_guard<std::mutex> lock(isolated_runtimes_mutex);
       // Quitting a Steam kept running quits only its game.
       keep_steam = runtime && runtime->app.steam_keep_running && runs_steam(runtime->app) && !runtime->account &&
                    !runtime->gamescope_stream_socket.empty() && !runtime->stopping.load();
@@ -4142,17 +4261,22 @@ namespace proc {
     }
     if (keep_steam) {
       park_warm(runtime);
-      std::thread(quit_steam_game).detach();
+      quit_steam_games_soon();
       return;
     }
     stop_isolated_runtime(runtime);
   }
 
   bool proc_t::isolated_client_present(const std::string &client_uuid) {
-    std::lock_guard<std::mutex> lock(isolated_runtimes_mutex);
-    return isolated_launching_clients.contains(client_uuid) ||
-           find_isolated_client_locked(client_uuid) != nullptr ||
-           find_just_left_locked(client_uuid) != nullptr;
+    {
+      std::lock_guard<std::mutex> lock(isolated_runtimes_mutex);
+      if (isolated_launching_clients.contains(client_uuid) ||
+          find_isolated_client_locked(client_uuid) != nullptr ||
+          find_just_left_locked(client_uuid) != nullptr) {
+        return true;
+      }
+    }
+    return find_kept_game().has_value();
   }
 
   void proc_t::terminate_all_isolated() {
@@ -4181,7 +4305,8 @@ namespace proc {
       runtime = find_isolated_client_locked(client_uuid);
     }
     if (!runtime) {
-      return 0;
+      const auto kept = find_kept_game();
+      return kept ? util::from_view(kept->app.id) : 0;
     }
     const bool active = isolated_runtime_running(runtime);
     {
@@ -4207,6 +4332,10 @@ namespace proc {
     {
       std::lock_guard<std::mutex> lock(isolated_runtimes_mutex);
       runtime = find_isolated_client_locked(client_uuid);
+    }
+    if (!runtime) {
+      const auto kept = find_kept_game();
+      return kept ? kept->app.uuid : std::string {};
     }
     if (!isolated_runtime_running(runtime) || runtime->warm.load()) {
       return {};
@@ -4390,6 +4519,13 @@ namespace proc {
       std::lock_guard<std::mutex> lock(isolated_runtimes_mutex);
       runtime = find_isolated_client_locked(launch_session->unique_id);
     }
+#ifndef _WIN32
+    if (!runtime) {
+      // The game left running in the kept Steam: the client takes it over as it is.
+      const auto kept = find_kept_game();
+      return kept && isolated_runtime_running(kept->runtime) && adopt_warm_runtime(kept->runtime, kept->app, *launch_session);
+    }
+#endif
     if (!isolated_runtime_running(runtime)) {
       if (runtime) {
         bool removed = false;

@@ -607,16 +607,15 @@ namespace steam_library {
   }
 
   /**
-   * Whether a process is Steam's reaper of the game: "reaper SteamLaunch AppId=<id> -- <the game>"; with appid 0, of
-   * any game. Not the one of its install script ("... AppId=<id> Install=1 -- ... iscriptevaluator.exe"), which Steam
+   * The game whose reaper a process is: "reaper SteamLaunch AppId=<id> -- <the game>"; nullopt for anything else.
+   * Not the one of its install script ("... AppId=<id> Install=1 -- ... iscriptevaluator.exe"), which Steam
    * runs and ends seconds before the game on a first launch after an update.
    */
-  inline bool is_reaper(std::uint32_t appid, const std::filesystem::path &proc_pid) {
-    const auto wanted = "AppId=" + std::to_string(appid);
+  inline std::optional<std::uint32_t> reaper_appid(const std::filesystem::path &proc_pid) {
     std::ifstream file {proc_pid / "cmdline", std::ios::binary};
     const std::string cmdline {std::istreambuf_iterator<char> {file}, {}};
     bool launch = false;
-    bool app = false;
+    std::optional<std::uint32_t> appid;
     for (std::size_t at = 0; at < cmdline.size();) {
       const auto end = std::min(cmdline.find('\0', at), cmdline.size());
       const std::string_view arg {cmdline.data() + at, end - at};
@@ -624,13 +623,76 @@ namespace steam_library {
         break;  // the game's own arguments follow
       }
       launch = launch || arg == "SteamLaunch";
-      app = app || arg == wanted || (appid == 0 && arg.starts_with("AppId="));
+      if (arg.starts_with("AppId=") && !appid) {
+        appid = parse_appid(arg.substr(6));
+      }
       if (arg.starts_with("Install=")) {
-        return false;
+        return std::nullopt;
       }
       at = end + 1;
     }
-    return launch && app;
+    return launch ? appid : std::nullopt;
+  }
+
+  /// Whether a process is Steam's reaper of the game; with appid 0, of any game.
+  inline bool is_reaper(std::uint32_t appid, const std::filesystem::path &proc_pid) {
+    const auto game = reaper_appid(proc_pid);
+    return game && (appid == 0 || *game == appid);
+  }
+
+  /// Every reaper of Steam's games (of `appid`, or of any with 0), by pid.
+  inline std::vector<std::pair<long, std::uint32_t>> game_reapers(std::uint32_t appid = 0, const std::filesystem::path &proc = "/proc") {
+    std::vector<std::pair<long, std::uint32_t>> found;
+    std::error_code ec;
+    for (const auto &entry : std::filesystem::directory_iterator {proc, ec}) {
+      const auto pid = entry.path().filename().string();
+      if (pid.empty() || !std::all_of(pid.begin(), pid.end(), [](unsigned char c) { return std::isdigit(c); })) {
+        continue;
+      }
+      if (const auto game = reaper_appid(entry.path()); game && (appid == 0 || *game == appid)) {
+        found.emplace_back(std::stol(pid), *game);
+      }
+    }
+    return found;
+  }
+
+  /// The games of these reapers, each once.
+  inline std::vector<std::uint32_t> appids_of(const std::vector<std::pair<long, std::uint32_t>> &reapers) {
+    std::vector<std::uint32_t> appids;
+    for (const auto &[pid, appid] : reapers) {
+      if (std::find(appids.begin(), appids.end(), appid) == appids.end()) {
+        appids.push_back(appid);
+      }
+    }
+    return appids;
+  }
+
+  /// What a launch into a Steam that is already up does about its game (none: the Steam entry, Big Picture).
+  enum class kept_launch_e {
+    send,  ///< ask Steam for the game
+    running,  ///< the game runs already: take it as it is, asking again makes Steam say "Game already running"
+    busy,  ///< another game runs: it must be quit first
+  };
+
+  inline kept_launch_e kept_launch(std::optional<std::uint32_t> wanted, const std::vector<std::uint32_t> &running) {
+    if (!wanted) {
+      return kept_launch_e::send;
+    }
+    if (std::find(running.begin(), running.end(), *wanted) != running.end()) {
+      return kept_launch_e::running;
+    }
+    return running.empty() ? kept_launch_e::send : kept_launch_e::busy;
+  }
+
+  /// The game a kept Steam is reported as running: its entry's own if it runs, else the first.
+  inline std::optional<std::uint32_t> reported_game(std::optional<std::uint32_t> entry, const std::vector<std::uint32_t> &running) {
+    if (running.empty()) {
+      return std::nullopt;
+    }
+    if (entry && std::find(running.begin(), running.end(), *entry) != running.end()) {
+      return entry;
+    }
+    return running.front();
   }
 
   /**

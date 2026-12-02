@@ -163,6 +163,47 @@ TEST(SteamLibrary, FindsTheGameByItsReaper) {
   std::filesystem::remove_all(proc);
 }
 
+TEST(SteamLibrary, ListsEveryGameSteamRuns) {
+  using namespace std::string_literals;
+  const auto proc = std::filesystem::temp_directory_path() / ("steam-proc-list-" + std::to_string(::getpid()));
+  const auto process = [&](const std::string &pid, const std::string &cmdline) {
+    std::filesystem::create_directories(proc / pid);
+    std::ofstream {proc / pid / "cmdline", std::ios::binary} << cmdline;
+  };
+  EXPECT_TRUE(steam_library::game_reapers(0, proc).empty());
+  process("20", "/s/reaper\0SteamLaunch\0AppId=3242750\0--\0game\0AppId=1\0"s);
+  process("21", "/s/reaper\0SteamLaunch\0AppId=1307580\0--\0proton\0"s);
+  process("22", "/s/reaper\0SteamLaunch\0AppId=1307580\0--\0helper\0"s);
+  process("23", "/s/reaper\0SteamLaunch\0AppId=730\0Install=1\0--\0iscriptevaluator.exe\0"s);
+  process("24", "steam\0steam://rungameid/620\0"s);
+  EXPECT_EQ(steam_library::reaper_appid(proc / "20"), 3242750u);
+  EXPECT_EQ(steam_library::reaper_appid(proc / "23"), std::nullopt);
+  EXPECT_EQ(steam_library::reaper_appid(proc / "24"), std::nullopt);
+  auto running = steam_library::appids_of(steam_library::game_reapers(0, proc));
+  std::ranges::sort(running);
+  EXPECT_EQ(running, (std::vector<std::uint32_t> {1307580, 3242750}));
+  EXPECT_EQ(steam_library::game_reapers(1307580, proc).size(), 2u);
+  EXPECT_EQ(steam_library::game_reapers(0, proc).size(), 3u);
+  std::filesystem::remove_all(proc);
+}
+
+TEST(SteamLibrary, ALaunchIntoAKeptSteamNeverAsksForARunningGame) {
+  using enum steam_library::kept_launch_e;
+  EXPECT_EQ(steam_library::kept_launch(620, {}), send);
+  EXPECT_EQ(steam_library::kept_launch(620, {620}), running);
+  EXPECT_EQ(steam_library::kept_launch(620, {730, 620}), running);
+  EXPECT_EQ(steam_library::kept_launch(620, {730}), busy);
+  EXPECT_EQ(steam_library::kept_launch(std::nullopt, {730}), send);  // the Steam entry shows Big Picture as it is
+  EXPECT_EQ(steam_library::kept_launch(std::nullopt, {}), send);
+}
+
+TEST(SteamLibrary, AKeptSteamIsReportedAsItsEntrysGameFirst) {
+  EXPECT_EQ(steam_library::reported_game(620, {}), std::nullopt);
+  EXPECT_EQ(steam_library::reported_game(620, {730, 620}), 620u);
+  EXPECT_EQ(steam_library::reported_game(620, {730}), 730u);
+  EXPECT_EQ(steam_library::reported_game(std::nullopt, {730}), 730u);
+}
+
 TEST(SteamLibrary, GameWatchEndsOnlyAfterTheGameRanAndLeft) {
   using namespace std::chrono_literals;
   steam_library::game_watch_t watch {400ms};
