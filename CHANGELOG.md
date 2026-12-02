@@ -69,6 +69,7 @@ Every earlier release is affected, and so is every nightly built before it.
   stop Hermes. The web UI already sends it.
 
 ### Added
+- Show active streams, cached host hardware readings, Hermes uptime, and recent stream history for paired devices on Home. Active clients can show codec and reported transport metrics.
 - The Home dashboard can show the last minute of outgoing video bandwidth for each active stream. The graph is off by default and remembers the browser's preference.
 - A Rust 2024 Cargo workspace with C++26 module interop and browser WebAssembly
   build and test targets for contributors.
@@ -159,6 +160,7 @@ Every earlier release is affected, and so is every nightly built before it.
   Input then has no controller.
 
 ### Changed
+- Keep the mobile Web UI header on one line with a compact theme control and collapsible navigation.
 - Redesign the Hermes Web UI across the dashboard, applications, pairing, configuration, diagnostics, and sign-in pages with responsive layouts, platform-specific Hestia links, and current documentation links.
 - This fork is now Ares (`ares`, `ares.service`,
   `~/.config/ares`, copied from `~/.config/hermes` on first start). It
