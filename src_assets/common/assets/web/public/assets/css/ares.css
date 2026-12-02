@@ -135,9 +135,9 @@
     --ares-tile: #23334f;
     --ares-highlight: #29466a;
     --ares-header-bg: linear-gradient(108deg, #392450, #2d2c58 46%, #163c64 100%);
-    --ares-dashboard-bg: radial-gradient(ellipse at 9% 0, #2a1f3a, transparent 62%), linear-gradient(112deg, #111322, #0d1b2b);
+    --ares-dashboard-bg: radial-gradient(ellipse at 9% 0, #251b34, transparent 62%), linear-gradient(112deg, #10121b, #0c1625);
     --ares-title-surface: linear-gradient(112deg, #2d2245, #202c49 66%, #173749);
-    --ares-plot-surface: linear-gradient(180deg, #111c32, #0f192b);
+    --ares-plot-surface: linear-gradient(180deg, #131f38, #0c1527);
     --ares-violet: #d1adff;
     --ares-teal: #76e4ce;
     --ares-amber: #f1c479;
