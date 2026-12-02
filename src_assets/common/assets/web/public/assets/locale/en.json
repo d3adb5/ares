@@ -720,6 +720,8 @@
         "welcome": "Streaming dashboard",
         "checking_local_status": "Checking local status…",
         "host_readiness": "Host readiness",
+        "host_check_failed": "Ares could not check local readiness. Try refreshing again.",
+        "host_startup_error": "Ares reported a startup error. See the startup notice above.",
         "host_ready": "No local Ares configuration warnings detected.",
         "refresh_status": "Refresh host status"
     },
