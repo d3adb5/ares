@@ -15,19 +15,19 @@
             <a class="nav-link" href="./"><i class="fa-solid fa-fw fa-house" aria-hidden="true"></i> {{ $t('navbar.home') }}</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="./pin"><i class="fa-solid fa-fw fa-link" aria-hidden="true"></i> {{ $t('navbar.pin') }}</a>
+            <a class="nav-link" href="./pin"><i class="fa-solid fa-fw fa-link ares-icon-teal" aria-hidden="true"></i> {{ $t('navbar.pin') }}</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="./apps"><i class="fa-solid fa-fw fa-grip" aria-hidden="true"></i> {{ $t('navbar.applications') }}</a>
+            <a class="nav-link" href="./apps"><i class="fa-solid fa-fw fa-grip ares-icon-violet" aria-hidden="true"></i> {{ $t('navbar.applications') }}</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="./config"><i class="fa-solid fa-fw fa-sliders" aria-hidden="true"></i> {{ $t('navbar.configuration') }}</a>
+            <a class="nav-link" href="./config"><i class="fa-solid fa-fw fa-sliders ares-icon-green" aria-hidden="true"></i> {{ $t('navbar.configuration') }}</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="./password"><i class="fa-solid fa-fw fa-shield-halved" aria-hidden="true"></i> {{ $t('navbar.password') }}</a>
+            <a class="nav-link" href="./password"><i class="fa-solid fa-fw fa-shield-halved ares-icon-rose" aria-hidden="true"></i> {{ $t('navbar.password') }}</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="./troubleshooting"><i class="fa-solid fa-fw fa-life-ring" aria-hidden="true"></i> {{ $t('navbar.troubleshoot') }}</a>
+            <a class="nav-link" href="./troubleshooting"><i class="fa-solid fa-fw fa-life-ring ares-icon-amber" aria-hidden="true"></i> {{ $t('navbar.troubleshoot') }}</a>
           </li>
         </ul>
       </div>
@@ -56,7 +56,7 @@ onMounted(() => {
   --bs-navbar-toggler-border-color: var(--ares-line);
   padding-block: .55rem;
   border-bottom: 1px solid var(--ares-line);
-  background: var(--ares-panel);
+  background: var(--ares-header-bg);
 }
 
 .header .navbar-brand {
@@ -105,7 +105,6 @@ onMounted(() => {
   background: var(--ares-tile);
 }
 
-.header .nav-link i,
 .header .navbar-brand img {
   opacity: .92;
 }

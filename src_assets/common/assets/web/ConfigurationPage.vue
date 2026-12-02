@@ -20,11 +20,11 @@ interface ConfigurationTab {
 
 const tabIcons: Record<string, string> = {
   general: 'fa-sliders',
-  input: 'fa-gamepad',
-  av: 'fa-display',
-  network: 'fa-network-wired',
-  files: 'fa-folder',
-  advanced: 'fa-wrench',
+  input: 'fa-gamepad ares-icon-rose',
+  av: 'fa-display ares-icon-violet',
+  network: 'fa-network-wired ares-icon-teal',
+  files: 'fa-folder ares-icon-amber',
+  advanced: 'fa-wrench ares-icon-green',
   nv: 'fa-microchip',
   vaapi: 'fa-microchip',
   sw: 'fa-microchip',
