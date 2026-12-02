@@ -10,6 +10,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <vector>
 
 // local includes
 #include "client_hdr.h"
@@ -21,6 +22,9 @@
 // Resolve circular dependencies
 namespace stream {
   struct session_t;
+  namespace session {
+    struct video_traffic_t;
+  }
 }
 
 namespace rtsp_stream {
@@ -129,6 +133,8 @@ namespace rtsp_stream {
 
   std::list<std::string>
   get_all_session_uuids();
+
+  std::vector<stream::session::video_traffic_t> session_video_traffic();
 
   /** Terminates only the session associated with a paired client. */
   bool terminate_session(const std::string_view &uuid);

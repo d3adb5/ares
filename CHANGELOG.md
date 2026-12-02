@@ -69,6 +69,7 @@ Every earlier release is affected, and so is every nightly built before it.
   stop Hermes. The web UI already sends it.
 
 ### Added
+- The Home dashboard can show the last minute of outgoing video bandwidth for each active stream. The graph is off by default and remembers the browser's preference.
 - A Rust 2024 Cargo workspace with C++26 module interop and browser WebAssembly
   build and test targets for contributors.
 - Import Games on the Applications page (Linux; from PunkUnity): lists the games
