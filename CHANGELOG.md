@@ -195,6 +195,7 @@ Every earlier release is affected, and so is every nightly built before it.
   calls `localhost`.
 
 ### Fixed
+- Load the Hermes logo from the packaged Web UI assets on the dashboard, sign-in, and first-run pages.
 - Preserve existing app cover art when the image download fails or returns an incomplete response.
 - The Gamescope Steam Session app starts in an isolated session (from
   PunkUnity). It failed with error 503 ("Compositor exited before scanout

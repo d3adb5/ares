@@ -2,7 +2,7 @@
   <nav class="navbar navbar-expand-lg navbar-background header">
     <div class="container">
       <a class="navbar-brand" href="./" title="Ares">
-        <span class="header-mark"><img src="/images/logo-ares.svg" width="23" height="23" alt=""></span>
+        <span class="header-mark"><img src="/assets/images/logo-ares.svg" width="23" height="23" alt=""></span>
         <span>Ares</span>
       </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
