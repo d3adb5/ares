@@ -26,7 +26,7 @@ async function selectDevice(id: string, event: MouseEvent) {
 <template>
   <section class="portal-panel" aria-labelledby="paired-devices-heading">
     <h2 id="paired-devices-heading" class="portal-heading">
-      <i class="fa-solid fa-network-wired ares-icon-violet" aria-hidden="true"></i> {{ $t('dashboard.paired_devices') }}
+      <i class="fa-solid fa-network-wired ares-icon-rose" aria-hidden="true"></i> {{ $t('dashboard.paired_devices') }}
     </h2>
     <p v-if="!devices.length" class="text-body-secondary mb-0">
       {{ $t('dashboard.no_devices') }} <a href="./pin">{{ $t('dashboard.pair_device') }}</a>
@@ -122,19 +122,26 @@ async function selectDevice(id: string, event: MouseEvent) {
   text-align: start;
 }
 
-.device-row:is(:hover, [aria-pressed="true"]) {
+.device-row:hover {
   border-color: var(--ares-accent);
   background: var(--ares-highlight);
+}
+
+.device-row[aria-pressed="true"] {
+  border-color: var(--ares-accent);
+  background: linear-gradient(120deg, var(--ares-highlight), color-mix(in srgb, var(--ares-teal) 12%, var(--ares-tile)));
+  box-shadow: inset 3px 0 var(--ares-accent);
 }
 
 .device-icon {
   display: grid;
   place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
   border-radius: var(--ares-control-radius);
   color: var(--bs-secondary-color);
-  background: color-mix(in srgb, currentColor 14%, transparent);
+  background: linear-gradient(148deg, color-mix(in srgb, currentColor 23%, transparent), color-mix(in srgb, currentColor 11%, transparent));
   font-size: 1rem;
 }
 
@@ -162,7 +169,15 @@ async function selectDevice(id: string, event: MouseEvent) {
   font-size: .75rem;
 }
 
-.device-streaming { color: var(--bs-success-text-emphasis); }
+.device-list .device-state {
+  padding: .2rem .45rem;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 2rem;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-weight: 650;
+}
+
+.device-streaming { color: var(--ares-teal); }
 .device-dot { width: .42rem; height: .42rem; flex: none; border-radius: 50%; background: currentColor; }
 
 .device-detail {
@@ -170,8 +185,9 @@ async function selectDevice(id: string, event: MouseEvent) {
   gap: .55rem;
   min-width: 0;
   padding: .75rem;
-  border: 1px solid var(--ares-line);
-  border-radius: var(--ares-control-radius);
+  border: 1px solid var(--ares-outline);
+  border-radius: var(--ares-panel-radius);
+  background: color-mix(in srgb, var(--ares-panel), var(--ares-highlight) 22%);
 }
 
 .device-heading {
@@ -183,12 +199,20 @@ async function selectDevice(id: string, event: MouseEvent) {
 }
 
 .device-heading h3 { margin: 0; font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
-.live-stream { display: grid; gap: .45rem; background: var(--ares-tile); padding: .6rem; border-radius: var(--ares-control-radius); }
+.live-stream {
+  display: grid;
+  gap: .6rem;
+  padding: .65rem;
+  border: 1px solid var(--ares-line);
+  border-radius: var(--ares-control-radius);
+  background: var(--ares-tile);
+}
 .live-stream strong { font-size: .87rem; }
 .live-values, .history-list dl { display: grid; gap: .35rem .6rem; margin: 0; }
 .live-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .live-values dt, .history-list dt { color: var(--bs-secondary-color); font-size: .75rem; font-weight: 400; }
 .live-values dd, .history-list dd { margin: 0; font-variant-numeric: lining-nums tabular-nums; font-size: .84rem; }
+.live-values dd { color: var(--ares-accent-text); font-weight: 650; }
 .device-history summary { color: var(--ares-accent-text); padding-block: .35rem; font-size: .85rem; }
 .history-list li { border-top: 1px solid var(--ares-line); padding-block: .45rem; }
 .history-list dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); }
