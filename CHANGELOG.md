@@ -158,6 +158,7 @@ Every earlier release is affected, and so is every nightly built before it.
   Input then has no controller.
 
 ### Changed
+- Redesign the Hermes Web UI across the dashboard, applications, pairing, configuration, diagnostics, and sign-in pages with responsive layouts, platform-specific Hestia links, and current documentation links.
 - This fork is now Ares (`ares`, `ares.service`,
   `~/.config/ares`, copied from `~/.config/hermes` on first start). It
   installs beside Hermes; the two services stop each other, as they share ports.
