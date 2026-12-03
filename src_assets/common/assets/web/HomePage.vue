@@ -357,10 +357,11 @@ export default defineComponent({
 
 <style scoped>
 :global(body:has(.portal-home)) {
-  background-image: var(--ares-dashboard-bg);
+  background-color: var(--ares-dashboard-bg);
 }
 
 .portal-home {
+  --ares-panel-shadow: none;
   display: grid;
   gap: 1rem;
   max-width: 75rem;
@@ -376,8 +377,7 @@ export default defineComponent({
   padding: clamp(.75rem, 1.5vw, 1.2rem);
   border: 1px solid var(--ares-outline);
   border-radius: var(--ares-panel-radius);
-  background: var(--ares-title-surface);
-  box-shadow: var(--ares-panel-shadow);
+  background: var(--ares-panel);
 }
 
 .portal-page-header h1 {
