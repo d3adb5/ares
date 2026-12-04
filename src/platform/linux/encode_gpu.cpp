@@ -291,6 +291,11 @@ namespace platf {
     last_vaapi_node = std::move(node);
   }
 
+  std::string last_vaapi_encode_node() {
+    std::lock_guard lock {last_vaapi_node_mutex};
+    return last_vaapi_node;
+  }
+
   std::string last_vaapi_encode_gpu() {
     std::string node;
     {

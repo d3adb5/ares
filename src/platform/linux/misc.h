@@ -83,6 +83,12 @@ namespace platf {
   std::string last_vaapi_encode_gpu();
 
   /**
+   * @brief The render node path the last VAAPI encoder opened, without
+   * opening it (which would wake a runtime-suspended GPU), or an empty string.
+   */
+  std::string last_vaapi_encode_node();
+
+  /**
    * @brief Describe every GPU render node, as encode_gpu_description() does,
    * the capture-only Hermes-KMS node included and marked as such.
    */

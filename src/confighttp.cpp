@@ -2560,10 +2560,21 @@ namespace confighttp {
     std::string encode_card;  ///< The encoding GPU's sysfs device directory.
     std::string encode_model;
 
-    // gpu: also read the encoding GPU. Only while a stream is sampled: its
-    // sysfs files and nvidia-smi wake a GPU that runtime PM has suspended,
-    // which an idle host must never do every five seconds.
-    system_t read_system(bool gpu) {
+    /// Whether a GPU's runtime PM has it running: opening or reading a
+    /// suspended one wakes it, which an idle host must never do every five seconds.
+    bool awake(const fs::path &card) {
+      const auto status = read_word(card / "power/runtime_status");
+      return status == "active" || status == "unsupported";
+    }
+
+    /// The sysfs device directory of a /dev/dri node, or empty.
+    std::string drm_device(const std::string &node) {
+      return node.starts_with("/dev/dri/") ? "/sys/class/drm/" + fs::path {node}.filename().string() + "/device" : std::string {};
+    }
+
+    // streaming: read the encoding GPU whatever its state, else only one that is
+    // awake already. nvidia-smi runs only while streaming.
+    system_t read_system(bool streaming) {
       system_t s;
 
       // CPU usage, from the change in /proc/stat since the last sample.
@@ -2597,21 +2608,27 @@ namespace confighttp {
         previous.cpu_energy_at = now;
       }
 
-      // The encoding GPU, where its driver reports on it (amdgpu does).
-      if (gpu && encode_card.empty()) {
+      // The encoding GPU, where its driver reports on it (amdgpu does). Idle, the
+      // one the last VAAPI encoder opened (the startup probe's), if it is awake.
+      if (encode_card.empty()) {
         const auto encoder = video::get_encoder_status().encoder;
-        auto description = encoder == "vaapi"sv ? platf::last_vaapi_encode_gpu() : std::string {};
-        if (description.empty()) {
-          description = platf::encode_gpu_description(encoder == "nvenc"sv);
+        std::string description;
+        if (streaming) {
+          description = encoder == "vaapi"sv ? platf::last_vaapi_encode_gpu() : std::string {};
+          if (description.empty()) {
+            description = platf::encode_gpu_description(encoder == "nvenc"sv);
+          }
+        } else if (const auto card = drm_device(platf::last_vaapi_encode_node()); !card.empty() && awake(card)) {
+          description = platf::last_vaapi_encode_gpu();
         }
         if (const auto space = description.find(' '); description.starts_with("/dev/dri/")) {
-          encode_card = "/sys/class/drm/" + fs::path {description.substr(0, space)}.filename().string() + "/device";
+          encode_card = drm_device(description.substr(0, space));
           if (const auto comma = description.find(", ", space); comma != std::string::npos && description.ends_with(')')) {
             encode_model = description.substr(comma + 2, description.size() - comma - 3);
           }
         }
       }
-      if (gpu && !encode_card.empty()) {
+      if (!encode_card.empty() && (streaming || awake(encode_card))) {
         const fs::path card {encode_card};
         std::error_code ec;
         const auto driver = fs::read_symlink(card / "driver", ec).filename().string();
@@ -2631,7 +2648,7 @@ namespace confighttp {
               s.gpu_watts = *power / 1e6;
             }
           }
-        } else if (driver == "nvidia") {
+        } else if (driver == "nvidia" && streaming) {
           read_nvidia(fs::canonical(card, ec).filename().string(), s);
         } else if (driver == "i915" || driver == "xe") {
           // The current clock: i915 reports it under its card, xe per GT.
@@ -2747,7 +2764,7 @@ namespace confighttp {
       }
       const bool sampling = last_streaming != std::chrono::steady_clock::time_point {} && now - last_streaming <= 60s;
       // The /proc counters every time, so the changes they report span five
-      // seconds even for the first sample of a stream; the GPU only while sampling.
+      // seconds even for the first sample of a stream; an idle GPU only if awake.
       auto system = read_system(sampling);
       const auto pipeline = sampling ? std::optional {video::get_pipeline_metrics()} : std::nullopt;
       std::lock_guard lock {mutex};
