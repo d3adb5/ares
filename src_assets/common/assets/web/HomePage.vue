@@ -7,7 +7,6 @@ import StreamBandwidthCard from './StreamBandwidthCard.vue'
 import DashboardClients from './DashboardClients.vue'
 import HostResources from './HostResources.vue'
 import { formatDuration, useDashboard } from './dashboard'
-import AnnouncementFeed from './AnnouncementFeed.vue'
 import AresVersion, { type GithubRelease } from './ares_version'
 import type { ConfigurationResponse } from './config-types'
 import { hostWarnings as computeHostWarnings } from './hostWarnings'
@@ -32,8 +31,7 @@ export default defineComponent({
     ResourceCard,
     StreamBandwidthCard,
     DashboardClients,
-    HostResources,
-    AnnouncementFeed
+    HostResources
   },
   setup() {
     return { ...useDashboard(), formatDuration }
@@ -140,16 +138,6 @@ export default defineComponent({
     },
   },
   computed: {
-    announcementsEnabled() {
-      const value = this.config?.announcements;
-      if (value === undefined || value === null || value === "") {
-        // Absent from the config file: on by default. This is how the
-        // maintainers reach users about a known issue, so it has to be opt
-        // *out*, not opt in.
-        return true;
-      }
-      return !["false", "0", "disabled", "disable", "no", "off"].includes(`${value}`.toLowerCase().trim());
-    },
     notifyNightlyUpdates() {
       const value = this.config?.notify_pre_releases;
       if (value === true || value === 1) {
@@ -243,8 +231,6 @@ export default defineComponent({
       </ul>
       <a class="btn btn-danger" href="./troubleshooting#logs">View Logs</a>
     </div>
-    <!-- Announcements from the Hermes maintainers -->
-    <Announcement-Feed v-if="config && announcementsEnabled" :version="config.version"></Announcement-Feed>
     <div class="portal-status">
       <section v-if="config" class="portal-panel" aria-labelledby="version-heading">
         <div class="portal-status-heading">

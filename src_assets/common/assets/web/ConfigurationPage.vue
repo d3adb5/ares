@@ -73,7 +73,6 @@ export default defineComponent({
             "global_state_cmd": [],
             "server_cmd": [],
             "notify_pre_releases": "disabled",
-            "announcements": "enabled",
             "system_tray": "enabled",
             "hide_tray_controls": "disabled",
             "enable_pairing": "enabled",

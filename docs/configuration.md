@@ -334,34 +334,6 @@ and download link; Ares does not install updates automatically.
   </tbody>
 </table>
 
-### announcements
-
-<table>
-  <tbody>
-    <tr>
-        <td>Description</td>
-        <td colSpan={2}>
-
-Whether the Web UI home page shows announcements published by the
-Hermes maintainers, such as a known issue affecting your version.
-The message list is fetched from GitHub when the home page loads,
-so disabling this stops that request. Announcements never install
-or change anything; they are text, an optional link, and a dismiss
-button.
-
-    </td>
-    </tr>
-    <tr>
-        <td>Default</td>
-        <td colSpan={2}>`enabled`</td>
-    </tr>
-    <tr>
-        <td>Example</td>
-        <td colSpan={2}>`announcements = enabled`</td>
-    </tr>
-  </tbody>
-</table>
-
 ### system_tray
 
 <table>
