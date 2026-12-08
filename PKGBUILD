@@ -9,6 +9,7 @@ arch=('x86_64')
 url='https://github.com/d3adb5/ares'
 license=('GPL-3.0-only')
 install=ares.install
+backup=('etc/ufw/applications.d/ufw-ares')
 
 # Libraries are named by soname where their package provides it (makepkg pins
 # the version): pacman then refuses an update that would break the binary.
@@ -216,6 +217,7 @@ package() {
 
     install -Dm644 packaging/linux/Arch/ares.hook -t "${pkgdir}/usr/share/libalpm/hooks/"
     install -Dm755 packaging/linux/Arch/check-libs.sh "${pkgdir}/usr/share/libalpm/scripts/ares-libs"
+    install -Dm644 packaging/linux/ufw/ufw-ares -t "${pkgdir}/etc/ufw/applications.d/"
 
     _hermes_migration_notice  # ares-rebrand: keep
 }

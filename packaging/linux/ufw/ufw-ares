@@ -1,0 +1,9 @@
+[ares]
+title=Ares
+description=Ares game streaming (default port 47989; edit these ports if you change it)
+ports=47984,47989,48010/tcp|47998:48001/udp
+
+[ares-webui]
+title=Ares-WebUI
+description=Ares web UI
+ports=47990/tcp
