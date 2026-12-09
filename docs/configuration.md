@@ -982,7 +982,9 @@ Switch Pro, DualShock 4 and DualSense emulation are HID devices that a kernel dr
 `hid-playstation`) turns into a gamepad. Steam reads them through hidraw and does not grab that gamepad, so a
 game that reads it too gets every press twice: raw, and through Steam Input. When enabled, an isolated
 session (Gamescope or KWin virtual backend) gets only their hidraw nodes, and games see Steam Input's controller
-alone. A game run without Steam Input then has no controller.
+alone. A game with Steam Input turned off for it (Steam: the game's controller settings, "Disable Steam Input")
+then reads the pad only through hidraw: SDL games do, with the gyro and rumble (SDL's HIDAPI drivers); games that
+read evdev only get no controller.
 
     </td>
     </tr>
