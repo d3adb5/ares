@@ -470,6 +470,33 @@ namespace {
     EXPECT_FALSE(adapter->state().touchpad_contacts[1].active);
   }
 
+  TEST_F(VirtualHidInputTest, KeptGamepadRestsUntilTheNextStream) {
+    const std::string tag {"ares-detached-test-rest"};
+    platf::input_raw_t raw {tag, fake_runtime()};
+    const platf::gamepad_id_t id {0, 0};
+    ASSERT_EQ(platf::gamepad::alloc(&raw, id, {}, feedback), 0);
+    platf::gamepad::motion(&raw, {id, LI_MOTION_TYPE_ACCEL, 0.5F, 9.81F, -0.3F});
+    platf::gamepad::motion(&raw, {id, LI_MOTION_TYPE_GYRO, 40.0F, 120.0F, 0.0F});
+    platf::gamepad::update(&raw, 0, {.buttonFlags = platf::A, .lt = 200, .lsX = 20000});
+    platf::gamepad::touch(&raw, {id, LI_TOUCH_EVENT_DOWN, 1, 0.2F, 0.3F, 0.0F});
+    const auto *before = raw.gamepads[0].get();
+    platf::gamepad::release(&raw, 0);
+    ASSERT_EQ(platf::gamepad::alloc(&raw, id, {}, feedback), 0);
+    ASSERT_EQ(raw.gamepads[0].get(), before);  // the kept pad, not a new one
+    const auto state = raw.gamepads[0]->adapter->state();
+    ASSERT_TRUE(state.gyroscope);
+    EXPECT_FLOAT_EQ(state.gyroscope->x, 0.0F);
+    EXPECT_FLOAT_EQ(state.gyroscope->y, 0.0F);
+    ASSERT_TRUE(state.acceleration);
+    EXPECT_FLOAT_EQ(state.acceleration->y, 9.81F);
+    EXPECT_FALSE(state.buttons.test(lvh::GamepadButton::a));
+    EXPECT_FLOAT_EQ(state.left_trigger, 0.0F);
+    EXPECT_FLOAT_EQ(state.left_stick.x, 0.0F);
+    EXPECT_FALSE(state.touchpad_contacts[0].active);
+    platf::gamepad::free(&raw, 0);
+    platf::gamepad::forget(tag);
+  }
+
   TEST_F(VirtualHidInputTest, InvalidTouchpadCoordinatesDoNotConsumeSlotsOrPreventRelease) {
     platf::input_raw_t raw {"hermes-kms-1", fake_runtime()};
     const platf::gamepad_id_t id {0, 0};

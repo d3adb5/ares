@@ -355,6 +355,29 @@ namespace platf::gamepad {
       }
     }
 
+    // A kept pad holds still until the next stream drives it: the last report's gyro rate, held button or stick
+    // would go on for a game left running (its aim turning by itself). Gravity stays: that is a pad at rest.
+    void at_rest(joypad_state &gamepad) {
+      std::lock_guard lock {gamepad.mutex};
+      if (!gamepad.adapter) {
+        return;
+      }
+      auto state = gamepad.adapter->state();
+      state.buttons.clear();
+      state.left_stick = {};
+      state.right_stick = {};
+      state.left_trigger = 0.0F;
+      state.right_trigger = 0.0F;
+      if (state.gyroscope) {
+        state.gyroscope = lvh::Vector3 {};
+      }
+      for (auto &contact : state.touchpad_contacts) {
+        contact.active = false;
+      }
+      gamepad.touch_pointer_ids = {};
+      virtualhid::log_failure("gamepad rest", gamepad.adapter->set_state(state));
+    }
+
     void set_feedback(joypad_state &state, feedback_queue_t feedback_queue, std::uint8_t client_index) {
       // The output worker must not own the adapter it calls back from. Keeping
       // only independent feedback state also avoids joining that worker from
@@ -484,6 +507,7 @@ namespace platf::gamepad {
     }
     // Feedback for a stream that has ended goes nowhere until the next one.
     set_feedback(*gamepad, {}, gamepad->client_index);
+    at_rest(*gamepad);
     std::shared_ptr<joypad_state> replaced;
     {
       std::lock_guard lock {kept_mutex};
