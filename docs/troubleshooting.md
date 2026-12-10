@@ -236,3 +236,17 @@ SteamOS=1 %command%
 
 Running Steam with `-steamos3` sets it for every game too, but turns Steam's whole interface into SteamOS'
 (Steam Deck notices, the `steamdeck_stable` client branch).
+
+### A game with Steam Input off still plays under Steam's menu
+A game that reads the controller itself (Steam Input disabled for it, e.g. for gyro aiming) sees the same
+presses as Steam's menu: Gamescope runs the game on a second Xwayland, which keeps the game's focus while Steam's
+menu takes the keyboard. Set that game's launch options in Steam to:
+
+```
+GAMESCOPE_UNFOCUS_UNDER_STEAM=1 %command%
+```
+
+With gamescope-ares, the game then loses its focus while Steam's menu (or Steam itself) is in front, which a game
+that ignores the controller in the background notices, and Ares keeps a button still held when the menu closes
+(B closes it as it goes down) from the game until it is released. The button that opens the menu reaches the game
+before the menu does: if the game binds Guide/Home too, move its own binding.
