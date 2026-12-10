@@ -9,6 +9,7 @@
 
 #include <atomic>
 #include <cstddef>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -41,8 +42,16 @@ namespace platf::gamescope_stream {
     bool hidden() const {
       return hidden_now.load();
     }
+    /** What runs when Steam gives the game its input back (ARES_STATE_GAME_INPUT_HELD clears); one per owner. */
+    void on_input_returned(const void *owner, std::function<void()> listener);
+    /** Drop owner's listener, unless another owner's has replaced it. */
+    void forget_input_returned(const void *owner);
+    void input_returned();
 
   private:
+    std::mutex listener_mutex;  ///< Held while the listener runs, so forgetting it waits.
+    const void *listener_owner {nullptr};
+    std::function<void()> listener;
     std::mutex mutex;
     int fd {-1};
     client_hdr::display_t display;

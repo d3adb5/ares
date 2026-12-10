@@ -69,8 +69,8 @@ extern "C" {
 #endif
 
 #define ARES_STREAM_VERSION_MAJOR 1
-/* 1.1: HELLO carries the state flags. */
-#define ARES_STREAM_VERSION_MINOR 1
+/* 1.1: HELLO carries the state flags. 1.2: ARES_STATE_GAME_INPUT_HELD. */
+#define ARES_STREAM_VERSION_MINOR 2
 
 /* Largest message either side sends, ancillary data excluded. */
 #define ARES_MAX_MESSAGE_SIZE 4096
@@ -135,6 +135,9 @@ enum ares_state_flags
 {
 	ARES_STATE_HDR_ACTIVE = 1u << 0, /* frames are currently PQ / BT.2020 */
 	ARES_STATE_HDR_CAPABLE = 1u << 1, /* games are told HDR is available */
+	/* Steam (its overlay or itself) holds the keyboard and a game that opted in lost its X focus to it
+	 * (GAMESCOPE_UNFOCUS_UNDER_STEAM=1). When it clears, pad buttons still held were Steam's. */
+	ARES_STATE_GAME_INPUT_HELD = 1u << 2,
 };
 
 struct ares_server_hello

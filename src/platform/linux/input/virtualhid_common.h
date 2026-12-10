@@ -64,6 +64,10 @@ namespace platf {
     int type = 0;  ///< The profile it was made with.
     std::array<std::optional<std::uint32_t>, 2> touch_pointer_ids {};
     std::uint8_t next_touch_id = 0;
+    std::uint32_t client_buttons = 0;  ///< The client's last buttonFlags.
+    std::array<std::uint8_t, 2> client_triggers {};  ///< And triggers.
+    std::uint32_t held_back = 0;  ///< Buttons hidden until the client lets go of them (hold_back_held).
+    std::array<bool, 2> triggers_held_back {};
     std::mutex mutex;
   };
 
@@ -76,7 +80,7 @@ namespace platf {
     input_raw_t(std::shared_ptr<kwin::connection_t> private_kwin, std::string session_tag);
     /** Input for a Gamescope stream session, on the same terms. */
     input_raw_t(std::shared_ptr<gamescope_stream::session_t> stream_session, std::string session_tag);
-    ~input_raw_t() = default;
+    ~input_raw_t();
 
     std::string session_tag;
     std::shared_ptr<kwin::connection_t> kwin;

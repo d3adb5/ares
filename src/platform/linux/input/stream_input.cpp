@@ -25,6 +25,16 @@ namespace platf {
     if (!session_tag.empty() && !runtime) {
       BOOST_LOG(error) << "[libvirtualhid] Failed to create the stream session's gamepad runtime";
     }
+    // (what Steam's overlay took a press for stays out of the game it lets go of)
+    stream->on_input_returned(this, [this] {
+      gamepad::hold_back_held(this);
+    });
+  }
+
+  input_raw_t::~input_raw_t() {
+    if (stream) {
+      stream->forget_input_returned(this);
+    }
   }
 
   input_t input_gamescope_stream(const std::string &socket, const std::string &session_tag) {

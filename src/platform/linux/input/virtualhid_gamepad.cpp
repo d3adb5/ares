@@ -67,6 +67,9 @@ namespace platf::gamepad {
       return static_cast<float>(value) / 255.0F;
     }
 
+    /// A trigger past this counts as held for hold_back_held.
+    constexpr std::uint8_t trigger_held = 30;
+
     void set_button(lvh::ButtonSet &buttons, std::uint32_t flags, std::uint32_t flag, lvh::GamepadButton button) {
       buttons.set(button, (flags & flag) != 0);
     }
@@ -362,6 +365,10 @@ namespace platf::gamepad {
       if (!gamepad.adapter) {
         return;
       }
+      gamepad.client_buttons = 0;
+      gamepad.client_triggers = {};
+      gamepad.held_back = 0;
+      gamepad.triggers_held_back = {};
       auto state = gamepad.adapter->state();
       state.buttons.clear();
       state.left_stick = {};
@@ -528,37 +535,83 @@ namespace platf::gamepad {
     }
 
     std::lock_guard lock {gamepad->mutex};
+    gamepad->client_buttons = input.buttonFlags;
+    gamepad->client_triggers = {input.lt, input.rt};
+    gamepad->held_back &= input.buttonFlags;
+    std::array triggers {input.lt, input.rt};
+    for (std::size_t i = 0; i < triggers.size(); i++) {
+      if (triggers[i] < trigger_held) {
+        gamepad->triggers_held_back[i] = false;
+      }
+      if (gamepad->triggers_held_back[i]) {
+        triggers[i] = 0;
+      }
+    }
+    const auto flags = input.buttonFlags & ~gamepad->held_back;
     auto state = gamepad->adapter->state();
     state.buttons.clear();
-    set_button(state.buttons, input.buttonFlags, A, lvh::GamepadButton::a);
-    set_button(state.buttons, input.buttonFlags, B, lvh::GamepadButton::b);
-    set_button(state.buttons, input.buttonFlags, X, lvh::GamepadButton::x);
-    set_button(state.buttons, input.buttonFlags, Y, lvh::GamepadButton::y);
-    set_button(state.buttons, input.buttonFlags, BACK, lvh::GamepadButton::back);
-    set_button(state.buttons, input.buttonFlags, START, lvh::GamepadButton::start);
-    set_button(state.buttons, input.buttonFlags, HOME, lvh::GamepadButton::guide);
-    set_button(state.buttons, input.buttonFlags, LEFT_STICK, lvh::GamepadButton::left_stick);
-    set_button(state.buttons, input.buttonFlags, RIGHT_STICK, lvh::GamepadButton::right_stick);
-    set_button(state.buttons, input.buttonFlags, LEFT_BUTTON, lvh::GamepadButton::left_shoulder);
-    set_button(state.buttons, input.buttonFlags, RIGHT_BUTTON, lvh::GamepadButton::right_shoulder);
-    set_button(state.buttons, input.buttonFlags, DPAD_UP, lvh::GamepadButton::dpad_up);
-    set_button(state.buttons, input.buttonFlags, DPAD_DOWN, lvh::GamepadButton::dpad_down);
-    set_button(state.buttons, input.buttonFlags, DPAD_LEFT, lvh::GamepadButton::dpad_left);
-    set_button(state.buttons, input.buttonFlags, DPAD_RIGHT, lvh::GamepadButton::dpad_right);
-    set_button(state.buttons, input.buttonFlags, MISC_BUTTON, lvh::GamepadButton::misc1);
-    set_button(state.buttons, input.buttonFlags, TOUCHPAD_BUTTON, lvh::GamepadButton::touchpad);
-    if (gamepad->adapter->support().supports_touchpad && config::input.ds4_back_as_touchpad_click && (input.buttonFlags & BACK)) {
+    set_button(state.buttons, flags, A, lvh::GamepadButton::a);
+    set_button(state.buttons, flags, B, lvh::GamepadButton::b);
+    set_button(state.buttons, flags, X, lvh::GamepadButton::x);
+    set_button(state.buttons, flags, Y, lvh::GamepadButton::y);
+    set_button(state.buttons, flags, BACK, lvh::GamepadButton::back);
+    set_button(state.buttons, flags, START, lvh::GamepadButton::start);
+    set_button(state.buttons, flags, HOME, lvh::GamepadButton::guide);
+    set_button(state.buttons, flags, LEFT_STICK, lvh::GamepadButton::left_stick);
+    set_button(state.buttons, flags, RIGHT_STICK, lvh::GamepadButton::right_stick);
+    set_button(state.buttons, flags, LEFT_BUTTON, lvh::GamepadButton::left_shoulder);
+    set_button(state.buttons, flags, RIGHT_BUTTON, lvh::GamepadButton::right_shoulder);
+    set_button(state.buttons, flags, DPAD_UP, lvh::GamepadButton::dpad_up);
+    set_button(state.buttons, flags, DPAD_DOWN, lvh::GamepadButton::dpad_down);
+    set_button(state.buttons, flags, DPAD_LEFT, lvh::GamepadButton::dpad_left);
+    set_button(state.buttons, flags, DPAD_RIGHT, lvh::GamepadButton::dpad_right);
+    set_button(state.buttons, flags, MISC_BUTTON, lvh::GamepadButton::misc1);
+    set_button(state.buttons, flags, TOUCHPAD_BUTTON, lvh::GamepadButton::touchpad);
+    if (gamepad->adapter->support().supports_touchpad && config::input.ds4_back_as_touchpad_click && (flags & BACK)) {
       state.buttons.set(lvh::GamepadButton::touchpad);
     }
-    set_button(state.buttons, input.buttonFlags, PADDLE1, lvh::GamepadButton::paddle1);
-    set_button(state.buttons, input.buttonFlags, PADDLE2, lvh::GamepadButton::paddle2);
-    set_button(state.buttons, input.buttonFlags, PADDLE3, lvh::GamepadButton::paddle3);
-    set_button(state.buttons, input.buttonFlags, PADDLE4, lvh::GamepadButton::paddle4);
+    set_button(state.buttons, flags, PADDLE1, lvh::GamepadButton::paddle1);
+    set_button(state.buttons, flags, PADDLE2, lvh::GamepadButton::paddle2);
+    set_button(state.buttons, flags, PADDLE3, lvh::GamepadButton::paddle3);
+    set_button(state.buttons, flags, PADDLE4, lvh::GamepadButton::paddle4);
     state.left_stick = {normalize_stick(input.lsX), normalize_stick(input.lsY)};
     state.right_stick = {normalize_stick(input.rsX), normalize_stick(input.rsY)};
-    state.left_trigger = normalize_trigger(input.lt);
-    state.right_trigger = normalize_trigger(input.rt);
+    state.left_trigger = normalize_trigger(triggers[0]);
+    state.right_trigger = normalize_trigger(triggers[1]);
     virtualhid::log_failure("gamepad state", gamepad->adapter->set_state(state));
+  }
+
+  void hold_back_held(input_raw_t *raw) {
+    std::vector<std::shared_ptr<joypad_state>> gamepads;
+    {
+      std::lock_guard lock {raw->gamepads_mutex};
+      gamepads = raw->gamepads;
+    }
+    for (const auto &gamepad : gamepads) {
+      if (!gamepad || !gamepad->adapter) {
+        continue;
+      }
+      std::lock_guard lock {gamepad->mutex};
+      gamepad->held_back = gamepad->client_buttons;
+      bool triggers = false;
+      for (std::size_t i = 0; i < gamepad->client_triggers.size(); i++) {
+        gamepad->triggers_held_back[i] = gamepad->client_triggers[i] >= trigger_held;
+        triggers |= gamepad->triggers_held_back[i];
+      }
+      if (!gamepad->held_back && !triggers) {
+        continue;
+      }
+      BOOST_LOG(info) << "Gamepad " << int(gamepad->client_index) << ": what was held as Steam let go waits until released";
+      auto state = gamepad->adapter->state();
+      state.buttons.clear();
+      if (gamepad->triggers_held_back[0]) {
+        state.left_trigger = 0.0F;
+      }
+      if (gamepad->triggers_held_back[1]) {
+        state.right_trigger = 0.0F;
+      }
+      virtualhid::log_failure("gamepad hold back", gamepad->adapter->set_state(state));
+    }
   }
 
   void touch(input_raw_t *raw, const gamepad_touch_t &input) {

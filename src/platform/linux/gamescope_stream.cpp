@@ -338,6 +338,7 @@ namespace platf::gamescope_stream {
         }
         // Zero from a 1.0 Gamescope, which offers HDR only once configured.
         hello_pq = hello.state_flags & ARES_STATE_HDR_ACTIVE;
+        game_input_held = hello.state_flags & ARES_STATE_GAME_INPUT_HELD;
         color = make_color(hello_pq);
         return true;
       }
@@ -525,6 +526,21 @@ namespace platf::gamescope_stream {
             frame.emplace(message, std::move(received));
             return std::nullopt;
           }
+          case ARES_SERVER_STATE: {
+            ares_server_state state;
+            if (!view(state)) {
+              return capture_e::error;
+            }
+            const bool held = state.flags & ARES_STATE_GAME_INPUT_HELD;
+            if (held != game_input_held) {
+              BOOST_LOG(info) << "Gamescope stream capture: Steam " << (held ? "took the game's input" : "gave the game its input back");
+              game_input_held = held;
+              if (!held && session) {
+                session->input_returned();
+              }
+            }
+            return std::nullopt;
+          }
           case ARES_SERVER_ERROR: {
             ares_server_error error;
             if (!view(error)) {
@@ -633,6 +649,7 @@ namespace platf::gamescope_stream {
       bool probe_only {false};
       bool hdr {false};  ///< Asked Gamescope for PQ.
       bool hello_pq {false};
+      bool game_input_held {false};  ///< ARES_STATE_GAME_INPUT_HELD as last reported.
       color::color_t color;
       std::optional<std::chrono::steady_clock::time_point> gamescope_gone;
       std::uint32_t refresh_mhz {};
@@ -678,6 +695,27 @@ namespace platf::gamescope_stream {
   client_hdr::display_t session_t::client_display() {
     std::lock_guard lock {mutex};
     return display;
+  }
+
+  void session_t::on_input_returned(const void *owner, std::function<void()> callback) {
+    std::lock_guard lock {listener_mutex};
+    listener_owner = owner;
+    listener = std::move(callback);
+  }
+
+  void session_t::forget_input_returned(const void *owner) {
+    std::lock_guard lock {listener_mutex};
+    if (listener_owner == owner) {
+      listener_owner = nullptr;
+      listener = {};
+    }
+  }
+
+  void session_t::input_returned() {
+    std::lock_guard lock {listener_mutex};
+    if (listener) {
+      listener();
+    }
   }
 
   std::shared_ptr<session_t> session_for(const std::string &socket) {

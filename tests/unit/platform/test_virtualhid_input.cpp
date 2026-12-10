@@ -497,6 +497,31 @@ namespace {
     platf::gamepad::forget(tag);
   }
 
+  TEST_F(VirtualHidInputTest, HeldBackButtonsWaitUntilReleased) {
+    platf::input_raw_t raw {"hermes-kms-1", fake_runtime()};
+    const platf::gamepad_id_t id {0, 0};
+    ASSERT_EQ(platf::gamepad::alloc(&raw, id, {}, feedback), 0);
+    platf::gamepad::update(&raw, 0, {.buttonFlags = platf::B, .rt = 200, .lsX = 20000});
+    platf::gamepad::hold_back_held(&raw);  // Steam's overlay closed on B, gave the game its input back
+    auto state = raw.gamepads[0]->adapter->state();
+    EXPECT_FALSE(state.buttons.test(lvh::GamepadButton::b));
+    EXPECT_FLOAT_EQ(state.right_trigger, 0.0F);
+
+    platf::gamepad::update(&raw, 0, {.buttonFlags = platf::B | platf::A, .rt = 200, .lsX = 20000});
+    state = raw.gamepads[0]->adapter->state();
+    EXPECT_FALSE(state.buttons.test(lvh::GamepadButton::b));  // still the overlay's press
+    EXPECT_TRUE(state.buttons.test(lvh::GamepadButton::a));  // pressed after: the game's
+    EXPECT_FLOAT_EQ(state.right_trigger, 0.0F);
+    EXPECT_GT(state.left_stick.x, 0.5F);  // sticks are never held back
+
+    platf::gamepad::update(&raw, 0, {.buttonFlags = platf::A, .rt = 0});
+    platf::gamepad::update(&raw, 0, {.buttonFlags = platf::A | platf::B, .rt = 200});
+    state = raw.gamepads[0]->adapter->state();
+    EXPECT_TRUE(state.buttons.test(lvh::GamepadButton::b));  // let go, then pressed again
+    EXPECT_GT(state.right_trigger, 0.5F);
+    platf::gamepad::free(&raw, 0);
+  }
+
   TEST_F(VirtualHidInputTest, InvalidTouchpadCoordinatesDoNotConsumeSlotsOrPreventRelease) {
     platf::input_raw_t raw {"hermes-kms-1", fake_runtime()};
     const platf::gamepad_id_t id {0, 0};
