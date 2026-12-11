@@ -199,6 +199,7 @@ Every earlier release is affected, and so is every nightly built before it.
   calls `localhost`.
 
 ### Fixed
+- Allow touch and keyboard reordering of apps and make it possible to drop an app at either end of the list.
 - Keep the current Web UI page open when its navigation link is selected again.
 - Keep GPU and memory meter fills visible in the dashboard's light theme.
 - Load the Hermes logo from the packaged Web UI assets on the dashboard, sign-in, and first-run pages.
