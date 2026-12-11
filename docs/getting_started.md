@@ -128,7 +128,7 @@ For a virtual display, Bazzite ships EVDI prebuilt; the package loads it at boot
 with one device (#100), so the default backend works after that first reboot. For
 Hermes-KMS, which DKMS cannot install on a read-only `/usr`, the driver
 repository builds a derived Bazzite image with the module in it
-([Image-based systems](https://github.com/MrOz59/Hermes-KMS#image-based-systems-bazzite-and-compatible-bootcostree-images)).
+([Image-based systems](https://github.com/Open-Pantheon/Hermes-KMS#image-based-systems-bazzite-and-compatible-bootcostree-images)).
 Switching to that image drops packages layered with `rpm-ostree`, so layer Ares
 again afterwards. Hermes-KMS hands its device to the user logged in at the
 machine, so a machine meant to stream from boot needs automatic login.
@@ -145,7 +145,7 @@ A virtual display needs a kernel module, installed separately from Ares:
   Arch it lives in the AUR (`paru -S evdi`), not the official repositories, so
   no package depends on it.
 - **Hermes-KMS** (zero-copy, opt-in with `virtual_display_backend = hermes_kms`,
-  labeled experimental for now) — <https://github.com/MrOz59/Hermes-KMS>,
+  labeled experimental for now) — <https://github.com/Open-Pantheon/Hermes-KMS>,
   installed through DKMS. Ares 0.6.0 needs the driver's `v0.4.0` tag; a
   nightly works with `v0.4.0` or `main`.
   [The overview](https://github.com/d3adb5/ares/blob/e1cbddf53a55578d5d750541219782fa0b29838f/README.md#installing-the-hermes-kms-driver) covers the

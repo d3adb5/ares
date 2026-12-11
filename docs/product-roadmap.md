@@ -12,7 +12,7 @@ Legend: `[x]` works · `[~]` works with a caveat named beside it · `[ ]` not st
 everything from "Isolation and multi-user" through "Game Mode" in v0.6.0,
 alongside Hermes-KMS v0.4.0. Work merged since then sits under [Unreleased](https://github.com/d3adb5/ares/blob/master/CHANGELOG.md#unreleased) in
 the changelog. The priorities themselves are being re-evaluated in
-[#57](https://github.com/MrOz59/Hermes/issues/57); this file records what
+[#57](https://github.com/Open-Pantheon/Hermes/issues/57); this file records what
 exists, not the order of what comes next.
 
 **Backend status.** EVDI is the default virtual-display backend and Hermes-KMS

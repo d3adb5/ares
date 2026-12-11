@@ -10,7 +10,7 @@ contact_links:
     url: https://github.com/d3adb5/ares/blob/master/docs/getting_started.md
     about: Installation, the systemd user service, session environment, Game Mode, and every configuration option.
   - name: Hermes-KMS (kernel module) issues
-    url: https://github.com/MrOz59/Hermes-KMS/issues
+    url: https://github.com/Open-Pantheon/Hermes-KMS/issues
     about: Report there when the problem is inside the kernel module itself - it does not build, does not load, or creates no card. Streaming problems belong here.
   - name: Hestia (desktop client) issues
     url: https://github.com/MrOz59/Hestia/issues

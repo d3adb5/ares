@@ -15,4 +15,4 @@ function docs(page: string): string {
   return `https://github.com/d3adb5/ares/blob/master/docs/${page}`
 }
 
-export const hestiaProject = 'https://github.com/MrOz59/hestia-rs'
+export const hestiaProject = 'https://github.com/Open-Pantheon/hestia'

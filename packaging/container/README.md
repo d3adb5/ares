@@ -24,7 +24,7 @@ rather than pulling a published image.
 ## Requirements on the host
 
 The virtual display is **not** created in the container. It comes from the
-[Hermes-KMS](https://github.com/MrOz59/Hermes-KMS) kernel module, which must be
+[Hermes-KMS](https://github.com/Open-Pantheon/Hermes-KMS) kernel module, which must be
 loaded on the host — see that repository's README, including
 `packaging/bazzite/Containerfile` for image-based systems.
 

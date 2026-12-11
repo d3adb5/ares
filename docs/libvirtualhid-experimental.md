@@ -1,4 +1,4 @@
-# Linux input backend: MrOz59/libvirtualhid
+# Linux input backend: Open-Pantheon/libvirtualhid
 
 **Status: integration branch.** `experimental/libvirtualhid-input` uses
 libvirtualhid for the complete Linux virtual-input stack. Inputtino is not
@@ -7,7 +7,7 @@ compiled or linked.
 ## Dependency provenance
 
 The dependency is our fork,
-[MrOz59/libvirtualhid](https://github.com/MrOz59/libvirtualhid), pinned by the Linux SDK setup
+[Open-Pantheon/libvirtualhid](https://github.com/Open-Pantheon/libvirtualhid), pinned by the Linux SDK setup
 to commit `14ee6c4717d32b678c2983bfa6c54019b944d421`. Updating the dependency
 requires reviewing and intentionally changing that SHA.
 

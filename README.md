@@ -3,7 +3,7 @@
 # Ares
 
 Ares is [d3adb5](https://github.com/d3adb5)'s fork of
-[Hermes](https://github.com/MrOz59/Hermes), developed on `master`. Changes may go
+[Hermes](https://github.com/Open-Pantheon/Hermes), developed on `master`. Changes may go
 to Hermes and Hermes' changes may be merged or cherry-picked here. It installs
 beside Hermes without file conflicts, but the two share default ports, so
 `ares.service` and `hermes.service` stop each other. Ares' first start copies
@@ -149,7 +149,7 @@ output (see above).
 On nightly builds, a session that asks for a virtual display fails to start
 when that display cannot be set up — no working driver, a display created
 without a name, or a compositor that does not activate the output — instead of
-streaming a physical monitor ([#58](https://github.com/MrOz59/Hermes/pull/58)).
+streaming a physical monitor ([#58](https://github.com/Open-Pantheon/Hermes/pull/58)).
 Sessions that do not ask for a virtual display are unaffected.
 
 Each app's `virtual-display-layout` field in `apps.json` decides where its
@@ -186,7 +186,7 @@ read-only and pulls each frame as a DMA-BUF:
 - **NVIDIA** cannot: its EGL import of these system-memory buffers reads the
   wrong pages, so NVENC sessions take one CPU copy of the scanout per frame.
   Experimental work on a faster NVIDIA path is in
-  [#66](https://github.com/MrOz59/Hermes/pull/66).
+  [#66](https://github.com/Open-Pantheon/Hermes/pull/66).
 
 The read-only open is intentional: with the driver's current access policy,
 Chromium/Electron's `O_RDWR` GPU probe skips this capture-only node instead of
@@ -208,7 +208,7 @@ depends on:
 
 Hermes-KMS is an out-of-tree kernel module distributed via DKMS, so it rebuilds
 automatically for every kernel update (the same way `evdi-dkms` works). The
-source lives at <https://github.com/MrOz59/Hermes-KMS>.
+source lives at <https://github.com/Open-Pantheon/Hermes-KMS>.
 
 > **Match the driver to your Ares build.**
 >
@@ -227,7 +227,7 @@ source lives at <https://github.com/MrOz59/Hermes-KMS>.
 **Option A — DKMS from a clone** (any distro with `dkms` and kernel headers):
 
 ```bash
-git clone https://github.com/MrOz59/Hermes-KMS.git
+git clone https://github.com/Open-Pantheon/Hermes-KMS.git
 cd Hermes-KMS
 git checkout v0.4.0      # Ares 0.6.0 only; stay on main for a nightly
 sudo make dkms-install
@@ -250,7 +250,7 @@ sudo make dkms-uninstall
 entry and udev policy):
 
 ```bash
-git clone https://github.com/MrOz59/Hermes-KMS.git
+git clone https://github.com/Open-Pantheon/Hermes-KMS.git
 cd Hermes-KMS
 makepkg -si
 ```
@@ -428,7 +428,7 @@ systemctl --user enable --now ares
 The nightly packages are rebuilt on every push and may be unstable. There is no
 repository to subscribe to yet, so upgrading means downloading the newer asset.
 A Hermes-KMS virtual display also needs the
-[Hermes-KMS](https://github.com/MrOz59/Hermes-KMS) kernel module, which is
+[Hermes-KMS](https://github.com/Open-Pantheon/Hermes-KMS) kernel module, which is
 installed separately and has to match the Ares build — see
 [Installing the Hermes-KMS driver](#installing-the-hermes-kms-driver) above.
 
@@ -439,13 +439,13 @@ who owns the Hermes service, **not** as root:
 
 ```bash
 # Update installed Hermes and already-present ecosystem components.
-curl -fsSL https://raw.githubusercontent.com/MrOz59/Hermes/main/scripts/install.sh | bash -s -- --update
+curl -fsSL https://raw.githubusercontent.com/Open-Pantheon/Hermes/main/scripts/install.sh | bash -s -- --update
 
 # Follow the rolling Hermes nightly rather than the latest stable release.
-curl -fsSL https://raw.githubusercontent.com/MrOz59/Hermes/main/scripts/install.sh | bash -s -- --update --nightly
+curl -fsSL https://raw.githubusercontent.com/Open-Pantheon/Hermes/main/scripts/install.sh | bash -s -- --update --nightly
 
 # Preview without changing packages or service configuration.
-curl -fsSL https://raw.githubusercontent.com/MrOz59/Hermes/main/scripts/install.sh | bash -s -- --update --dry-run
+curl -fsSL https://raw.githubusercontent.com/Open-Pantheon/Hermes/main/scripts/install.sh | bash -s -- --update --dry-run
 ```
 
 The updater detects the **installed package version** before comparing it to
@@ -536,7 +536,7 @@ docker compose up -d
 ```
 
 The virtual display still comes from the
-[Hermes-KMS](https://github.com/MrOz59/Hermes-KMS) module on the host. For an
+[Hermes-KMS](https://github.com/Open-Pantheon/Hermes-KMS) module on the host. For an
 image-based host, build it into the image with that repository's
 `packaging/bazzite/Containerfile` — DKMS cannot work there. Without the module
 the container falls back to the wlroots headless (software) backend
@@ -612,7 +612,7 @@ Reference forks:
 ## Repositories
 
 - Ares (this host): <https://github.com/d3adb5/ares>
-- Hermes-KMS (virtual display driver): <https://github.com/MrOz59/Hermes-KMS>
+- Hermes-KMS (virtual display driver): <https://github.com/Open-Pantheon/Hermes-KMS>
 - Hestia (desktop client): <https://github.com/MrOz59/Hestia>
 
 Report issues for the host at

@@ -17,7 +17,7 @@ and forks still produce a downloadable `ares-documentation` preview.
 If the build fails, the existing site stays online.
 
 Announcements continue to come from
-[`feed.json` on the `feed` branch](https://raw.githubusercontent.com/MrOz59/Hermes/feed/feed.json).
+[`feed.json` on the `feed` branch](https://raw.githubusercontent.com/Open-Pantheon/Hermes/feed/feed.json).
 Publish notices through the existing [announcements process](../announcements.md).
 
 [GitHub Pages setup documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)

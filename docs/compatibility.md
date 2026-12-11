@@ -449,7 +449,7 @@ exported write fence and brackets the read with `DMA_BUF_IOCTL_SYNC`. Since
 page-locked memory, and one CUDA kernel writes NV12 or, for 10-bit and HDR10
 scanout, P010. VAAPI is unaffected and keeps the validated zero-copy import.
 A zero-copy NVIDIA path is being explored in
-[#66](https://github.com/MrOz59/Hermes/pull/66); it is not on `main`.
+[#66](https://github.com/Open-Pantheon/Hermes/pull/66); it is not on `main`.
 
 ## Virtual display backends
 
