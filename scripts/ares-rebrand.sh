@@ -49,8 +49,9 @@ my @protect = (
   qr/(?i:hermes)[-_ ]?(?i:kms)[\w-]*/,                    # Hermes-KMS and everything of it
   qr/"HERMES_"/,                                          # prefix of the aliases for scripts written for Hermes
   qr/\bSUNSHINE_(?:CLIENT|APP|SERVER)_\w*|\bSUNSHINE_MIGRATE_CONFIG\b/,     # Sunshine env and protocol
-  qr{raw\.githubusercontent\.com/MrOz59/Hermes[\w/.-]*},                    # announcement feed
-  qr{github\.com/MrOz59/Hermes/(?:(?:issues|pull|commit)/[0-9a-f]|releases/)[\w/#.-]*}, # upstream history (tracker, releases page: Ares')
+  qr{raw\.githubusercontent\.com/(?:MrOz59|Open-Pantheon)/Hermes[\w/.-]*},     # announcement feed
+  qr{github\.com/(?:MrOz59|Open-Pantheon)/Hermes/(?:(?:issues|pull|commit)/[0-9a-f]|releases/)[\w/#.-]*}, # upstream history
+  qr{\bOpen-Pantheon/hermescope\b},                     # Hermes' Gamescope, another project
   qr/\bHermes#\d+/,                                       # upstream issue numbers
   qr/Hermes maintainers/,                                 # the announcement feed authors
   qr/hermes-prelogin: generated/,                         # marks units older builds generated
@@ -72,10 +73,11 @@ sub convert {
   unless ($macro_only) {
     $s =~ s/io\.github\.mroz59\.Hermes/io.github.d3adb5.Ares/g;
     $s =~ s/\bio\.github\.mroz59\b/io.github.d3adb5/g;              # AppStream developer id
-    $s =~ s{github\.com/MrOz59/Hermes/(blob|tree)/main\b}{github.com/d3adb5/ares/$1/master}g;
-    $s =~ s{github\.com/MrOz59/Hermes\b}{github.com/d3adb5/ares}g;
-    $s =~ s{\bMrOz59/Hermes\b}{d3adb5/ares}g;                          # API URLs, owner/repo strings
-    $s =~ s{\bmroz59\.github\.io/Hermes\b}{d3adb5.github.io/ares}g;
+    # Hermes moved from MrOz59 to the Open-Pantheon organization on 2026-12-09.
+    $s =~ s{github\.com/(?:MrOz59|Open-Pantheon)/Hermes/(blob|tree)/main\b}{github.com/d3adb5/ares/$1/master}g;
+    $s =~ s{github\.com/(?:MrOz59|Open-Pantheon)/Hermes\b}{github.com/d3adb5/ares}g;
+    $s =~ s{\b(?:MrOz59|Open-Pantheon)/Hermes\b}{d3adb5/ares}g;        # API URLs, owner/repo strings
+    $s =~ s{\b(?:mroz59|open-pantheon)\.github\.io/Hermes\b}{d3adb5.github.io/ares}g;
     $s =~ s/\bcd Hermes\b/cd ares/g;
     # Articles before a vowel: English "an", Hungarian "az", Italian "ad"; other languages keep theirs.
     our $lang;
