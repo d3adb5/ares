@@ -199,6 +199,7 @@ Every earlier release is affected, and so is every nightly built before it.
   calls `localhost`.
 
 ### Fixed
+- An HDR display that reports primaries but no mastering peak is taken as the common 1000-nit HDR10 mastering display, so the stream's mastering metadata is complete (AV1 needs a peak).
 - A Hermes started before login now probes its encoders at startup, without touching any output, so the first client to connect at the login screen sees HEVC, AV1 and HDR instead of H.264 only and can start in HDR.
 - Keep device names that contain parentheses, such as "Steam Deck (OLED)", when Hermes restarts. Devices with the same name are still told apart with " (2)", " (3)" and so on.
 - Save an app's Exit Timeout of 0 as 0, which closes the app immediately, instead of replacing it with the 5 second default.

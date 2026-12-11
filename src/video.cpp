@@ -1901,6 +1901,13 @@ namespace video {
     if (colorspace_is_hdr(colorspace)) {
       SS_HDR_METADATA hdr_metadata;
       if (disp->get_hdr_metadata(hdr_metadata)) {
+        if (hdr_metadata.maxDisplayLuminance == 0 && hdr_metadata.displayPrimaries[0].x != 0) {
+          // KWin takes the mastering peak from the EDID's desired peak
+          // luminance and sends 0 when the EDID has none. AV1 and HDR10+ need
+          // a peak, so assume the common 1000-nit HDR10 mastering display.
+          hdr_metadata.maxDisplayLuminance = 1000;
+          BOOST_LOG(info) << "The display reports no mastering peak luminance; assuming 1000 nits.";
+        }
         auto mdm = av_mastering_display_metadata_create_side_data(frame.get());
 
         mdm->display_primaries[0][0] = av_make_q(hdr_metadata.displayPrimaries[0].x, 50000);
