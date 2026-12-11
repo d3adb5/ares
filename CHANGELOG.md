@@ -199,6 +199,7 @@ Every earlier release is affected, and so is every nightly built before it.
   calls `localhost`.
 
 ### Fixed
+- Return an HTTP error when a packaged Web UI image or static asset cannot be served.
 - Answer a client's app artwork request with a 404 or 500 when the image is missing or can't be read, instead of a 200 reply with an invalid length and no image.
 - Allow touch and keyboard reordering of apps and make it possible to drop an app at either end of the list.
 - Keep the current Web UI page open when its navigation link is selected again.
