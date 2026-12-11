@@ -390,6 +390,9 @@ Every earlier release is affected, and so is every nightly built before it.
   without Wake-on-LAN.
 - The configuration docs give `address_family`'s real default, `both`.
 
+### Documentation
+- Explain how the systemd administrator override applies to the streaming shutdown inhibitor.
+
 [#95]: https://github.com/MrOz59/Hermes/pull/95
 [#99]: https://github.com/MrOz59/Hermes/pull/99
 [#131]: https://github.com/MrOz59/Hermes/pull/131
