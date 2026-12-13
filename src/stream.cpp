@@ -42,6 +42,7 @@ extern "C" {
 #include "session_activity_counter.h"
 #include "stream.h"
 #include "stream_history.h"
+#include "stream_pause.h"
 #include "stream_policy.h"
 #include "sync.h"
 #include "system_tray.h"
@@ -503,6 +504,9 @@ namespace stream {
     video_loss_monitor_t video_loss;
     /// Parity percentage for the next frame, from what the client reported losing.
     adaptive_fec_t adaptive_fec;
+
+    /// The client shows nothing (stream_pause.h): no video, audio or feedback until it resumes.
+    stream_pause::state_t pause;
   };
 
   // A client on a bad link can go silent every second; past this many the
@@ -819,14 +823,15 @@ namespace stream {
         return;
       }
 
-      session->pingTimeout = std::chrono::steady_clock::now() + config::stream.ping_timeout;
+      session->pingTimeout = std::chrono::steady_clock::now() + session->pause.ping_timeout(config::stream.ping_timeout);
 
       switch (event.type) {
         case ENET_EVENT_TYPE_RECEIVE:
           {
             net::packet_t packet {event.packet};
 
-            if (const auto silence = session->client_link.on_message(std::chrono::steady_clock::now())) {
+            // A paused client pings only every keepalive: those gaps are no stall.
+            if (const auto silence = session->client_link.on_message(std::chrono::steady_clock::now()); silence && !session->pause.on()) {
               log_client_silence(*session, *silence);
             }
 
@@ -1210,6 +1215,28 @@ namespace stream {
       }
     });
 
+    server->map(stream_pause::message_type, [](session_t *session, const std::string_view &payload) {
+      const auto request = stream_pause::parse(payload);
+      if (!request) {
+        BOOST_LOG(warning) << "Control: malformed stream pause message ("sv << payload.size() << " bytes)"sv;
+        return;
+      }
+      if (request->paused == session->pause.on()) {
+        session->pause.apply(*request);
+        return;
+      }
+      session->pause.apply(*request);
+      session->pingTimeout = std::chrono::steady_clock::now() + session->pause.ping_timeout(config::stream.ping_timeout);
+      session->mail->event<int>(mail::video_pause)->raise(request->paused ? 1 : 0);
+      if (request->paused) {
+        BOOST_LOG(info) << "Client ["sv << session->device_name << "] paused the stream (keepalive "sv
+                        << request->keepalive.count() << " s)"sv;
+      } else {
+        BOOST_LOG(info) << "Client ["sv << session->device_name << "] resumed the stream"sv;
+        session->video.idr_events->raise(true);
+      }
+    });
+
     server->map(packetTypes[IDX_START_A], [&](session_t *session, const std::string_view &payload) {
       BOOST_LOG(debug) << "type [IDX_START_A]"sv;
     });
@@ -1485,7 +1512,10 @@ namespace stream {
             while (feedback_queue->peek()) {
               auto feedback_msg = feedback_queue->pop();
 
-              send_feedback_msg(session, *feedback_msg);
+              // Each message would wake a paused client for nothing.
+              if (!session->pause.on()) {
+                send_feedback_msg(session, *feedback_msg);
+              }
             }
 
             auto &hdr_queue = session->control.hdr_queue;
@@ -1724,6 +1754,10 @@ namespace stream {
       frame_network_latency_logger.first_point_now();
 
       auto session = (session_t *) packet->channel_data;
+      // encode_run stops while paused; this catches a frame already in flight and encoders without it.
+      if (session->pause.on()) {
+        continue;
+      }
       auto lowseq = session->video.lowseq;
 
       std::string_view payload {(char *) packet->data(), packet->data_size()};
@@ -2071,6 +2105,10 @@ namespace stream {
 
       TUPLE_2D_REF(channel_data, packet_data, *packet);
       auto session = (session_t *) channel_data;
+      // Dropped before the sequence and timestamp advance: the client sees one unbroken stream.
+      if (session->pause.on()) {
+        continue;
+      }
 
       auto sequenceNumber = session->audio.sequenceNumber;
       auto timestamp = session->audio.timestamp;

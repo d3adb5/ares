@@ -31,6 +31,7 @@ extern "C" {
 #include "process.h"
 #include "rtsp.h"
 #include "stream.h"
+#include "stream_pause.h"
 #include "sync.h"
 #include "video.h"
 #include "video_rate_control.h"
@@ -978,6 +979,7 @@ namespace rtsp_stream {
 
     // Tell the client about our supported features
     ss << "a=x-ss-general.featureFlags:" << (uint32_t) platf::get_capabilities() << std::endl;
+    ss << "a="sv << stream_pause::sdp_attribute << ':' << stream_pause::version << std::endl;
 
     // Always request new control stream encryption if the client supports it
     uint32_t encryption_flags_supported = SS_ENC_CONTROL_V2 | SS_ENC_AUDIO;

@@ -2164,6 +2164,8 @@ namespace video {
     auto packets = mail::man->queue<packet_t>(mail::video_packets);
     auto idr_events = mail->event<bool>(mail::idr);
     auto invalidate_ref_frames_events = mail->event<std::pair<int64_t, int64_t>>(mail::invalidate_ref_frames);
+    auto pause_events = mail->event<int>(mail::video_pause);  // 1 paused, 0 streaming
+    bool paused = false;
 
     {
       // Load a dummy image into the AVFrame to ensure we have something to encode
@@ -2207,6 +2209,18 @@ namespace video {
       // the blank dummy frame just to let Moonlight know that we're alive.
       if (shutdown_event->peek() || !images->running() || (reinit_event.peek() && frame_nr > 1)) {
         break;
+      }
+
+      // Paused by the client (stream_pause.h): nothing is encoded, so frame numbers stay contiguous; the
+      // control stream asks for an IDR frame on resume.
+      if (paused || pause_events->peek()) {
+        // While paused, wait here a little at a time so shutdown and reinit are still noticed above.
+        if (auto pause = paused ? pause_events->pop(100ms) : pause_events->pop()) {
+          paused = *pause != 0;
+        }
+      }
+      if (paused) {
+        continue;
       }
 
       bool requested_idr_frame = false;
