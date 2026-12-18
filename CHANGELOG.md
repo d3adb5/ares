@@ -406,6 +406,7 @@ Every earlier release is affected, and so is every nightly built before it.
 - Look for the picture again when the plane KMS capture reads has been empty for a quarter of a second, as when Gamescope moves its output to another plane or the compositor restarts, instead of streaming a frozen picture until the client reconnects.
 - Withdraw a device's access as soon as it is unpaired: HTTPS connections it already had open are refused on their next request, and its pending launch and streams end. Permission changes also apply to connections that are already open.
 - Turning off a device's direct Internet permission ends its streams over the Internet, and leaves its streams on the local network running.
+- Keep pairing and the web UI reachable over IPv4 when Linux makes IPv6 sockets IPv6-only (`net.ipv6.bindv6only=1`). The HTTP and HTTPS listeners now turn IPv6-only off before they bind, as the streaming sockets already do.
 
 ### Documentation
 - Explain how the systemd administrator override applies to the streaming shutdown inhibitor.
