@@ -574,7 +574,8 @@ namespace platf::gamescope_stream {
         }
 
         std::shared_ptr<img_t> image;
-        if (session->hidden() && curtain_drawn) {
+        const bool hide = session->curtain_hides(std::chrono::steady_clock::now());
+        if (hide && curtain_drawn) {
           release(frame.pool_id, frame.slot);
           // Still ask whether to go on: with every frame dropped here, nothing else would notice the stream ending.
           return push(nullptr, false) ? std::nullopt : std::optional<capture_e> {capture_e::ok};
@@ -588,7 +589,7 @@ namespace platf::gamescope_stream {
         descriptor->reset();
         // A Steam library game's session shows nothing of Steam: one blank picture (sequence 0, as the dummy),
         // which the encoder repeats, stands in for Gamescope's frames until the session shows them again.
-        curtain_drawn = session->hidden();
+        curtain_drawn = hide;
         if (curtain_drawn) {
           release(frame.pool_id, frame.slot);
           descriptor->sequence = 0;
@@ -687,6 +688,53 @@ namespace platf::gamescope_stream {
     return fd >= 0 && ::send(fd, message, size, MSG_NOSIGNAL) == static_cast<ssize_t>(size);
   }
 
+  void session_t::draw_curtain(std::chrono::milliseconds reveal_after, std::string name) {
+    std::lock_guard lock {curtain_mutex};
+    curtain.emplace(reveal_after);
+    reveal_after_s.store(static_cast<int>(std::chrono::duration_cast<std::chrono::seconds>(reveal_after).count()));
+    curtain_name = std::move(name);
+    game_running = false;
+    focus.close();
+    hidden_now.store(true);
+  }
+
+  void session_t::set_hidden(bool hide) {
+    std::lock_guard lock {curtain_mutex};
+    curtain.reset();
+    reveal_after_s.store(0);
+    focus.close();
+    hidden_now.store(hide);
+  }
+
+  void session_t::curtain_game(bool running, const std::string &display) {
+    std::lock_guard lock {curtain_mutex};
+    game_running = running;
+    if (!display.empty()) {
+      x_display = display;
+    }
+  }
+
+  void session_t::curtain_watched() {
+    std::lock_guard lock {curtain_mutex};
+    if (curtain && hidden_now.load()) {
+      curtain->watched_from(std::chrono::steady_clock::now());
+    }
+  }
+
+  bool session_t::curtain_hides(std::chrono::steady_clock::time_point now) {
+    std::lock_guard lock {curtain_mutex};
+    if (!curtain) {
+      return hidden_now.load();
+    }
+    const auto front = focus.focus(x_display);
+    const bool hide = curtain->hidden(front ? std::optional {front->front} : std::nullopt, game_running, now, front ? std::optional {front->game_window} : std::nullopt);
+    if (hide != hidden_now.exchange(hide)) {
+      BOOST_LOG(info) << "Gamescope stream capture: " << curtain_name << (hide ? ": holding the stream back" : ": showing the stream")
+                      << " (app in front " << (front ? std::to_string(front->front) : "unknown") << (curtain->gave_up() ? ", no game window in time)" : ")");
+    }
+    return hide;
+  }
+
   void session_t::set_client_display(const client_hdr::display_t &client) {
     std::lock_guard lock {mutex};
     display = client;
@@ -725,6 +773,12 @@ namespace platf::gamescope_stream {
       session = std::make_shared<session_t>();
     }
     return session;
+  }
+
+  std::shared_ptr<session_t> find_session(const std::string &socket) {
+    std::lock_guard lock {sessions_mutex};
+    const auto it = sessions.find(socket);
+    return it == sessions.end() ? nullptr : it->second;
   }
 
   void forget_session(const std::string &socket) {

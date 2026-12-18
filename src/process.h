@@ -110,6 +110,9 @@ namespace proc {
     bool steam_skip_intro {false};
     // Nothing of Steam is streamed around its game: black until the game's window, its last picture after ("steam-library-hide-steam").
     bool steam_hide {false};
+    // Seconds of a client's stream without the game's window after which Steam is shown after all; 0 never
+    // ("steam-library-hide-steam-timeout").
+    int steam_hide_timeout {7};
     // Minutes its Steam and Gamescope stay up after a game entry's game quit, for the next launch ("steam-library-keep-warm").
     int steam_keep_warm {0};
     // Its Steam runs as long as Ares does, shared by every client and handed to the desktop when idle

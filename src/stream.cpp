@@ -38,11 +38,15 @@ extern "C" {
 #include "logging.h"
 #include "network.h"
 #include "platform/common.h"
+#ifdef __linux__
+  #include "platform/linux/gamescope_stream.h"
+#endif
 #include "process.h"
 #include "session_activity_counter.h"
 #include "session_permission.h"
 #include "stream.h"
 #include "stream_history.h"
+#include "stream_curtain.h"
 #include "stream_pause.h"
 #include "stream_policy.h"
 #include "sync.h"
@@ -511,6 +515,8 @@ namespace stream {
 
     /// The client shows nothing (stream_pause.h): no video, audio or feedback until it resumes.
     stream_pause::state_t pause;
+    /// The curtain state the client was last told (stream_curtain.h); 0 before any.
+    std::uint8_t curtain_told {0};
   };
 
   // A client on a bad link can go silent every second; past this many the
@@ -1146,6 +1152,52 @@ namespace stream {
     return 0;
   }
 
+  struct control_curtain_t {
+    control_header_v2 header;
+    std::array<std::uint8_t, 4> state;
+  };
+
+  /// Tell the client whether its picture is held back (stream_curtain.h), when that changed; control thread.
+  void send_curtain(session_t *session) {
+    bool hidden = false;
+    int reveal_after = 0;
+#ifdef __linux__
+    std::shared_ptr<platf::gamescope_stream::session_t> stream;
+    if (const auto &socket = session->config.monitor.gamescope_stream_socket; !socket.empty()) {
+      stream = platf::gamescope_stream::find_session(socket);
+      if (stream) {
+        hidden = stream->hidden();
+        reveal_after = stream->curtain_reveal_after();
+      }
+    }
+#endif
+    const std::uint8_t state = hidden ? stream_curtain::held_back : stream_curtain::shown;
+    if (state == session->curtain_told) {
+      return;
+    }
+
+    control_curtain_t plaintext {};
+    plaintext.header.type = stream_curtain::message_type;
+    plaintext.header.payloadLength = sizeof(control_curtain_t) - sizeof(control_header_v2);
+    plaintext.state = stream_curtain::payload(hidden, static_cast<std::uint16_t>(reveal_after));
+
+    std::array<std::uint8_t, sizeof(control_encrypted_t) + crypto::cipher::round_to_pkcs7_padded(sizeof(plaintext)) + crypto::cipher::tag_size>
+      encrypted_payload;
+
+    auto payload = encode_control(session, util::view(plaintext), encrypted_payload);
+    if (session->broadcast_ref->control_server.send(payload, session->control.peer)) {
+      BOOST_LOG(warning) << "Couldn't tell ["sv << session->device_name << "] about its stream's curtain"sv;
+      return;
+    }
+#ifdef __linux__
+    if (hidden && session->curtain_told == 0) {
+      stream->curtain_watched();  // the client's first picture follows
+    }
+#endif
+    session->curtain_told = state;
+    BOOST_LOG(debug) << "Told ["sv << session->device_name << "] its picture is "sv << (hidden ? "held back"sv : "shown"sv);
+  }
+
   int send_hdr_mode(session_t *session, video::hdr_info_t hdr_info) {
     if (!session->control.peer) {
       BOOST_LOG(warning) << "Couldn't send HDR mode, still waiting for PING from the client"sv;
@@ -1527,6 +1579,10 @@ namespace stream {
               auto hdr_info = hdr_queue->pop();
 
               send_hdr_mode(session, std::move(hdr_info));
+            }
+
+            if (session->control.peer) {
+              send_curtain(session);
             }
           }
 

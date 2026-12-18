@@ -218,10 +218,7 @@ namespace proc {
       bool game_ended {false};
       bool game_sent {false};  ///< A non-Steam game's launch went to Steam.
       std::uintmax_t steam_ui_log_size {};  ///< Steam's UI log before it started.
-      steam_library::curtain_t steam_curtain;
-      platf::gamescope::focus_reader_t steam_focus;
       std::string steam_x_display;  ///< Gamescope's first Xwayland, from the environment of the session's Steam.
-      bool steam_hidden {false};
       // Kept warm: the game quit and the client is gone, but Gamescope and Steam stay for the next launch.
       std::atomic_bool warm {false};
       std::atomic_uint64_t warm_generation {0};  ///< Tells an expiry timer its wait was overtaken.
@@ -1702,20 +1699,12 @@ namespace proc {
       return {};
     }
 
-    /// Hold the stream back while Steam, not the game, is what Gamescope shows (steam_library::curtain_t).
-    void draw_steam_curtain(isolated_runtime_t &runtime, bool game_running, std::chrono::steady_clock::time_point now) {
+    /// What the curtain over the game (gamescope_stream session_t) needs from here: whether the game runs, and where to look.
+    void tell_steam_curtain(isolated_runtime_t &runtime, bool game_running) {
       if (runtime.steam_x_display.empty()) {
         runtime.steam_x_display = steam_x_display();
       }
-      const auto focus = runtime.steam_focus.focus(runtime.steam_x_display);
-      const auto focused = focus ? std::optional<std::uint32_t> {focus->front} : std::nullopt;
-      const bool hide = runtime.steam_curtain.hidden(focused, game_running, now, focus ? std::optional<bool> {focus->game_window} : std::nullopt);
-      if (hide != runtime.steam_hidden) {
-        runtime.steam_hidden = hide;
-        platf::gamescope_stream::session_for(runtime.gamescope_stream_socket)->set_hidden(hide);
-        BOOST_LOG(info) << "[IsolatedSession] " << runtime.runtime_id << (hide ? ": holding the stream back (app in front " : ": showing the stream (app in front ")
-                        << (focused ? std::to_string(*focused) : "unknown"s) << ')';
-      }
+      platf::gamescope_stream::session_for(runtime.gamescope_stream_socket)->curtain_game(game_running, runtime.steam_x_display);
     }
 
     /**
@@ -1747,7 +1736,7 @@ namespace proc {
       }
       const bool running = known || runtime.game_reaper != 0;
       if (runtime.app.steam_hide && !runtime.gamescope_stream_socket.empty()) {
-        draw_steam_curtain(runtime, running, now);
+        tell_steam_curtain(runtime, running);
       }
       if (running) {
         runtime.game_watch.ended(true, now);
@@ -2848,11 +2837,14 @@ namespace proc {
       runtime->game_ended = false;
       runtime->game_scanned_at = {};
       runtime->game_watch = steam_library::game_watch_t {};
-      runtime->steam_curtain = steam_library::curtain_t {};
-      runtime->steam_hidden = hide;
+      runtime->steam_x_display.clear();
       runtime->steam_started_at = std::chrono::steady_clock::now();
       const auto stream = platf::gamescope_stream::session_for(runtime->gamescope_stream_socket);
-      stream->set_hidden(hide);
+      if (hide) {
+        stream->draw_curtain(std::chrono::seconds {app.steam_hide_timeout}, runtime->runtime_id);
+      } else {
+        stream->set_hidden(false);
+      }
       stream->set_client_display(launch_session.client_hdr_display);
       runtime->warm.store(false);
     }
@@ -3466,9 +3458,12 @@ namespace proc {
       // detached desktop's, so its gamepads reach this session's /dev and no other.
       runtime->gamescope_stream_socket = (std::filesystem::path {runtime->runtime_dir} / "gamescope-stream").string();
       platf::gamescope_stream::session_for(runtime->gamescope_stream_socket)->set_client_display(launch_session->client_hdr_display);
-      // A game entry starts behind the curtain; steam_game_ended lifts it for the game's window.
-      runtime->steam_hidden = !app.steam_appid.empty() && app.steam_hide;
-      platf::gamescope_stream::session_for(runtime->gamescope_stream_socket)->set_hidden(runtime->steam_hidden);
+      // A game entry starts behind the curtain, which the capture lifts for the game's window.
+      if (!app.steam_appid.empty() && app.steam_hide) {
+        platf::gamescope_stream::session_for(runtime->gamescope_stream_socket)->draw_curtain(std::chrono::seconds {app.steam_hide_timeout}, runtime->runtime_id);
+      } else {
+        platf::gamescope_stream::session_for(runtime->gamescope_stream_socket)->set_hidden(false);
+      }
       runtime->seat_id = "ares-detached-" + runtime->runtime_id;
       std::error_code stale_ec;
       std::filesystem::remove(runtime->gamescope_stream_socket, stale_ec);
@@ -6371,6 +6366,12 @@ namespace proc {
           ctx.steam_end_with_game = library && app_node.value("steam-library-end-with-game", true);
           ctx.steam_skip_intro = library && app_node.value("steam-library-skip-intro", true);
           ctx.steam_hide = library && app_node.value("steam-library-hide-steam", true);
+          if (const auto timeout = app_node.find("steam-library-hide-steam-timeout"); library && timeout != app_node.end()) {
+            ctx.steam_hide_timeout = timeout->is_number() ? timeout->get<int>() :
+                                     timeout->is_string() ? static_cast<int>(util::from_view(timeout->get<std::string>())) :
+                                                            ctx.steam_hide_timeout;
+            ctx.steam_hide_timeout = std::clamp(ctx.steam_hide_timeout, 0, 600);
+          }
           if (const auto warm = app_node.find("steam-library-keep-warm"); library && warm != app_node.end()) {
             // The web UI saves numbers as it got them: a number or its text.
             ctx.steam_keep_warm = warm->is_number() ? warm->get<int>() :

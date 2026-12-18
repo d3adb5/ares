@@ -414,17 +414,45 @@ TEST(SteamLibrary, CurtainHidesSteamAroundTheGameButNeverForEver) {
   EXPECT_TRUE(exact.hidden(769u, true, t0 + 120s, false));  // quitting: window gone, processes not yet
   EXPECT_TRUE(exact.hidden(769u, false, t0 + 121s, false));
 
-  // No game window within half a minute: Steam may be asking something.
+  // No game window within the time allowed since the client's first picture: still loading, or Steam is asking something.
   steam_library::curtain_t stuck;
   EXPECT_TRUE(stuck.hidden(769u, false, t0));
-  EXPECT_TRUE(stuck.hidden(769u, true, t0 + 29s));
-  EXPECT_FALSE(stuck.hidden(769u, true, t0 + 30s));
+  EXPECT_TRUE(stuck.hidden(769u, true, t0 + 6s));
+  EXPECT_FALSE(stuck.gave_up());
+  EXPECT_FALSE(stuck.hidden(769u, true, t0 + 7s));
+  EXPECT_TRUE(stuck.gave_up());
+  // The game arrives after all and quits later: hidden as usual.
+  EXPECT_FALSE(stuck.hidden(1055540u, true, t0 + 20s, true));
+  EXPECT_FALSE(stuck.gave_up());
+  EXPECT_TRUE(stuck.hidden(769u, false, t0 + 90s, false));
+
+  // The time allowed is the entry's; none waits for the game however long.
+  steam_library::curtain_t patient {20s};
+  EXPECT_TRUE(patient.hidden(769u, true, t0));
+  EXPECT_TRUE(patient.hidden(769u, true, t0 + 19s));
+  EXPECT_FALSE(patient.hidden(769u, true, t0 + 20s));
+  // The time counts from the client's first picture, wherever the launch was by then.
+  steam_library::curtain_t late;
+  EXPECT_TRUE(late.hidden(769u, true, t0));
+  late.watched_from(t0 + 5s);
+  EXPECT_TRUE(late.hidden(769u, true, t0 + 11s));
+  EXPECT_FALSE(late.hidden(769u, true, t0 + 12s));
+  steam_library::curtain_t endless {0s};
+  EXPECT_TRUE(endless.hidden(769u, true, t0));
+  EXPECT_TRUE(endless.hidden(769u, true, t0 + 3600s));
+  EXPECT_FALSE(endless.hidden(1055540u, true, t0 + 3601s));
 
   // Without Gamescope's focus, the game running for a few seconds counts as shown.
   steam_library::curtain_t blind;
   EXPECT_TRUE(blind.hidden(std::nullopt, false, t0));
   EXPECT_TRUE(blind.hidden(std::nullopt, true, t0 + 5s));
   EXPECT_FALSE(blind.hidden(std::nullopt, true, t0 + 8s));
+}
+
+TEST(SteamLibrary, CurtainMessageCarriesStateAndTimeLimit) {
+  EXPECT_EQ(stream_curtain::payload(true, 7), (std::array<std::uint8_t, 4> {1, 1, 7, 0}));
+  EXPECT_EQ(stream_curtain::payload(false, 0), (std::array<std::uint8_t, 4> {1, 2, 0, 0}));
+  EXPECT_EQ(stream_curtain::payload(true, 600), (std::array<std::uint8_t, 4> {1, 1, 0x58, 0x02}));
 }
 
 TEST(SteamLibrary, TemplateCommandDropsTheGameUrlOnly) {

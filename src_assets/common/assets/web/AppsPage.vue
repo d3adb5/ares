@@ -68,6 +68,7 @@ const newApp = {
   "steam-library-non-steam": true,
   "steam-library-skip-intro": true,
   "steam-library-hide-steam": true,
+  "steam-library-hide-steam-timeout": 7 as number | string,
   "steam-library-keep-warm": 0 as number | string,
   "steam-library-keep-running": true,
   "steam-library-keep-running-mode": "",
@@ -581,6 +582,10 @@ export default defineComponent({
         this.editForm["steam-library-keep-running-mode"] = (this.editForm["steam-library-keep-running-mode"] || "").trim();
         delete form["steam-library-keep-warm"];
       }
+      if ("steam-library-hide-steam-timeout" in form) {
+        const seconds = Number.parseInt(String(form["steam-library-hide-steam-timeout"]), 10);
+        form["steam-library-hide-steam-timeout"] = Number.isNaN(seconds) ? 7 : seconds;
+      }
       fetch("./api/apps", {
         credentials: 'include',
         headers: {
@@ -1048,6 +1053,12 @@ export default defineComponent({
                   v-model="editForm['steam-library-hide-steam']"
                   default="true"
         ></Checkbox>
+        <div class="mb-3" v-if="platform === 'linux' && editForm['steam-library'] !== 'off' && editForm['steam-library-hide-steam'] !== false">
+          <label for="steamLibraryHideSteamTimeout" class="form-label">{{ $t('apps.steam_library_hide_steam_timeout') }}</label>
+          <input type="number" class="form-control monospace" id="steamLibraryHideSteamTimeout"
+                 v-model="editForm['steam-library-hide-steam-timeout']" min="0" max="600" placeholder="7" />
+          <div class="form-text">{{ $t('apps.steam_library_hide_steam_timeout_desc') }}</div>
+        </div>
         <Checkbox v-if="platform === 'linux' && editForm['steam-library'] !== 'off'"
                   class="mb-3"
                   id="steamLibraryKeepRunning"
