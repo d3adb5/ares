@@ -395,6 +395,7 @@ Every earlier release is affected, and so is every nightly built before it.
   that never matched and answered `00:00:00:00:00:00`, leaving that client
   without Wake-on-LAN.
 - The configuration docs give `address_family`'s real default, `both`.
+- Retry UPnP port mapping after 5 seconds, doubling up to 2 minutes, when a pass could not map every port, instead of always waiting 2 minutes. After boot the router or network is often not ready on the first pass, which left the host unreachable from outside for about 2 minutes.
 
 ### Documentation
 - Explain how the systemd administrator override applies to the streaming shutdown inhibitor.
