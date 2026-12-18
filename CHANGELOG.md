@@ -11,25 +11,6 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
 
 ## [Unreleased]
 
-### Added
-- `steam-library-hide-steam-timeout` (seconds, default 7, 0 for none; in the
-  web UI under "Show nothing of Steam around a game entry's game"): a client
-  that has looked at the black picture this long sees the stream as it is,
-  because the game still loads, Steam asks something or the game's window was
-  missed. It was 30 seconds, counted from the launch instead of from the
-  client's first picture.
-- Clients are told whether their picture is held back, and for how long at
-  most (control message `0x7A01`, `src/stream_curtain.h`), so a client's own
-  launch screen can lift with the game's first picture. Clients that do not
-  know the message ignore it.
-
-### Changed
-- Whether a Steam game entry's stream is held back is decided for every
-  frame, and Gamescope's focus is read again only when it changed. The stream
-  appears and disappears with the frame the game's window did, where it could
-  lag by up to 150 ms; the session no longer asks the X server twice every
-  150 ms.
-
 ## [1.0.0] - 2026-12-18
 
 ### Security
@@ -188,6 +169,16 @@ built before it.
   this on, games see Steam Input's controller alone. A game run without Steam
   Input then has no controller.
 - Always keep Hermes running (Linux, off by default): starts Hermes again about 10 seconds after it ends, unless it was stopped on purpose. A Hermes that keeps failing to start is left stopped after 10 tries in 5 minutes.
+- `steam-library-hide-steam-timeout` (seconds, default 7, 0 for none; in the
+  web UI under "Show nothing of Steam around a game entry's game"): a client
+  that has looked at the black picture this long sees the stream as it is,
+  because the game still loads, Steam asks something or the game's window was
+  missed. It was 30 seconds, counted from the launch instead of from the
+  client's first picture.
+- Clients are told whether their picture is held back, and for how long at
+  most (control message `0x7A01`, `src/stream_curtain.h`), so a client's own
+  launch screen can lift with the game's first picture. Clients that do not
+  know the message ignore it.
 
 ### Changed
 - Refine the Web UI with tinted cards, a purple-to-blue header, and colored icons. Add space above readiness alerts and remove external-link arrows.
@@ -227,6 +218,11 @@ built before it.
   a public subnet the host shares (a PC on a cable modem shares a public `/22`
   with its neighbours) is not a private network, and the console only ever
   calls `localhost`.
+- Whether a Steam game entry's stream is held back is decided for every
+  frame, and Gamescope's focus is read again only when it changed. The stream
+  appears and disappears with the frame the game's window did, where it could
+  lag by up to 150 ms; the session no longer asks the X server twice every
+  150 ms.
 
 ### Fixed
 - An HDR display that reports primaries but no mastering peak is taken as the common 1000-nit HDR10 mastering display, so the stream's mastering metadata is complete (AV1 needs a peak).
