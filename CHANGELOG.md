@@ -410,6 +410,7 @@ Every earlier release is affected, and so is every nightly built before it.
 - Send Right Alt + key as Win + key when Right Alt is mapped to the Win key, instead of Win + Alt + key. The client still reports Alt while Right Alt is held, and Hermes added it back as an extra Alt press.
 - Say on the Pairing page that unpairing a device ends any stream it had open, which Hermes already does, instead of telling the user to end it with Force Close. Show an error when the unpair request fails instead of reporting success.
 - Show the translated message when closing an app from the Apps page fails, instead of the raw `apps.close_failed` key.
+- NVENC on GPUs that cannot choose reference frames (Pascal, such as a GTX 1060) now honours the client's reference frame limit by limiting its decoded picture buffer. Before, Hermes logged "Client requested reference frame limit, but encoder doesn't support it!" and the stream used the driver's automatic buffer, which a TV decoder that expects one reference frame must then hold.
 
 ### Documentation
 - Explain how the systemd administrator override applies to the streaming shutdown inhibitor.
