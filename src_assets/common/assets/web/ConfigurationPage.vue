@@ -75,6 +75,7 @@ export default defineComponent({
             "server_cmd": [],
             "notify_pre_releases": "disabled",
             "system_tray": "enabled",
+            "keep_running": "disabled",
             "hide_tray_controls": "disabled",
             "enable_pairing": "enabled",
             "enable_discovery": "enabled",

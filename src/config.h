@@ -285,6 +285,9 @@ namespace config {
     bool notify_pre_releases;
     bool legacy_ordering;
     bool system_tray;
+    /// Restart Ares whenever it ends, unless it was stopped on purpose
+    /// (`systemctl --user stop`, or Quit with "stop the service").
+    bool keep_running;
     std::vector<prep_cmd_t> prep_cmds;
     std::vector<prep_cmd_t> state_cmds;
     std::vector<server_cmd_t> server_cmds;
@@ -327,5 +330,7 @@ namespace config {
    * "[]". One list, so the two cannot drift apart again.
    */
   const std::set<std::string> &server_computed_keys();
+  /** Write or remove the ares.service override that restarts Ares whenever it ends. */
+  void sync_keep_running(bool enabled);
 }  // namespace config
 
