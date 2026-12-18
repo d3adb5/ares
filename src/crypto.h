@@ -6,8 +6,10 @@
 
 // standard includes
 #include <array>
-#include <mutex>
 #include <atomic>
+#include <memory>
+#include <mutex>
+#include <vector>
 
 // lib includes
 #include <list>
@@ -137,24 +139,45 @@ namespace crypto {
   std::string rand(std::size_t bytes);
   std::string rand_alphabet(std::size_t bytes, const std::string_view &alphabet = std::string_view {"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!%&()=-"});
 
+  /**
+   * @brief Set of paired client certificates used to authenticate TLS peers.
+   *
+   * verify() may run concurrently from several listener threads while the set is
+   * replaced. Each change publishes a new immutable snapshot, and each verification
+   * uses its own X509_STORE_CTX, so no OpenSSL verification state is shared.
+   */
   class cert_chain_t {
   public:
-    KITTY_DECL_CONSTR(cert_chain_t)
+    cert_chain_t();
+    cert_chain_t(const cert_chain_t &) = delete;
+    cert_chain_t &operator=(const cert_chain_t &) = delete;
 
     void add(p_named_cert_t& named_cert_p);
 
     void clear();
 
     /**
-     * Safe to call from several threads at once, and while the chain is
-     * rebuilt: nvhttp's server and confighttp's Hestia server verify their
-     * clients on threads of their own.
+     * @brief Atomically replace the whole set, so that concurrent verifications
+     *        never observe a partially rebuilt list.
      */
+    void replace(const std::vector<p_named_cert_t> &named_certs);
+
     const char *verify(x509_t::element_type *cert, p_named_cert_t& named_cert_out);
 
   private:
-    std::mutex _mutex;  ///< Guards _certs.
-    std::vector<std::pair<p_named_cert_t, x509_store_t>> _certs;
+    struct entry_t {
+      p_named_cert_t named_cert;
+      x509_store_t store;
+    };
+
+    // Entries are never modified once published.
+    using snapshot_t = std::vector<std::shared_ptr<entry_t>>;
+
+    static std::shared_ptr<entry_t> make_entry(const p_named_cert_t &named_cert_p);
+    std::shared_ptr<const snapshot_t> snapshot() const;
+
+    mutable std::mutex _certs_mutex;
+    std::shared_ptr<const snapshot_t> _certs;
   };
 
   namespace cipher {

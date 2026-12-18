@@ -13,20 +13,52 @@ namespace crypto {
   using asn1_string_t = util::safe_ptr<ASN1_STRING, ASN1_STRING_free>;
 
   cert_chain_t::cert_chain_t():
-      _certs {} {
+      _certs {std::make_shared<const snapshot_t>()} {
+  }
+
+  std::shared_ptr<cert_chain_t::entry_t> cert_chain_t::make_entry(const p_named_cert_t &named_cert_p) {
+    auto entry = std::make_shared<entry_t>();
+    entry->named_cert = named_cert_p;
+    entry->store.reset(X509_STORE_new());
+
+    if (entry->store) {
+      X509_STORE_add_cert(entry->store.get(), x509(named_cert_p->cert).get());
+    }
+
+    return entry;
+  }
+
+  std::shared_ptr<const cert_chain_t::snapshot_t> cert_chain_t::snapshot() const {
+    std::lock_guard lock {_certs_mutex};
+    return _certs;
   }
 
   void cert_chain_t::add(p_named_cert_t& named_cert_p) {
-    x509_store_t x509_store { X509_STORE_new() };
+    // Build the store outside the lock; only the publish step is serialized.
+    auto entry = make_entry(named_cert_p);
 
-    X509_STORE_add_cert(x509_store.get(), x509(named_cert_p->cert).get());
-    std::lock_guard lock {_mutex};
-    _certs.emplace_back(std::make_pair(named_cert_p, std::move(x509_store)));
+    std::lock_guard lock {_certs_mutex};
+    auto certs = std::make_shared<snapshot_t>(*_certs);
+    certs->emplace_back(std::move(entry));
+    _certs = std::move(certs);
   }
 
   void cert_chain_t::clear() {
-    std::lock_guard lock {_mutex};
-    _certs.clear();
+    auto certs = std::make_shared<const snapshot_t>();
+
+    std::lock_guard lock {_certs_mutex};
+    _certs = std::move(certs);
+  }
+
+  void cert_chain_t::replace(const std::vector<p_named_cert_t> &named_certs) {
+    auto certs = std::make_shared<snapshot_t>();
+    certs->reserve(named_certs.size());
+    for (const auto &named_cert_p : named_certs) {
+      certs->emplace_back(make_entry(named_cert_p));
+    }
+
+    std::lock_guard lock {_certs_mutex};
+    _certs = std::move(certs);
   }
 
   static int openssl_verify_cb(int ok, X509_STORE_CTX *ctx) {
@@ -56,22 +88,23 @@ namespace crypto {
    * @return nullptr if the certificate is valid, otherwise an error string.
    */
   const char * cert_chain_t::verify(x509_t::element_type *cert, p_named_cert_t& named_cert_out) {
-    // A context of this call's own: two clients' handshakes may verify at once.
-    x509_store_ctx_t cert_ctx {X509_STORE_CTX_new()};
-    if (!cert_ctx) {
-      return "out of memory";
-    }
-
-    // Held throughout: clear() would free the stores being verified against.
-    std::lock_guard lock {_mutex};
+    // Hold a reference to the current snapshot so a concurrent add/clear/replace
+    // can't free the stores while they are in use.
+    const auto certs = snapshot();
 
     int err_code = 0;
-    for (auto &[named_cert_p, x509_store] : _certs) {
-      auto fg = util::fail_guard([&cert_ctx]() {
-        X509_STORE_CTX_cleanup(cert_ctx.get());
-      });
+    for (const auto &entry : *certs) {
+      if (!entry->store) {
+        continue;
+      }
 
-      X509_STORE_CTX_init(cert_ctx.get(), x509_store.get(), cert, nullptr);
+      // One context per verification: X509_STORE_CTX holds per-call state and
+      // must not be shared between threads.
+      x509_store_ctx_t cert_ctx {X509_STORE_CTX_new()};
+      if (!cert_ctx || X509_STORE_CTX_init(cert_ctx.get(), entry->store.get(), cert, nullptr) != 1) {
+        return "couldn't initialize certificate verification";
+      }
+
       X509_STORE_CTX_set_verify_cb(cert_ctx.get(), openssl_verify_cb);
 
       // We don't care to validate the entire chain for the purposes of client auth.
@@ -82,7 +115,7 @@ namespace crypto {
       auto err = X509_verify_cert(cert_ctx.get());
 
       if (err == 1) {
-        named_cert_out = named_cert_p;
+        named_cert_out = entry->named_cert;
         return nullptr;
       }
 
