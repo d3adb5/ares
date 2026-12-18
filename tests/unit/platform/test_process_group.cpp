@@ -204,7 +204,19 @@ TEST(ServiceLifecycleTest, RecognizesOnlyInstalledAresUserService) {
                            "0::/user.slice/user@1000.service/app.slice/konsole.service",
                            "0::/user.slice/user@1000.service/ares.service/child",
                            "0::/user.slice/user@1000.service/other-ares.service",
+                           "0::/user.slice/user@1000.service/app.slice/my-sunshine.service",
                            "0::/", "", "ares.service"}) {
     EXPECT_FALSE(platf::is_ares_user_service_cgroup(entry)) << entry;
   }
+}
+
+TEST(ServiceLifecycleTest, NamesTheUserServiceAresRunsAs) {
+  EXPECT_EQ(platf::ares_user_service_unit(
+              "0::/user.slice/user-1000.slice/user@1000.service/app.slice/ares.service"),
+            "ares.service");
+  EXPECT_EQ(platf::ares_user_service_unit(
+              "0::/user.slice/user-1000.slice/user@1000.service/app.slice/sunshine.service"),
+            "sunshine.service");
+  EXPECT_EQ(platf::ares_user_service_unit("0::/system.slice/sunshine.service"), "");
+  EXPECT_EQ(platf::ares_user_service_unit("0::/user.slice/user@1000.service/app.slice/konsole.service"), "");
 }

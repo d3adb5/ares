@@ -359,12 +359,16 @@ and download link; Ares does not install updates automatically.
   <tbody>
     <tr>
         <td>Description</td>
-        <td colSpan={2}>Linux only. Restart Ares within 5 seconds whenever it ends: a crash, a kill
-          or an exit. Ares writes `~/.config/systemd/user/ares.service.d/50-ares-keep-running.conf`
-          (`Restart=always`, no start limit) and reloads systemd, so it applies at once; turning it off
-          removes the file. A deliberate stop (`systemctl --user stop ares`, or Quit with "stop the
-          service") still stops Ares. The unit written by `ares --prelogin enable` always restarts
-          Ares, with or without this.</td>
+        <td colSpan={2}>Linux only. Start Ares again about 10 seconds after it ends: a crash, a kill
+          or an exit (5 seconds of `RestartSec` plus the unit's own 5 second start delay). Ares writes
+          `~/.config/systemd/user/ares.service.d/50-ares-keep-running.conf` (or `sunshine.service.d`
+          where the service has that name) with `Restart=always`, and reloads systemd, so it applies at
+          once; turning it off removes the file. An Ares that keeps failing to start, 10 times in 5
+          minutes, or whose executable is gone, is left stopped. A deliberate stop (`systemctl --user stop
+          ares`, or Quit from the tray or the Troubleshooting page) still stops Ares. The unit written
+          by `ares --prelogin enable` always restarts Ares, with or without this; Ares rewrites that
+          generated unit at startup when it is out of date, so put your own changes in a drop-in
+          (`systemctl --user edit ares`), not in the generated file.</td>
     </tr>
     <tr>
         <td>Default</td>

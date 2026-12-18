@@ -645,7 +645,7 @@
         "system_tray_desc": "Whether to show Ares icon in the system tray",
         "keep_running_title": "Keeping Ares running (Linux)",
         "keep_running": "Always keep Ares running",
-        "keep_running_desc": "Applies as soon as you save; no restart needed. Restarts Ares within 5 seconds whenever it ends: a crash, a kill, or an exit. To stop it on purpose, use Quit with \"stop the service\" or run systemctl --user stop ares. Off by default. Ares started at boot for the login screen (ares --prelogin enable) always restarts, with or without this.",
+        "keep_running_desc": "Applies as soon as you save; no restart needed. Starts Ares again about 10 seconds after it ends: a crash, a kill or an exit. If it keeps failing to start (10 times in 5 minutes) it is left stopped. Quit (from the tray or the Troubleshooting page) and systemctl --user stop ares still stop it. Off by default. Ares started at boot for the login screen (ares --prelogin enable) always restarts, with or without this.",
         "keep_running_prelogin_hint": "To stream the login screen before anyone logs in, Ares has to start at boot. That is set up once from a terminal with ares --prelogin enable.",
         "keep_running_prelogin_link": "How pre-login streaming works",
         "touchpad_as_ds4": "Use a PlayStation-style profile for an unknown controller with a touchpad",

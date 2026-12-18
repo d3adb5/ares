@@ -159,6 +159,7 @@ Every earlier release is affected, and so is every nightly built before it.
   this on, games see Steam Input's controller alone. A game run without Steam
   Input then has no controller.
 - Always keep Hermes running (Linux, off by default): restarts Hermes within 5 seconds whenever it ends, unless it was stopped on purpose.
+- Always keep Hermes running (Linux, off by default): starts Hermes again about 10 seconds after it ends, unless it was stopped on purpose. A Hermes that keeps failing to start is left stopped after 10 tries in 5 minutes.
 
 ### Changed
 - Refine the Web UI with tinted cards, a purple-to-blue header, and colored icons. Add space above readiness alerts and remove external-link arrows.
@@ -398,6 +399,8 @@ Every earlier release is affected, and so is every nightly built before it.
 - The configuration docs give `address_family`'s real default, `both`.
 - Retry UPnP port mapping after 5 seconds, doubling up to 2 minutes, when a pass could not map every port, instead of always waiting 2 minutes. After boot the router or network is often not ready on the first pass, which left the host unreachable from outside for about 2 minutes.
 - Restart a Hermes started at boot for the login screen whenever it ends, not only after a crash, and update an existing `hermes --prelogin enable` unit at startup. A Hermes that exited cleanly at logout stayed down, leaving nothing to stream the login screen.
+- Quit on the Troubleshooting page also stops the user service, as the tray's Quit does, so a service that restarts Hermes does not bring it back.
+- Restart a Hermes started at boot for the login screen whenever it ends, not only after a crash, and update an existing `hermes --prelogin enable` unit at startup. A Hermes that exited cleanly stayed down until it was started by hand. Changes made by hand to the generated unit are replaced; use a drop-in.
 
 ### Documentation
 - Explain how the systemd administrator override applies to the streaming shutdown inhibitor.

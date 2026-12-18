@@ -122,4 +122,11 @@ namespace dyn {
 namespace platf {
   /** Ask the user manager to stop Ares when Quit was selected inside its service. */
   bool request_user_service_stop();
+
+  /**
+   * The systemd user service Ares runs as (ares.service, or
+   * sunshine.service where a package ships that name). Empty when it is not
+   * running as one.
+   */
+  std::string own_user_service_unit();
 }
