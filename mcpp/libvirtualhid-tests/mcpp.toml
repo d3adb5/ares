@@ -1,6 +1,6 @@
 [package]
 name = "ares-libvirtualhid-tests"
-version = "0.7.0"
+version = "1.0.0"
 description = "Linux tests for the pinned Ares libvirtualhid dependency"
 standard = "c++26"
 

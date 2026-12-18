@@ -2,7 +2,7 @@
 # Ares - Game streaming server with virtual display support
 
 pkgname=ares
-pkgver=0.7.0
+pkgver=1.0.0
 pkgrel=1
 pkgdesc="Self-hosted game streaming server with virtual display support"
 arch=('x86_64')

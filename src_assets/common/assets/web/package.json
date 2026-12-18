@@ -1,6 +1,6 @@
 {
   "name": "ares",
-  "version": "0.7.0",
+  "version": "1.0.0",
   "scripts": {
     "build": "bun --bun vite build",
     "dev": "bun --bun vite build --watch",

@@ -11,6 +11,8 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-18
+
 ### Security
 These are the fixes for
 [GHSA-wcxq-hwpx-9vwj](https://github.com/Open-Pantheon/Hermes/security/advisories/GHSA-wcxq-hwpx-9vwj).
