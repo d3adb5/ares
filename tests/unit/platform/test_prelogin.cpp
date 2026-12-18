@@ -329,8 +329,10 @@ TEST(PreloginChecks, WhatCouldNotBeReadIsNotCalledReady) {
 TEST(PreloginLogoutScripts, AScriptThatStopsAresIsFound) {
   EXPECT_TRUE(script_stops_ares("#!/bin/sh\nsystemctl --user stop ares.service >/dev/null 2>&1 || true\n"));
   EXPECT_TRUE(script_stops_ares("systemctl --user stop ares"));
-  EXPECT_TRUE(script_stops_ares("systemctl --user kill sunshine.service\n"));
-  EXPECT_TRUE(script_stops_ares("  systemctl --user restart ares || true\n"));
+  EXPECT_TRUE(script_stops_ares("/usr/bin/systemctl --user stop \"sunshine.service\";\n"));
+  EXPECT_TRUE(script_stops_ares("echo bye; systemctl --user stop ares&& exit 0\n"));
+  EXPECT_TRUE(script_stops_ares("systemctl --user disable --now ares.service\n"));
+  EXPECT_TRUE(script_stops_ares("systemctl --user mask --now ares\n"));
 }
 
 TEST(PreloginLogoutScripts, OtherScriptsAreLeftAlone) {
@@ -339,19 +341,26 @@ TEST(PreloginLogoutScripts, OtherScriptsAreLeftAlone) {
   EXPECT_FALSE(script_stops_ares("systemctl --user start ares.service\n"));
   EXPECT_FALSE(script_stops_ares("systemctl --user stop ares-monitor-watch.service\n"));
   EXPECT_FALSE(script_stops_ares("systemctl --user stop pipewire.service\necho ares\n"));
+  EXPECT_FALSE(script_stops_ares("systemctl --user stop pipewire.service; echo ares\n"));
+  // The pre-login unit comes back after these by itself.
+  EXPECT_FALSE(script_stops_ares("systemctl --user restart ares || true\n"));
+  EXPECT_FALSE(script_stops_ares("systemctl --user kill ares.service\n"));
+  EXPECT_FALSE(script_stops_ares("systemctl --user disable ares.service\n"));
 }
 
 TEST(PreloginLogoutScripts, WhatPlasmaSkipsIsSkipped) {
   const auto dir = fs::temp_directory_path() / ("ares-prelogin-logout-" + std::to_string(::getpid()));
   fs::create_directories(dir);
-  const auto write = [&dir](const std::string &name, const std::string &text) {
+  const auto write = [&dir](const std::string &name, const std::string &text, bool executable = true) {
     std::ofstream {dir / name} << text;
+    fs::permissions(dir / name, executable ? fs::perms::owner_all : fs::perms::owner_read | fs::perms::owner_write);
   };
   const std::string stops = "systemctl --user stop ares.service\n";
   write("haven-ares-logout.sh", stops);
   write("old.sh.bak", stops);
   write("edit.sh~", stops);
   write("unrelated.sh", "echo bye\n");
+  write("not-executable.sh", stops, false);
 
   const auto found = logout_scripts_stopping_ares({dir, dir / "missing"});
 

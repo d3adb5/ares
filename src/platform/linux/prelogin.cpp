@@ -497,6 +497,12 @@ namespace platf::prelogin {
   }
 
   bool script_stops_ares(std::string_view script) {
+    // Only a stop keeps Ares down: the unit `ares --prelogin enable`
+    // writes restarts Ares after a kill or a crash, and a restart brings it
+    // back by itself. `disable --now` and `mask --now` stop it too.
+    const auto is_ares_unit = [](std::string_view word) {
+      return word == "ares" || word == "ares.service" || word == "sunshine" || word == "sunshine.service";
+    };
     std::size_t start = 0;
     while (start <= script.size()) {
       auto end = script.find('\n', start);
@@ -508,15 +514,35 @@ namespace platf::prelogin {
       if (const auto hash = line.find('#'); hash != std::string_view::npos) {
         line = line.substr(0, hash);
       }
-      const auto has = [&line](std::string_view word) {
-        return line.find(word) != std::string_view::npos;
-      };
-      if (!has("systemctl") || !(has(" stop ") || has(" kill ") || has(" restart "))) {
-        continue;
+      // Each shell command on the line on its own (a; b && c | d).
+      std::vector<std::vector<std::string_view>> commands(1);
+      std::size_t word_start = std::string_view::npos;
+      for (std::size_t i = 0; i <= line.size(); ++i) {
+        const char ch = i < line.size() ? line[i] : ' ';
+        const bool separator = ch == ';' || ch == '&' || ch == '|';
+        if (separator || ch == ' ' || ch == '\t' || ch == '"' || ch == '\'') {
+          if (word_start != std::string_view::npos) {
+            commands.back().push_back(line.substr(word_start, i - word_start));
+            word_start = std::string_view::npos;
+          }
+          if (separator && !commands.back().empty()) {
+            commands.emplace_back();
+          }
+        } else if (word_start == std::string_view::npos) {
+          word_start = i;
+        }
       }
-      if (has("ares.service") || has("sunshine.service") || has(" ares ") || has(" sunshine ") ||
-          line.ends_with(" ares") || line.ends_with(" sunshine")) {
-        return true;
+      for (const auto &words : commands) {
+        const auto has = [&words](std::string_view word) {
+          return std::find(words.begin(), words.end(), word) != words.end();
+        };
+        const bool systemctl = std::any_of(words.begin(), words.end(), [](std::string_view word) {
+          return word == "systemctl" || word.ends_with("/systemctl");
+        });
+        const bool stops = has("stop") || ((has("disable") || has("mask")) && has("--now"));
+        if (systemctl && stops && std::any_of(words.begin(), words.end(), is_ares_unit)) {
+          return true;
+        }
       }
     }
     return false;
@@ -535,6 +561,10 @@ namespace platf::prelogin {
         const auto name = entry.path().filename().string();
         if (name.empty() || name.ends_with('~') || name.ends_with(".bak") ||
             (name.front() == '%' && name.back() == '%') || (name.front() == '#' && name.back() == '#')) {
+          continue;
+        }
+        // Plasma runs each file as a program, so one that isn't executable never runs.
+        if (::access(entry.path().c_str(), X_OK) != 0) {
           continue;
         }
         if (const auto text = read_file(entry.path()); text && script_stops_ares(*text)) {
