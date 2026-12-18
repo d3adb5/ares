@@ -401,6 +401,7 @@ Every earlier release is affected, and so is every nightly built before it.
 - Restart a Hermes started at boot for the login screen whenever it ends, not only after a crash, and update an existing `hermes --prelogin enable` unit at startup. A Hermes that exited cleanly at logout stayed down, leaving nothing to stream the login screen.
 - Quit on the Troubleshooting page also stops the user service, as the tray's Quit does, so a service that restarts Hermes does not bring it back.
 - Restart a Hermes started at boot for the login screen whenever it ends, not only after a crash, and update an existing `hermes --prelogin enable` unit at startup. A Hermes that exited cleanly stayed down until it was started by hand. Changes made by hand to the generated unit are replaced; use a drop-in.
+- Warn when a Plasma logout script stops Hermes on a host set to start it at boot (`hermes --prelogin enable`). Such a script, left from an older pre-login setup, stopped Hermes at every logout, so the login screen was never streamed and Hermes stayed down. The pre-login check in the log, `hermes --prelogin status` and the web UI now name the file and how to turn it off.
 
 ### Documentation
 - Explain how the systemd administrator override applies to the streaming shutdown inhibitor.

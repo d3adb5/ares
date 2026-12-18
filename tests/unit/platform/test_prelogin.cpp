@@ -14,6 +14,8 @@
 #include <algorithm>
 #include <string>
 
+#include <unistd.h>
+
 using namespace platf::prelogin;
 
 namespace {
@@ -322,4 +324,62 @@ TEST(PreloginChecks, WhatCouldNotBeReadIsNotCalledReady) {
 
   EXPECT_FALSE(report.ready);
   EXPECT_EQ(check(report, "linger").state, state_e::unknown);
+}
+
+TEST(PreloginLogoutScripts, AScriptThatStopsAresIsFound) {
+  EXPECT_TRUE(script_stops_ares("#!/bin/sh\nsystemctl --user stop ares.service >/dev/null 2>&1 || true\n"));
+  EXPECT_TRUE(script_stops_ares("systemctl --user stop ares"));
+  EXPECT_TRUE(script_stops_ares("systemctl --user kill sunshine.service\n"));
+  EXPECT_TRUE(script_stops_ares("  systemctl --user restart ares || true\n"));
+}
+
+TEST(PreloginLogoutScripts, OtherScriptsAreLeftAlone) {
+  EXPECT_FALSE(script_stops_ares(""));
+  EXPECT_FALSE(script_stops_ares("# systemctl --user stop ares.service\n"));
+  EXPECT_FALSE(script_stops_ares("systemctl --user start ares.service\n"));
+  EXPECT_FALSE(script_stops_ares("systemctl --user stop ares-monitor-watch.service\n"));
+  EXPECT_FALSE(script_stops_ares("systemctl --user stop pipewire.service\necho ares\n"));
+}
+
+TEST(PreloginLogoutScripts, WhatPlasmaSkipsIsSkipped) {
+  const auto dir = fs::temp_directory_path() / ("ares-prelogin-logout-" + std::to_string(::getpid()));
+  fs::create_directories(dir);
+  const auto write = [&dir](const std::string &name, const std::string &text) {
+    std::ofstream {dir / name} << text;
+  };
+  const std::string stops = "systemctl --user stop ares.service\n";
+  write("haven-ares-logout.sh", stops);
+  write("old.sh.bak", stops);
+  write("edit.sh~", stops);
+  write("unrelated.sh", "echo bye\n");
+
+  const auto found = logout_scripts_stopping_ares({dir, dir / "missing"});
+
+  ASSERT_EQ(found.size(), 1u);
+  EXPECT_EQ(fs::path {found.front()}.filename(), "haven-ares-logout.sh");
+  fs::remove_all(dir);
+}
+
+TEST(PreloginChecks, ALogoutScriptThatStopsAresIsAnObstacle) {
+  auto facts = ready_host();
+  facts.logout_scripts = {"/home/ana/.config/plasma-workspace/shutdown/stop-ares.sh"};
+
+  const auto report = assess(facts);
+
+  EXPECT_FALSE(report.ready);
+  EXPECT_EQ(check(report, "logout_script").state, state_e::missing);
+  EXPECT_NE(check(report, "logout_script").detail.find("stop-ares.sh"), std::string::npos);
+  EXPECT_NE(check(report, "logout_script").fix.find(".bak"), std::string::npos);
+}
+
+TEST(PreloginChecks, ALogoutScriptDoesNotMatterWithoutPrelogin) {
+  auto facts = ready_host();
+  facts.unit_enabled = false;
+  facts.logout_scripts = {"/home/ana/.config/plasma-workspace/shutdown/stop-ares.sh"};
+
+  const auto report = assess(facts);
+
+  EXPECT_TRUE(std::none_of(report.checks.begin(), report.checks.end(), [](const check_t &entry) {
+    return entry.id == "logout_script";
+  }));
 }
