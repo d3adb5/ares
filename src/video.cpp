@@ -1901,11 +1901,7 @@ namespace video {
     if (colorspace_is_hdr(colorspace)) {
       SS_HDR_METADATA hdr_metadata;
       if (disp->get_hdr_metadata(hdr_metadata)) {
-        if (hdr_metadata.maxDisplayLuminance == 0 && hdr_metadata.displayPrimaries[0].x != 0) {
-          // KWin takes the mastering peak from the EDID's desired peak
-          // luminance and sends 0 when the EDID has none. AV1 and HDR10+ need
-          // a peak, so assume the common 1000-nit HDR10 mastering display.
-          hdr_metadata.maxDisplayLuminance = 1000;
+        if (apply_mastering_peak_fallback(hdr_metadata)) {
           BOOST_LOG(info) << "The display reports no mastering peak luminance; assuming 1000 nits.";
         }
         auto mdm = av_mastering_display_metadata_create_side_data(frame.get());
@@ -2411,6 +2407,8 @@ namespace video {
     if (colorspace_is_hdr(encode_device->colorspace)) {
       if (disp->get_hdr_metadata(hdr_info->metadata)) {
         hdr_info->enabled = true;
+        // Match the HDR metadata sent in the bitstream.
+        apply_mastering_peak_fallback(hdr_info->metadata);
       } else {
         BOOST_LOG(error) << "Couldn't get display hdr metadata when colorspace selection indicates it should have one";
       }
@@ -2672,6 +2670,8 @@ namespace video {
       if (colorspace_is_hdr(encode_device->colorspace)) {
         if (display->get_hdr_metadata(hdr_info->metadata)) {
           hdr_info->enabled = true;
+          // Match the HDR metadata sent in the bitstream.
+          apply_mastering_peak_fallback(hdr_info->metadata);
         } else {
           BOOST_LOG(error) << "Couldn't get display hdr metadata when colorspace selection indicates it should have one";
         }
