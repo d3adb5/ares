@@ -404,6 +404,8 @@ Every earlier release is affected, and so is every nightly built before it.
 - Warn when a Plasma logout script stops Hermes on a host set to start it at boot (`hermes --prelogin enable`). Such a script, left from an older pre-login setup, stopped Hermes at every logout, so the login screen was never streamed and Hermes stayed down. The pre-login check in the log, `hermes --prelogin status` and the web UI now name the file and how to turn it off.
 - Free each framebuffer handle that KMS capture opens, once it is done with it. Capture opened new handles on every frame and every cursor change and never closed them, so for as long as the stream ran it kept old screen and cursor buffers in video memory.
 - Look for the picture again when the plane KMS capture reads has been empty for a quarter of a second, as when Gamescope moves its output to another plane or the compositor restarts, instead of streaming a frozen picture until the client reconnects.
+- Withdraw a device's access as soon as it is unpaired: HTTPS connections it already had open are refused on their next request, and its pending launch and streams end. Permission changes also apply to connections that are already open.
+- Turning off a device's direct Internet permission ends its streams over the Internet, and leaves its streams on the local network running.
 
 ### Documentation
 - Explain how the systemd administrator override applies to the streaming shutdown inhibitor.
