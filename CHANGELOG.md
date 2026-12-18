@@ -68,6 +68,14 @@ Every earlier release is affected, and so is every nightly built before it.
   (another port is the same site, which the SameSite cookie allows) cannot
   stop Hermes. The web UI already sends it.
 
+These are the fixes for
+[GHSA-5mp3-2j37-jvpj](https://github.com/Open-Pantheon/Hermes/security/advisories/GHSA-5mp3-2j37-jvpj).
+Hermes 0.8.0 and every earlier release are affected, and so is every nightly
+built before it.
+
+- Withdraw a device's access as soon as it is unpaired: HTTPS connections it already had open are refused on their next request, and its pending launch and streams end. Permission changes also apply to connections that are already open.
+- Turning off a device's direct Internet permission ends its streams over the Internet, and leaves its streams on the local network running.
+
 ### Added
 - Show active streams, cached host hardware readings, Hermes uptime, and recent stream history for paired devices on Home. Active clients can show codec and reported transport metrics.
 - The Home dashboard can show the last minute of outgoing video bandwidth for each active stream. The graph is off by default and remembers the browser's preference.
@@ -158,7 +166,6 @@ Every earlier release is affected, and so is every nightly built before it.
   gamepad, so a game reading that gamepad as well got every press twice; with
   this on, games see Steam Input's controller alone. A game run without Steam
   Input then has no controller.
-- Always keep Hermes running (Linux, off by default): restarts Hermes within 5 seconds whenever it ends, unless it was stopped on purpose.
 - Always keep Hermes running (Linux, off by default): starts Hermes again about 10 seconds after it ends, unless it was stopped on purpose. A Hermes that keeps failing to start is left stopped after 10 tries in 5 minutes.
 
 ### Changed
@@ -398,19 +405,20 @@ Every earlier release is affected, and so is every nightly built before it.
   without Wake-on-LAN.
 - The configuration docs give `address_family`'s real default, `both`.
 - Retry UPnP port mapping after 5 seconds, doubling up to 2 minutes, when a pass could not map every port, instead of always waiting 2 minutes. After boot the router or network is often not ready on the first pass, which left the host unreachable from outside for about 2 minutes.
-- Restart a Hermes started at boot for the login screen whenever it ends, not only after a crash, and update an existing `hermes --prelogin enable` unit at startup. A Hermes that exited cleanly at logout stayed down, leaving nothing to stream the login screen.
 - Quit on the Troubleshooting page also stops the user service, as the tray's Quit does, so a service that restarts Hermes does not bring it back.
 - Restart a Hermes started at boot for the login screen whenever it ends, not only after a crash, and update an existing `hermes --prelogin enable` unit at startup. A Hermes that exited cleanly stayed down until it was started by hand. Changes made by hand to the generated unit are replaced; use a drop-in.
 - Warn when a Plasma logout script stops Hermes on a host set to start it at boot (`hermes --prelogin enable`). Such a script, left from an older pre-login setup, stopped Hermes at every logout, so the login screen was never streamed and Hermes stayed down. The pre-login check in the log, `hermes --prelogin status` and the web UI now name the file and how to turn it off.
 - Free each framebuffer handle that KMS capture opens, once it is done with it. Capture opened new handles on every frame and every cursor change and never closed them, so for as long as the stream ran it kept old screen and cursor buffers in video memory.
 - Look for the picture again when the plane KMS capture reads has been empty for a quarter of a second, as when Gamescope moves its output to another plane or the compositor restarts, instead of streaming a frozen picture until the client reconnects.
-- Withdraw a device's access as soon as it is unpaired: HTTPS connections it already had open are refused on their next request, and its pending launch and streams end. Permission changes also apply to connections that are already open.
-- Turning off a device's direct Internet permission ends its streams over the Internet, and leaves its streams on the local network running.
 - Keep pairing and the web UI reachable over IPv4 when Linux makes IPv6 sockets IPv6-only (`net.ipv6.bindv6only=1`). The HTTP and HTTPS listeners now turn IPv6-only off before they bind, as the streaming sockets already do.
 - Send Right Alt + key as Win + key when Right Alt is mapped to the Win key, instead of Win + Alt + key. The client still reports Alt while Right Alt is held, and Hermes added it back as an extra Alt press.
 - Say on the Pairing page that unpairing a device ends any stream it had open, which Hermes already does, instead of telling the user to end it with Force Close. Show an error when the unpair request fails instead of reporting success.
 - Show the translated message when closing an app from the Apps page fails, instead of the raw `apps.close_failed` key.
 - NVENC on GPUs that cannot choose reference frames (Pascal, such as a GTX 1060) now honours the client's reference frame limit by limiting its decoded picture buffer. Before, Hermes logged "Client requested reference frame limit, but encoder doesn't support it!" and the stream used the driver's automatic buffer, which a TV decoder that expects one reference frame must then hold.
+- Read boolean options such as `True` or `YES` regardless of case, allow `fec_percentage = 0` to turn FEC off (adaptive FEC included), and ignore hex digits beyond an integer option's size instead of writing past the decoder's buffer.
+- Read display connectors for KMS capture without probing them. A probe makes the driver detect the monitor again, which on amdgpu retrains the DisplayPort link: a monitor that had just woken could drop off and reconnect as the stream started. A connector that can't be read is skipped instead of crashing Hermes.
+- Give a streamed display that vanishes up to 10 seconds to come back before switching the stream to another display. A DisplayPort monitor waking from deep sleep can fail its first link training on amdgpu and reconnect about 3 seconds later; the stream used to jump to another screen at once.
+- Forward the Hestia API, microphone and bandwidth test ports with UPnP, so Hestia can prepare a session over the Internet. The Web UI and its static files keep refusing requests from outside the allowed origin.
 
 ### Documentation
 - Explain how the systemd administrator override applies to the streaming shutdown inhibitor.
