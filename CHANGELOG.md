@@ -407,6 +407,7 @@ Every earlier release is affected, and so is every nightly built before it.
 - Withdraw a device's access as soon as it is unpaired: HTTPS connections it already had open are refused on their next request, and its pending launch and streams end. Permission changes also apply to connections that are already open.
 - Turning off a device's direct Internet permission ends its streams over the Internet, and leaves its streams on the local network running.
 - Keep pairing and the web UI reachable over IPv4 when Linux makes IPv6 sockets IPv6-only (`net.ipv6.bindv6only=1`). The HTTP and HTTPS listeners now turn IPv6-only off before they bind, as the streaming sockets already do.
+- Send Right Alt + key as Win + key when Right Alt is mapped to the Win key, instead of Win + Alt + key. The client still reports Alt while Right Alt is held, and Hermes added it back as an extra Alt press.
 
 ### Documentation
 - Explain how the systemd administrator override applies to the streaming shutdown inhibitor.
