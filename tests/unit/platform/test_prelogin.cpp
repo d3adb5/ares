@@ -12,6 +12,9 @@
 #include <src/platform/linux/prelogin.h>
 
 #include <algorithm>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <string>
 
 #include <unistd.h>
@@ -19,6 +22,7 @@
 using namespace platf::prelogin;
 
 namespace {
+  namespace fs = std::filesystem;
 
   /** The unit the Arch package installs, comments and all. */
   constexpr const char *packaged_unit = R"([Unit]
