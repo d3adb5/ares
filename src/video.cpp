@@ -35,6 +35,7 @@ extern "C" {
 #include "sync.h"
 #include "video.h"
 #include "stream_policy.h"
+#include "video_encoder_retry.h"
 #include "video_rate_control.h"
 
 #ifdef HAVE_PYROWAVE
@@ -2159,7 +2160,12 @@ namespace video {
     return nullptr;
   }
 
-  void encode_run(
+  /**
+   * @brief Encode one display until it, the session or the encoder stops.
+   * @return How long it had worked when the encoder failed (zero when it could
+   *         not start), or nothing when the display or session ended.
+   */
+  std::optional<std::chrono::steady_clock::duration> encode_run(
     int &frame_nr,  // Store progress of the frame number
     safe::mail_t mail,
     img_event_t images,
@@ -2172,7 +2178,7 @@ namespace video {
   ) {
     auto session = make_encode_session(disp.get(), encoder, config, disp->width, disp->height, std::move(encode_device));
     if (!session) {
-      return;
+      return 0ns;
     }
 
     // Record the stream resolution so diagnostics can report the real output
@@ -2220,9 +2226,11 @@ namespace video {
       // in a separate scope.
       auto dummy_img = disp->alloc_img();
       if (!dummy_img || disp->dummy_img(dummy_img.get()) || session->convert(*dummy_img)) {
-        return;
+        return 0ns;
       }
     }
+
+    encoder_run_t run;
 
     if (config.input_only) {
       BOOST_LOG(info) << "Input only session, video will not be captured."sv;
@@ -2230,12 +2238,12 @@ namespace video {
       // Encode the dummy img only once
       if (encode(frame_nr++, *session, packets, channel_data, std::chrono::steady_clock::now())) {
         BOOST_LOG(error) << "Could not encode dummy video packet"sv;
-        return;
+        return run.worked_for();
       }
 
       while (true) {
         if (shutdown_event->peek() || !images->running() || (reinit_event.peek())) {
-          return;
+          return std::nullopt;
         } else {
           std::this_thread::sleep_for(300ms);
         }
@@ -2287,6 +2295,7 @@ namespace video {
       }
 
       std::optional<std::chrono::steady_clock::time_point> frame_timestamp;
+      auto picture = encoder_run_t::picture_e::repeated;
 
       // Encode at a minimum FPS to avoid image quality issues with static content
       if (!requested_idr_frame || images->peek()) {
@@ -2311,9 +2320,10 @@ namespace video {
 
           if (session->convert(*img)) {
             BOOST_LOG(error) << "Could not convert image"sv;
-            break;
+            return run.worked_for();
           }
 
+          picture = encoder_run_t::picture_e::captured;
           if (time_diff < frame_variation_threshold) {
             *frame_timestamp = encode_frame_timestamp;
           } else {
@@ -2328,11 +2338,14 @@ namespace video {
 
       if (encode(frame_nr++, *session, packets, channel_data, frame_timestamp)) {
         BOOST_LOG(error) << "Could not encode video packet"sv;
-        break;
+        return run.worked_for();
       }
+      run.encoded(picture);
 
       session->request_normal_frame();
     }
+
+    return std::nullopt;
   }
 
   input::touch_port_t make_port(platf::display_t *display, const config_t &config) {
@@ -2693,6 +2706,9 @@ namespace video {
     // Encoding takes place on this thread
     platf::adjust_thread_priority(platf::thread_priority_e::high);
 
+    encoder_retry_t retry;
+    std::weak_ptr<platf::display_t> retry_display;
+
     while (!shutdown_event->peek() && images->running()) {
       // Wait for the main capture event when the display is being reinitialized
       if (capture_context.reinit_event.peek()) {
@@ -2708,6 +2724,12 @@ namespace video {
         }
 
         display = capture_context.display_wp->lock();
+      }
+
+      // Failures while a display was going away don't count against the next.
+      if (retry_display.owner_before(display) || display.owner_before(retry_display)) {
+        retry = {};
+        retry_display = display;
       }
 
       auto &encoder = *capture_context.encoder_p;
@@ -2733,7 +2755,7 @@ namespace video {
       }
       hdr_event->raise(std::move(hdr_info));
 
-      encode_run(
+      const auto failed_after = encode_run(
         frame_nr,
         mail,
         images,
@@ -2744,6 +2766,17 @@ namespace video {
         *capture_context.encoder_p,
         channel_data
       );
+
+      if (!failed_after || shutdown_event->peek() || !images->running()) {
+        continue;
+      }
+      if (!retry.failed(*failed_after)) {
+        BOOST_LOG(error) << "The video encoder ["sv << encoder.name << "] failed "sv << encoder_retry_t::MAX_FAILURES << " times in a row. Ending the session."sv;
+        return;
+      }
+      // The capture thread can't replace the display while this holds it.
+      display.reset();
+      std::this_thread::sleep_for(encoder_retry_t::DELAY);
     }
   }
 
