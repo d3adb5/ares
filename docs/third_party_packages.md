@@ -1,9 +1,7 @@
 # Third-Party Packages
 
-There are no third-party packages of Ares. Every package the project ships is
-built by CI and published at
-[Releases](https://github.com/d3adb5/ares/releases) — see
-[Getting Started](getting_started.md) for the list.
+There are no third-party packages of Ares, and the project publishes none:
+build it yourself, see [Getting Started](getting_started.md).
 
 > [!WARNING]
 > Packages named *sunshine* or *apollo* provide their own streaming hosts.

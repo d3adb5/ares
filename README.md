@@ -388,95 +388,15 @@ Big Picture inside Gamescope on top of the virtual display.
 
 ## Installing
 
-The quickest way is the installer, run as the user Ares will stream for:
+No packages are published: build Ares on the machine that runs it, as in
+[CachyOS/Arch package build](#cachyosarch-package-build) below, or see
+[docs/building.md](docs/building.md) for other distributions. To update, pull
+and build again. `scripts/install.sh` downloads Hermes' packages, not Ares.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/d3adb5/ares/master/scripts/install.sh | bash
-```
-
-It installs the Ares package for your distribution (Arch, CachyOS, Ubuntu
-24.04/26.04 or Fedora 43/44) and then asks, one at a time, about the
-[Hermes-KMS](#installing-the-hermes-kms-driver) driver, experimental isolated
-sessions (with Ares' own Gamescope build) and streaming the login screen.
-Add `--nightly` for the rolling build of `main`, `--dry-run` to see the
-commands without running them. To install by hand instead:
-
-Every push to `main` refreshes the rolling **nightly** prerelease, and a tagged
-version publishes a normal release, both at
-<https://github.com/d3adb5/ares/releases>. CI builds these Linux packages:
-
-| Distribution | Asset | Installs |
-|:-------------|:------|:---------|
-| Arch / CachyOS | `ares-<version>-1-x86_64.pkg.tar.zst` | `sudo pacman -U ./ares-*.pkg.tar.zst` |
-| Ubuntu 24.04, 26.04 | `hermes_<version>_ubuntu<release>_amd64.deb` | `sudo apt install ./hermes_<version>_ubuntu<release>_amd64.deb` |
-| Fedora 43, 44, 45 | `hermes-<version>-1.fc<release>.x86_64.rpm` | `sudo dnf install ./hermes-<version>-1.fc<release>.x86_64.rpm` |
-
-Match the release in the filename to the one you run: a `.deb` or `.rpm` is
-built inside that release's own container, so its dependencies are the sonames
-that release ships and it will refuse to install on another. Arch and CachyOS
-are the configuration Ares is developed on; the others are built in CI and not
-exercised as a desktop — see [docs/compatibility.md](docs/compatibility.md).
-No AppImage, Flatpak or Windows/macOS package is published.
-
-Every package installs the binary as `/usr/bin/ares` and a `ares.service`
-systemd **user** unit:
-
-```bash
-systemctl --user enable --now ares
-```
-
-The nightly packages are rebuilt on every push and may be unstable. There is no
-repository to subscribe to yet, so upgrading means downloading the newer asset.
 A Hermes-KMS virtual display also needs the
 [Hermes-KMS](https://github.com/Open-Pantheon/Hermes-KMS) kernel module, which is
 installed separately and has to match the Ares build — see
 [Installing the Hermes-KMS driver](#installing-the-hermes-kms-driver) above.
-
-### Updating an existing installation
-
-The same script is also the ecosystem updater. Run it as the normal user
-who owns the Hermes service, **not** as root:
-
-```bash
-# Update installed Hermes and already-present ecosystem components.
-curl -fsSL https://raw.githubusercontent.com/Open-Pantheon/Hermes/main/scripts/install.sh | bash -s -- --update
-
-# Follow the rolling Hermes nightly rather than the latest stable release.
-curl -fsSL https://raw.githubusercontent.com/Open-Pantheon/Hermes/main/scripts/install.sh | bash -s -- --update --nightly
-
-# Preview without changing packages or service configuration.
-curl -fsSL https://raw.githubusercontent.com/Open-Pantheon/Hermes/main/scripts/install.sh | bash -s -- --update --dry-run
-```
-
-The updater detects the **installed package version** before comparing it to
-the requested release. The normal channel stays stable; the nightly channel
-must be chosen explicitly. A newer local version is never downgraded without
-confirmation. Rolling Hermes/Gamescope assets are tracked by SHA-256 so a
-repeated update can skip unchanged packages even when their filenames stay
-the same. `--yes` approves normal existing-component upgrades but never
-authorizes a downgrade or service interruption.
-
-Only components that were already installed are considered: the Hermes host,
-Hermes-KMS (pinned to its compatible v0.4.1 release), the patched Gamescope,
-and optionally EVDI. If Hermes-KMS is present but DKMS is missing for the
-current kernel, the updater offers an **opt-in repair** using the registered
-driver source. It never enables new independent-session modes, modifies the
-chosen virtual-display backend or configures pre-login streaming.
-
-Builds after 0.7.0 choose how isolated sessions run with `isolation_method`,
-which defaults to `gamescope`. If isolated sessions are enabled but Hermes'
-Gamescope or its seat broker is not ready, launches that ask for a virtual
-display would fail after the update; the updater says so and offers to set
-`isolation_method = kwin_virtual`. It only changes the setting when you
-answer yes; `--yes` leaves it as it is.
-
-An existing Hermes configuration is backed up before a package update. A
-running service is restarted only with approval, since restarting disconnects
-clients. A previously stopped service remains stopped. Hermes-KMS updates
-require a reboot; Secure Boot may require DKMS module signing/MOK enrollment.
-Image-based/immutable distributions still need their separate installation
-method.
-
 
 ## CachyOS/Arch package build
 

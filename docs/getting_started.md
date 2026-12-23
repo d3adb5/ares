@@ -1,7 +1,7 @@
 # Getting Started
 
-Ares is a Linux game-streaming host. The recommended way to run it is one of
-the packages built for each release — see [Binaries](#binaries).
+Ares is a Linux game-streaming host. No packages are published: build it on the
+machine that runs it — see [Binaries](#binaries).
 
 > [!NOTE]
 > Ares is developed on CachyOS with KDE Plasma (Wayland) on AMD, and that is
@@ -13,29 +13,12 @@ the packages built for each release — see [Binaries](#binaries).
 
 ## Binaries
 
-Packages are built in CI and published at
-[Releases](https://github.com/d3adb5/ares/releases):
-
-- a **tagged release** for each version;
-- a rolling **nightly** prerelease, refreshed on every push to `main`. It
-  carries the newest fixes and may be unstable.
-
-| Distribution | Asset |
-|:-------------|:------|
-| Arch / CachyOS | `ares-{version}-1-x86_64.pkg.tar.zst` |
-| Ubuntu 24.04, 26.04 | `ares_{version}_ubuntu{release}_amd64.deb` |
-| Fedora 43, 44, 45 | `ares-{version}-1.fc{release}.x86_64.rpm` |
-
-Match the release in the filename to the one you run. Each `.deb` and `.rpm` is
-built inside that release's own container, so its dependencies are the sonames
-that release ships; a package built for another release will refuse to install.
-
-Ares is a Linux host. Release assets are listed above, and the source build
-is covered in [Building](building.md).
+None are published. On Arch and CachyOS, build the package from a clone of the
+repository with `makepkg -sf`. Elsewhere, see [Building](building.md).
 
 ### CUDA compatibility
 
-CUDA is used for NVENC and NVFBC on NVIDIA GPUs. Every Linux package above is
+CUDA is used for NVENC and NVFBC on NVIDIA GPUs. A release build is
 built against CUDA 12.9.1, whose minimum NVIDIA driver is 575.57.08, and covers
 compute capabilities 50, 52, 53, 60, 61, 62, 70, 72, 75, 80, 86, 87, 89, 90,
 100, 101, 103, 120 and 121.
@@ -69,36 +52,10 @@ Uninstall:
 sudo pacman -R ares
 ```
 
-### Debian / Ubuntu
-
-```bash
-sudo apt install ./ares_{version}_ubuntu{release}_amd64.deb
-```
-
-`apt install` on the file rather than `dpkg -i`, so dependencies are resolved.
-The post-install script applies `cap_sys_admin` to the binary, which KMS capture
-needs.
-
-Uninstall:
-```bash
-sudo apt remove ares
-```
-
-### Fedora
-
-```bash
-sudo dnf install ./ares-{version}-1.fc{release}.x86_64.rpm
-```
-
-Uninstall:
-```bash
-sudo dnf remove ares
-```
-
 ### Build from source
 
 See [Building](building.md). Arch and CachyOS users can build the same package
-CI publishes with `makepkg -sf` from the repository root.
+CI builds with `makepkg -sf` from the repository root.
 
 ### Image-based distributions (Bazzite, Silverblue, SteamOS)
 
@@ -107,7 +64,7 @@ installed into it.
 
 **Bazzite and other Fedora Atomic images.** The Fedora `.rpm` layers with
 `rpm-ostree` and streams the desktop you are logged in to, the same as on
-Fedora. Use the package for the image's Fedora release
+Fedora. No `.rpm` is published: build one for the image's Fedora release
 (`rpm-ostree status` shows it; Bazzite is Fedora 44 at the time of writing):
 
 ```bash

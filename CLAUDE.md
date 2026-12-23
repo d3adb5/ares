@@ -59,6 +59,8 @@ Keep this a description of how things are; dated history goes in notes/.
 
 ### Build, install, test
 
+- Nothing is published (the user's decision): no releases or downloadable packages; CI only tests and builds (its
+  token is read-only). Don't add a release or nightly job when picking from upstream.
 - `makepkg -sf` at the repo root; the user installs (`sudo pacman -U`) and restarts `ares.service`. Never pass
   `-C`/`-c`: the PKGBUILD builds in $startdir, so makepkg's $srcdir is the repo's `src/` and `-C` deletes the
   sources (`git restore src` recovers). A stale mcpp tree after a reset fails ninja (RefreshDyndepDependents
