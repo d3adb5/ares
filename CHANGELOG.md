@@ -28,6 +28,8 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
   WirePlumber could pick the monitor of the session's own sound output instead.
 - A still Steam dialog shown while a library game starts now appears once the
   time limit for hiding Steam is up, instead of leaving the stream blank.
+- While client microphones are enabled, a stream no longer wakes the host 500
+  times a second to look for microphone packets.
 
 ## [1.0.0] - 2026-12-18
 

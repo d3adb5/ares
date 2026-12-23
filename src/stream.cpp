@@ -44,6 +44,7 @@ extern "C" {
 #include "process.h"
 #include "session_activity_counter.h"
 #include "session_permission.h"
+#include "socket_wait.h"
 #include "stream.h"
 #include "stream_history.h"
 #include "stream_curtain.h"
@@ -1748,13 +1749,20 @@ namespace stream {
     udp::endpoint peer;
 
     while (!broadcast_shutdown_event->peek()) {
+      // The timeout bounds how late broadcast_shutdown is noticed.
+      socket_wait::readable(ctx.mic_sock.native_handle(), 100ms);
+
       boost::system::error_code ec;
       const auto bytes = ctx.mic_sock.receive_from(asio::buffer(buf), peer, 0, ec);
       if (ec == boost::asio::error::would_block || ec == boost::asio::error::try_again) {
-        std::this_thread::sleep_for(2ms);
         continue;
       }
-      if (ec || bytes <= sizeof(mic_packet_header_t)) {
+      if (ec) {
+        // A lasting error leaves the socket readable: don't spin on it.
+        std::this_thread::sleep_for(100ms);
+        continue;
+      }
+      if (bytes <= sizeof(mic_packet_header_t)) {
         continue;
       }
 
@@ -2429,7 +2437,7 @@ namespace stream {
       ctx.control_thread.join();
     }
     if (ctx.mic_thread.joinable()) {
-      // Nonblocking receive observes broadcast_shutdown within 2 ms, even
+      // The bounded wait observes broadcast_shutdown within 100 ms, even
       // when a client never sent a microphone packet.
       ctx.mic_thread.join();
     }
