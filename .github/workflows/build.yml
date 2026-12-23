@@ -9,6 +9,10 @@ on:
     branches: [master]
   workflow_dispatch:
 
+# Nothing is published: no job may create a release or push a tag.
+permissions:
+  contents: read
+
 concurrency:
   group: ares-build-${{ github.ref }}
   cancel-in-progress: true
