@@ -12,7 +12,7 @@ the desktop use. Warn the user and give him a notification plus a few seconds
 (at least 45) to stop what they are doing before tests interfere with normal
 use.
 
-Hermes is accessed from handhelds over Wi-Fi and the handhelds have their own
+Ares is accessed from handhelds over Wi-Fi and the handhelds have their own
 controllers.
 
 Read notes/ for context before continuing. notes/ is local (git-ignored), so a
