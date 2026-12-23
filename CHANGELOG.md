@@ -11,6 +11,11 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
 
 ## [Unreleased]
 
+### Added
+- The capabilities reply lists what Ares offers beyond Hermes (`ares`), so a
+  client knows before connecting that it can pause a stream and will be told
+  when a held-back picture is shown.
+
 ### Fixed
 - A client that crashed or lost its network no longer leaves its keys and
   mouse buttons held down on the host for ten seconds. They are released after

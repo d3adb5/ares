@@ -15,6 +15,8 @@
 
 #include <src/config.h>
 #include <src/confighttp.h>
+#include <src/stream_curtain.h>
+#include <src/stream_pause.h>
 
 #include <fstream>
 #include <set>
@@ -209,6 +211,20 @@ TEST_F(HestiaCapabilitiesTest, ReportsTheInstalledAresVersion) {
   const auto version = confighttp::hestia_capabilities_json()["server_version"];
   ASSERT_TRUE(version.is_string());
   EXPECT_EQ(version.get<std::string>(), std::string {PROJECT_VERSION});
+}
+
+TEST_F(HestiaCapabilitiesTest, NamesWhatAresAddsToHermes) {
+  const auto ares = confighttp::hestia_capabilities_json()["ares"];
+  ASSERT_TRUE(ares.is_object());
+  EXPECT_EQ(ares["version"], 1);
+  // The versions a client then meets on the wire
+  EXPECT_EQ(ares["stream_pause"], stream_pause::version);
+  EXPECT_EQ(ares["stream_curtain"], stream_curtain::version);
+#ifdef __linux__
+  EXPECT_EQ(ares["steam_library"], 1);
+#else
+  EXPECT_FALSE(ares.contains("steam_library"));
+#endif
 }
 
 TEST(HestiaCapabilitiesSchema, IsValidatedByEveryKeywordItUses) {

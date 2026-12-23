@@ -122,6 +122,16 @@
           "uniqueItems": true
         }
       }
+    },
+    "ares": {
+      "type": "object",
+      "required": ["version"],
+      "properties": {
+        "version": { "type": "integer", "minimum": 1 },
+        "stream_pause": { "type": "integer", "minimum": 1 },
+        "stream_curtain": { "type": "integer", "minimum": 1 },
+        "steam_library": { "type": "integer", "minimum": 1 }
+      }
     }
   }
 }

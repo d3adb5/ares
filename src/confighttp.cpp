@@ -45,6 +45,7 @@
 #include <Simple-Web-Server/server_https.hpp>
 
 // local includes
+#include "ares_capabilities.h"
 #include "audio.h"
 #include "config.h"
 #include "confighttp.h"
@@ -1845,6 +1846,7 @@ namespace confighttp {
       capabilities["limits"]["supported_codecs"].push_back("pyrowave");
     }
 
+    capabilities["ares"] = ares_capabilities::json();
     return capabilities;
   }
 
