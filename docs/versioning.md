@@ -20,7 +20,6 @@ else (e.g. `0.1.0`). Everything derives from it:
 | WebUI               | `src_assets/common/assets/web/package.json` `version` field (kept in sync by the bump script). |
 | `.deb` / `.rpm`     | The CI packaging steps use the build version computed by the `version` job. |
 | Arch package        | CI rewrites `pkgver` in the `PKGBUILD` to the build version before `makepkg`. |
-| Nightly release     | The `nightly` job titles the release with the build version. |
 
 Because of this, you never edit the version in more than one place.
 
@@ -57,19 +56,17 @@ git push origin HEAD
 git push origin vX.Y.Z
 ```
 
-Pushing the `vX.Y.Z` tag triggers the **release** job in
-[`.github/workflows/build.yml`](https://github.com/d3adb5/ares/blob/master/.github/workflows/build.yml), which builds the
-Linux artifacts and publishes a normal (non-prerelease) GitHub Release.
+Pushing the `vX.Y.Z` tag runs
+[`.github/workflows/build.yml`](https://github.com/d3adb5/ares/blob/master/.github/workflows/build.yml), which tests and
+builds the Arch package with the bare version. It publishes nothing: there is no
+GitHub Release, and packages are built on the machine that runs them.
 
 Flags: `--no-tag` (commit but don't tag), `--no-commit` (edit files only).
 
 ## Nightly builds
 
-Every push to `main` that builds successfully refreshes a single rolling
-`nightly` prerelease on GitHub Releases, with the latest Linux artifacts. The
-`nightly` tag is force-moved to the newest commit each time, so it always
-reflects the tip of `main`. Nightlies are marked **pre-release** and are not
-meant to be stable.
+No nightly release is published. "Nightly" below means any build that is not
+from a `v*` tag: a push to `master`, a pull request, a manual run.
 
 ### The commit is part of the version
 
