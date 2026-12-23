@@ -11,6 +11,22 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
 
 ## [Unreleased]
 
+### Fixed
+- A client that crashed or lost its network no longer leaves its keys and
+  mouse buttons held down on the host for ten seconds. They are released after
+  one second of silence, except while the client has paused the stream. A key
+  released after the input permission is turned off is let go too.
+- A display mode override without a frame rate, such as `1920x1080`, no longer
+  crashes Ares when the stream starts. It keeps the client's frame rate, or
+  uses 60 fps. The pairing page refuses an override in the wrong format.
+- A session whose video encoder keeps failing ends after 20 tries in a row and
+  names the encoder in the log, instead of restarting it forever with no
+  picture.
+- Ares exits with an error when another program uses one of its ports, so
+  systemd tries again.
+- An isolated session's default input is always the client's microphone;
+  WirePlumber could pick the monitor of the session's own sound output instead.
+
 ## [1.0.0] - 2026-12-18
 
 ### Security
