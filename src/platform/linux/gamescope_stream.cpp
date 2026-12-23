@@ -265,6 +265,7 @@ namespace platf::gamescope_stream {
               (void) !read(converted->wake, &count, sizeof(count));
             }
             if (!(fds[0].revents & (POLLIN | POLLHUP | POLLERR))) {
+              request_lifted_picture();
               timed_out = ready == 0;
               if (ready <= 0 && !push(nullptr, false)) {
                 return capture_e::ok;
@@ -272,6 +273,7 @@ namespace platf::gamescope_stream {
               continue;
             }
           } else if (!poll_fd(connection.el, POLLIN, releasing ? 1 : 100)) {
+            request_lifted_picture();
             if (!push(nullptr, false)) {
               return capture_e::ok;
             }
@@ -291,6 +293,19 @@ namespace platf::gamescope_stream {
       }
 
     private:
+      // Gamescope paints only for a change, so a curtain lifting over a still picture brings no frame: ask, once.
+      void request_lifted_picture() {
+        if (!curtain_drawn) {
+          return;
+        }
+        if (session->curtain_hides(std::chrono::steady_clock::now())) {
+          lift_requested = false;
+        } else if (!lift_requested) {
+          auto request = make_message<ares_client_request_frame>(ARES_CLIENT_REQUEST_FRAME);
+          lift_requested = send_message(&request, sizeof(request));
+        }
+      }
+
       bool connect_socket(const std::string &path) {
         socket_path = path;
         sockaddr_un address {};
@@ -590,6 +605,7 @@ namespace platf::gamescope_stream {
         // A Steam library game's session shows nothing of Steam: one blank picture (sequence 0, as the dummy),
         // which the encoder repeats, stands in for Gamescope's frames until the session shows them again.
         curtain_drawn = hide;
+        lift_requested = false;
         if (curtain_drawn) {
           release(frame.pool_id, frame.slot);
           descriptor->sequence = 0;
@@ -667,6 +683,7 @@ namespace platf::gamescope_stream {
       const bool poll_events {config::video.gamescope_stream_poll == "events"};
       std::shared_ptr<stream_progress_t> converted {std::make_shared<stream_progress_t>(poll_events)};
       bool curtain_drawn {false};
+      bool lift_requested {false};  ///< A frame was asked for since the drawn curtain lifted.
       std::uint64_t late_releases {};  ///< Slots that went back only on the events mode's timeout.
     };
   }  // namespace

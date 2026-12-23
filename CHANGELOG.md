@@ -26,6 +26,8 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
   systemd tries again.
 - An isolated session's default input is always the client's microphone;
   WirePlumber could pick the monitor of the session's own sound output instead.
+- A still Steam dialog shown while a library game starts now appears once the
+  time limit for hiding Steam is up, instead of leaving the stream blank.
 
 ## [1.0.0] - 2026-12-18
 
