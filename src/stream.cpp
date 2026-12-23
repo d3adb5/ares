@@ -1505,6 +1505,8 @@ namespace stream {
     auto shutdown_event = mail::man->event<bool>(mail::shutdown);
     auto broadcast_shutdown_event = mail::man->event<bool>(mail::broadcast_shutdown);
     auto next_network_sample = std::chrono::steady_clock::now();
+    auto last_pass = next_network_sample;
+    auto listening_since = next_network_sample;
     while (!shutdown_event->peek() && !broadcast_shutdown_event->peek()) {
       bool has_session_awaiting_peer = false;
 
@@ -1512,6 +1514,11 @@ namespace stream {
         auto lg = server->_sessions.lock();
 
         auto now = std::chrono::steady_clock::now();
+        // A pass normally takes 150 ms at most. After a longer one, messages
+        // from the clients may still be waiting to be read.
+        if (now - std::exchange(last_pass, now) >= 500ms) {
+          listening_since = now;
+        }
         const bool sample_network = now >= next_network_sample;
         if (sample_network) {
           next_network_sample = now + 1s;
@@ -1551,6 +1558,13 @@ namespace stream {
 
             session->controlEnd.raise(true);
             continue;
+          }
+
+          // A client that crashed or lost its network sends no key release, and
+          // the desktop repeats a held key until the ping timeout.
+          if (session->pause.should_release_input(session->client_link, now, listening_since)) {
+            BOOST_LOG(debug) << "Nothing heard from ["sv << session->device_name << "]; releasing its keys and mouse buttons"sv;
+            input::release_held(session->input);
           }
 
           // Remember if we have a session that's waiting for a peer to connect to the

@@ -8,6 +8,8 @@
 
 #include <string>
 
+import ares.client_link_monitor;
+
 using namespace std::chrono_literals;
 
 namespace {
@@ -57,4 +59,23 @@ TEST(StreamPause, PausedClientMayStayQuietForThreeKeepalives) {
   state.apply({false, 20s});
   EXPECT_FALSE(state.on());
   EXPECT_EQ(state.ping_timeout(10s), 10s);
+}
+
+TEST(StreamPause, PausedClientKeepsItsInput) {
+  stream::client_link_monitor_t link;
+  stream_pause::state_t state;
+  const auto t0 = stream::client_link_monitor_t::clock::time_point {};
+  const auto limit = stream::client_link_monitor_t::input_release_threshold;
+  link.on_periodic_ping();
+  link.on_message(t0);
+
+  state.apply({true, 20s});
+  EXPECT_FALSE(state.should_release_input(link, t0 + limit, t0));
+  EXPECT_FALSE(state.should_release_input(link, t0 + 19s, t0));
+
+  // The resume message ends the silence, so the pause's length doesn't count after it.
+  link.on_message(t0 + 20s);
+  state.apply({false, 0s});
+  EXPECT_FALSE(state.should_release_input(link, t0 + 20s + limit - 1ms, t0));
+  EXPECT_TRUE(state.should_release_input(link, t0 + 20s + limit, t0));
 }

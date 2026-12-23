@@ -65,5 +65,10 @@ namespace stream_pause {
       const std::chrono::milliseconds window = std::min<std::chrono::milliseconds>(keepalive * 3, longest_window);
       return std::max(usual, window);
     }
+
+    /// Whether to release what a silent client holds (client_link_monitor_t). A paused one is silent by design.
+    [[nodiscard]] bool should_release_input(auto &link, auto now, auto listening_since) const {
+      return !on() && link.should_release_input(now, listening_since);
+    }
   };
 }  // namespace stream_pause
