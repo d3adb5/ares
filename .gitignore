@@ -87,3 +87,6 @@ write_file_test_*.txt
 /src/ares-pyrowave-sdk/
 /src/ares-*-result.path
 /src/ares-payload.*/
+
+# Local working notes (never tracked)
+/notes/
