@@ -1,6 +1,6 @@
 /**
  * @file src/ares_capabilities.h
- * @brief What Ares adds to Hermes, as the `ares` object of the capabilities reply.
+ * @brief What Ares adds to the Hestia protocol, as the `ares` object of the capabilities reply.
  *
  * Each key is the version of an addition; a client takes a missing key, or a missing object, as "not offered".
  */

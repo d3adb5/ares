@@ -213,7 +213,7 @@ TEST_F(HestiaCapabilitiesTest, ReportsTheInstalledAresVersion) {
   EXPECT_EQ(version.get<std::string>(), std::string {PROJECT_VERSION});
 }
 
-TEST_F(HestiaCapabilitiesTest, NamesWhatAresAddsToHermes) {
+TEST_F(HestiaCapabilitiesTest, NamesWhatAresAdds) {
   const auto ares = confighttp::hestia_capabilities_json()["ares"];
   ASSERT_TRUE(ares.is_object());
   EXPECT_EQ(ares["version"], 1);

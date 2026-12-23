@@ -188,8 +188,9 @@ these endpoints are absent.
 `GET /api/hestia/v1` answers with the same document. This is the only endpoint
 on this page that requires no authentication.
 
-Ares adds an `ares` object naming what it offers beyond Hermes, each key the
-version of an addition: `stream_pause` (the client can pause its stream),
+Ares adds an `ares` object naming what it offers beyond the Hestia protocol,
+each key the version of an addition: `stream_pause` (the client can pause its
+stream),
 `stream_curtain` (the host says when a held-back picture is shown) and, on
 Linux, `steam_library`. `version` is that of the object. A missing object or key
 means the addition is not offered; ignore keys you do not know.
