@@ -3,9 +3,11 @@
  * @brief What Ares adds to the Hestia protocol, as the `ares` object of the capabilities reply.
  *
  * Each key is the version of an addition; a client takes a missing key, or a missing object, as "not offered".
+ * `protocol` is the version of them all together (ares_protocol.h).
  */
 #pragma once
 
+#include "ares_protocol.h"
 #include "stream_curtain.h"
 #include "stream_pause.h"
 
@@ -18,6 +20,7 @@ namespace ares_capabilities {
   inline nlohmann::json json() {
     return {
       {"version", version},
+      {"protocol", ares_protocol::version},
       {"stream_pause", stream_pause::version},
       {"stream_curtain", stream_curtain::version},
 #ifdef __linux__

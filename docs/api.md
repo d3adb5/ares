@@ -195,6 +195,14 @@ stream),
 Linux, `steam_library`. `version` is that of the object. A missing object or key
 means the addition is not offered; ignore keys you do not know.
 
+`protocol` is the semantic version of the stream protocol as a whole, apart from
+Ares' own version: `"1.6.0"`. The same MAJOR works together whatever the rest
+says, each side using what both understand; only another MAJOR is incompatible,
+and the client tells the user which side to update. No `protocol` means `1.0.0`.
+A client may send its own as `aresProtocol` on `/launch` and `/resume`; Ares
+logs it and serves every client alike. What each minor added:
+[CONTRACTS.md](https://github.com/d3adb5/retroid-client/blob/main/docs/CONTRACTS.md).
+
 ### POST /api/hestia/v1/session/prepare
 
 [Source-generated reference](pathname:///reference/cpp/http_api.htm#post-api-hestia-v1-session-prepare).

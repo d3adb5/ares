@@ -112,6 +112,10 @@ Keep this a description of how things are; dated history goes in notes/.
 - Stream curtain: a Steam game entry's stream is blank until the game's window (decided per frame in the capture,
   `steam-library-hide-steam-timeout` 7 s after the client's first picture); clients are told by control message
   0x7A01 (src/stream_curtain.h; notes/isolated-sessions/steam-library.md "The curtain per frame").
+- Stream protocol version (src/ares_protocol.h, semantic, apart from Ares' own): `ares.protocol` in the capabilities
+  reply; clients send theirs as the launch parameter `aresProtocol` (only logged). A change on the wire between Ares
+  and its clients bumps it here and in Athena, in docs/CONTRACTS.md of d3adb5/retroid-client: MINOR for an addition
+  older peers ignore, MAJOR otherwise. session/prepare takes no unknown key: never add one there.
 - Controllers: per-app `gamepad` is ignored by isolated sessions (the global option applies, §17). No connect-time
   mouse nudge in isolated sessions (`isolated_ignore_mouse_wiggle`, §18). Pitch >> yaw on a natively portrait
   handheld: Steam gyro "Player Space" (§26).

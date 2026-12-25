@@ -26,6 +26,7 @@
 #include <Simple-Web-Server/server_http.hpp>
 
 // local includes
+#include "ares_protocol.h"
 #include "config.h"
 #include "device_name.h"
 #include "display_device.h"
@@ -809,6 +810,10 @@ namespace nvhttp {
     launch_session->virtual_display = util::from_view(get_arg(args, "virtualDisplay", "0")) || named_cert_p->always_use_virtual_display;
     launch_session->vsync_double_buffer = util::from_view(get_arg(args, "vsyncDoubleBuffer", "0"));
     launch_session->scale_factor = util::from_view(get_arg(args, "scaleFactor", "100"));
+    // An incompatible client is served as before: it is the client that tells the user, and others send no version.
+    if (const auto protocol = ares_protocol::describe(get_arg(args, ares_protocol::launch_parameter, ""))) {
+      BOOST_LOG(info) << *protocol;
+    }
     launch_session->launch_mode = "normal";
 
     launch_session->client_do_cmds = named_cert_p->do_cmds;

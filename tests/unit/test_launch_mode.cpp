@@ -53,6 +53,13 @@ TEST(LaunchModeTest, AFallbackModeWithoutAFrameRateGetsSixtyFps) {
   expect_mode(*session, 2560, 1440, 60000);
 }
 
+TEST(LaunchModeTest, AnyProtocolVersionIsServedAlike) {
+  for (const auto *version : {"", "1.0.0", "99.0.0", "nonsense"}) {
+    SCOPED_TRACE(version);
+    expect_mode(*launch("", {{"mode", "1280x720x120"}, {"aresProtocol", version}}), 1280, 720, 120000);
+  }
+}
+
 TEST(LaunchModeTest, ACompleteModeIsKept) {
   expect_mode(*launch("2560x1440x59.94"), 2560, 1440, 59940);
   expect_mode(*launch("2560x1440x119880"), 2560, 1440, 119880);

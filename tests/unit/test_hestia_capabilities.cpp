@@ -13,6 +13,7 @@
  */
 #include "../tests_common.h"
 
+#include <src/ares_protocol.h>
 #include <src/config.h>
 #include <src/confighttp.h>
 #include <src/stream_curtain.h>
@@ -217,6 +218,7 @@ TEST_F(HestiaCapabilitiesTest, NamesWhatAresAdds) {
   const auto ares = confighttp::hestia_capabilities_json()["ares"];
   ASSERT_TRUE(ares.is_object());
   EXPECT_EQ(ares["version"], 1);
+  EXPECT_EQ(ares["protocol"], ares_protocol::version);
   // The versions a client then meets on the wire
   EXPECT_EQ(ares["stream_pause"], stream_pause::version);
   EXPECT_EQ(ares["stream_curtain"], stream_curtain::version);

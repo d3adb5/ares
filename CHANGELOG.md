@@ -15,6 +15,9 @@ run `scripts/bump-version.sh <major|minor|patch>` — it moves everything under
 - The capabilities reply lists what Ares offers beyond Hermes (`ares`), so a
   client knows before connecting that it can pause a stream and will be told
   when a held-back picture is shown.
+- The stream protocol between Ares and its clients has a version of its own
+  (`protocol` in `ares`, now 1.6.0). Only a different major version is
+  incompatible, and the client says which side to update.
 
 ### Fixed
 - A client that crashed or lost its network no longer leaves its keys and
